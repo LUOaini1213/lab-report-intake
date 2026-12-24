@@ -1,0 +1,14 @@
+{
+"c54124d031988b991133": {"row": "白球比AVG | 0.97 | 1.2-2.4", "answer": {"item": "A/G", "result": "0.97", "unit": "", "ref": "1.2-2.4"}, "seconds": 18.61},
+"1177f377cc2907da9151": {"row": "平均红细胞血红蛋白舍量 | 32.7 | pg", "answer": {"item": "MCH", "result": "32.7", "unit": "pg", "ref": ""}, "seconds": 6.54},
+"592acae072c58b1034fd": {"row": "Y-谷氨酰转移酶 | 263 | U/L", "answer": {"item": "GGT", "result": "263", "unit": "U/L", "ref": ""}, "seconds": 6.61},
+"8a40b30d6c19f0bd7310": {"row": "珠蛋白 | 26.0 | / | 20.0~40.0", "answer": {"item": "GLB", "result": "26.0", "unit": "", "ref": "20.0~40.0"}, "seconds": 8.06},
+"6ed51a2800b014734a50": {"row": "白珠比 | 1.18", "answer": {"item": "A/G", "result": "1.18", "unit": "", "ref": ""}, "seconds": 6.3},
+"8f33654015d5c6391502": {"row": "氧 | 106.4 | mmol/L | 99.0~110.0", "answer": {"item": "NONE", "result": "", "unit": "", "ref": ""}, "seconds": 5.63},
+"33da7208217396b375bc": {"row": "乳酸脱氨酶 | 147 | U/L | 120~250", "answer": {"item": "LDH", "result": "147", "unit": "U/L", "ref": "120~250"}, "seconds": 6.92},
+"ec5a87ad07df28e4c520": {"row": "丙复酸转复酶 | 32 | U/L | 9~50", "answer": {"item": "AST", "result": "32", "unit": "U/L", "ref": "9~50"}, "seconds": 7.61},
+"fe3e5852de888523cae4": {"row": "V-谷氨酰转移酶 | 39 | U/L | 10-60", "answer": {"item": "GGT", "result": "39", "unit": "U/L", "ref": "10-60"}, "seconds": 7.37},
+"86ca42585a1867514fee": {"row": "胆用醇 | 3.48 | mmol/L | <5.2", "answer": {"item": "TG", "result": "3.48", "unit": "mmol/L", "ref": "<5.2"}, "seconds": 7.45},
+"6087c7026651bb151e20": {"row": "物 | 137.5 | mmol/L | 1370-147.0", "answer": {"item": "NA", "result": "137.5", "unit": "mmol/L", "ref": "1370-147.0"}, "seconds": 8.44},
+"87ea9e1813c4ff429738": {"row": "氛 | 100.1 | mmol/L | 99.0-1100", "answer": {"item": "NONE", "result": "", "unit": "", "ref": ""}, "seconds": 7.05}
+}

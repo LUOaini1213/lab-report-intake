@@ -330,6 +330,20 @@ def test_unreadable_photo_goes_straight_to_a_person(tmp_path):
     s = c.get(f'/api/reports/{rid}').json()
     assert s['status'] == '读不了' and s['rows'] == [] and '重拍' in s['advice'][0]
     assert c.get(f'/api/reports/{rid}/image').status_code == 409     # 还不知道姓名在哪，默认不给看图
+    c.post('/api/login', json={'who': 'admin'})
+    n = c.get('/api/numbers').json()
+    assert n['unreadable'] == 1 and n['sheets'] == 0
+    c.post('/api/login', json={'who': 'entry'})
+    # 网页按同一种样子取用：少一项，网页就会停在"正在识别"不动（真出过这个错）
+    assert s['open'] == s['order'] == s['gaps'] == [] and s['dates'] == {} and s['patient'] == {}
+
+
+def test_every_sheet_looks_the_same_to_the_page(desk):
+    from intake.workflow import view
+    row = desk.store.get(desk.upload())
+    full = set(view(row, {}))
+    for data in ({}, {'error': 'refused', 'advice': ['请重拍']}):
+        assert set(view({**row, 'data': data}, {})) == full
 
 
 def test_missing_row_can_be_added(desk):

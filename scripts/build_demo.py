@@ -1,6 +1,6 @@
 """做演示网页 docs/demo.html：一个文件，双击就能开，不联网。
 
-界面和真应用是同一份代码；识别结果来自存好的证据（考试卷里的几张），提交、摘要、FHIR 文件由真程序走一遍流程录下来。
+界面和真应用是同一份代码；识别结果来自存好的证据（考试卷里的几张，外加一张手抖拍糊、被拒读的），提交、摘要、FHIR 文件由真程序走一遍流程录下来。
 """
 import base64
 import json
@@ -21,16 +21,20 @@ from intake import imaging, pipeline, privacy, roles  # noqa: E402
 from intake.app import create_app  # noqa: E402
 
 
-def recorded_reader(split):
+def paper_of(name):
+    return name.rsplit('_', 1)[0]
+
+
+def recorded_reader(picks):
     """按图片指纹找到存好的证据，后面的步骤都和真应用一样。"""
-    by_sha = {t['sha256']: n for n, t in score.truth(split).items()}
-    answers = Answers(split)
+    by_sha = {score.truth(paper_of(n))[n]['sha256']: n for n in picks}
 
     def read(data, today, use_model):
         import hashlib
-        ev = load_evidence(split, by_sha[hashlib.sha256(data).hexdigest()])
+        name = by_sha[hashlib.sha256(data).hexdigest()]
+        ev = load_evidence(paper_of(name), name)
         img = imaging.load(data)
-        rep = pipeline.from_evidence(ev, TODAY, answers)
+        rep = pipeline.from_evidence(ev, TODAY, Answers(paper_of(name)))
         rep['advice'] = pipeline.advice(rep)
         pipeline.place(rep, ev['H'], img.shape[1], img.shape[0])
         rep['seconds'] = ev['seconds']
@@ -38,31 +42,33 @@ def recorded_reader(split):
     return read
 
 
-def record(split, picks):
-    """picks: [图名]。真的走一遍：上传、按标准答案改、交给复核、提交、出摘要。"""
+def record(picks):
+    """picks: [图名]。真的走一遍：上传、按标准答案改、交给复核、提交、出摘要。拒读的那种到"请重拍"为止。"""
     sys.path.insert(0, str(ROOT / 'tests'))
     from fake_fhir import FakeServer
 
     from intake.server import Server
-    truth = score.truth(split)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        app = create_app(tmp, Server('http://fhir.test/fhir', client=FakeServer().client()), use_model=True, reader=recorded_reader(split), today=lambda: TODAY, spot_seed=5, wait=True)
+        app = create_app(tmp, Server('http://fhir.test/fhir', client=FakeServer().client()), use_model=True, reader=recorded_reader(picks), today=lambda: TODAY, spot_seed=5, wait=True)
         entry, review = TestClient(app), TestClient(app)
         entry.post('/api/login', json={'who': 'entry'})
         review.post('/api/login', json={'who': 'review'})
         sheets, images, done = [], {}, {}
         for name in picks:
-            t = truth[name]
-            data = (ROOT / 'data' / split / 'img' / f'{name}.jpg').read_bytes()
+            t = score.truth(paper_of(name))[name]
+            data = (ROOT / 'data' / paper_of(name) / 'img' / f'{name}.jpg').read_bytes()
             rid = entry.post('/api/reports', files={'file': (name + '.jpg', data, 'image/jpeg')}).json()['id']
             view = entry.get(f'/api/reports/{rid}').json()
+            view['id'] = name
+            view['created_at'] = f'2026-12-24T{9 + len(sheets):02d}:1{len(sheets)}:00+08:00'
+            sheets.append(view)
+            if not view['rows']:
+                assert view['status'] == '读不了', view
+                continue
             shown = cv2.imdecode(__import__('numpy').frombuffer(entry.get(f'/api/reports/{rid}/image').content, 'uint8'), 1)
             s = min(1.0, 1150 / shown.shape[1])
             shown = cv2.resize(shown, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
             images[name] = 'data:image/jpeg;base64,' + base64.b64encode(cv2.imencode('.jpg', shown, [cv2.IMWRITE_JPEG_QUALITY, 68])[1].tobytes()).decode()
-            view['id'] = name
-            view['created_at'] = f'2026-12-24T{9 + len(sheets):02d}:1{len(sheets)}:00+08:00'
-            sheets.append(view)
             # 照标准答案把每一处处理掉
             right = {r['code']: r for r in t['rows']}
             touch = lambda **b: entry.post(f'/api/reports/{rid}/touch', json=b)
@@ -114,6 +120,5 @@ def build(demo):
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    split, picks = json.loads((ROOT / 'scripts/demo_picks.json').read_text(encoding='utf-8')).values()
-    out = build(record(split, picks))
+    out = build(record(json.loads((ROOT / 'scripts/demo_picks.json').read_text(encoding='utf-8'))))
     print(out, round(out.stat().st_size / 1024), 'KB')

@@ -84,8 +84,9 @@ def as_ref(text):
     return r and {'value': text, 'low': r[0], 'high': r[1]}
 
 
-def as_item(text):
-    return {'value': names.look_up(text)[0]}
+def as_item(unit):
+    """同名的项目（红细胞分布宽度有两种）也用单位分辨，和正式做法一样。"""
+    return lambda text: {'value': names.resolve([text], unit)[0]}
 
 
 def read(ev, template):
@@ -110,11 +111,12 @@ def read(ev, template):
             words = parse.clean(''.join(t['text'] for t in cell.get('item', []) + cell.get('result', [])))
             if filled < 2 or not has_number or extract.FOOT.search(words) or re.search('姓名|年龄|门诊|病历|证件|住院|卡号|电话|手机|时间|日期', words):
                 continue
-            name = field(cell.get('item', []), as_item)
+            unit = field(cell.get('unit', []), as_unit)
+            name = field(cell.get('item', []), as_item(unit['value']))
             if name['value'] is None and cell.get('abbr'):
-                name = field(cell['abbr'], as_item)
+                name = field(cell['abbr'], as_item(unit['value']))
             rows.append({'block': b, 'y': median(p.cy for p in line), 'fields': {
-                'item': name, 'result': field(cell.get('result', []), as_result), 'unit': field(cell.get('unit', []), as_unit), 'ref': field(cell.get('ref', []), as_ref)}})
+                'item': name, 'result': field(cell.get('result', []), as_result), 'unit': unit, 'ref': field(cell.get('ref', []), as_ref)}})
             for f in rows[-1]['fields'].values():
                 if f['value'] is None and not f['why']:
                     f['why'].append('empty')     # 有字但读不成数，也当空格提醒

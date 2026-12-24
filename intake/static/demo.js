@@ -39,11 +39,12 @@
     'GET /api/reports': () => sheets.map(s => ({ id: s.id, status: s.status, created_at: s.created_at, patient: s.patient.name, kind: s.kind, hospital: s.hospital })),
     'POST /api/reports': () => no('这是演示网页，不会真的识别。要上传自己的图，请按说明在本机启动录入台'),
     'GET /api/audit': () => ({ good: true, text: `共 ${log.length} 条，前后都对得上`, last: { seq: log.length, mark: DEMO.mark }, rows: copy(log) }),
-    'GET /api/people': () => sheets.map(s => ({ key: s.id, name: s.patient.name, id: s.patient.id, sheets: 1 })),
+    'GET /api/people': () => sheets.filter(s => s.patient.name).map(s => ({ key: s.id, name: s.patient.name, id: s.patient.id, sheets: 1 })),
     'GET /api/numbers': () => {
-      const f = sheets.reduce((n, s) => n + 4 * s.rows.length + 2, 0), k = sheets.reduce((n, s) => n + s.rows.reduce((m, r) => m + Object.values(r.fields).filter(x => x.why.some(w => w !== 'spot' && w !== 'human')).length, 0), 0);
+      const read = sheets.filter(s => s.rows.length);
+      const f = read.reduce((n, s) => n + 4 * s.rows.length + 2, 0), k = read.reduce((n, s) => n + s.rows.reduce((m, r) => m + Object.values(r.fields).filter(x => x.why.some(w => w !== 'spot' && w !== 'human')).length, 0), 0);
       const spots = sheets.flatMap(s => s.rows.filter(r => r.fields.result.why.includes('spot')));
-      return { days: 7, sheets: sheets.length, look_share: k / f, spot_checked: spots.length, spot_wrong: spots.filter(r => r.fields.result.edited).length,
+      return { days: 7, sheets: read.length, unreadable: sheets.length - read.length, look_share: k / f, spot_checked: spots.length, spot_wrong: spots.filter(r => r.fields.result.edited).length,
         edited_without_warning: sheets.flatMap(s => s.rows.flatMap(r => Object.values(r.fields))).filter(x => x.edited && !x.why.some(w => w !== 'human')).length, median_minutes: null, write_failed: 0 };
     },
   };

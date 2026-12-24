@@ -103,7 +103,7 @@ function listHtml() {
   const up = can('upload') ? `<label class="drop" id="drop"><b>＋ 上传检验单照片</b><span class="muted">点这里选图，或把图拖进来</span><input type="file" accept="image/*" id="file"></label>` : '';
   return `<div class="sheets" aria-label="单子列表">${up}${S.list.map(x => `<button data-open="${esc(x.id)}" aria-current="${x.id === S.id}">
     ${esc(x.kind || '新单子')} ${esc(x.patient || '')} <span class="state ${TODO[x.status] || ''}">${x.status === '识别中' ? '<i class="spin"></i>' : ''}${esc(x.status)}</span>
-    <small>${esc(x.hospital || '正在识别')} ${esc((x.created_at || '').slice(5, 16).replace('T', ' '))}</small></button>`).join('')}</div>`;
+    <small>${esc(x.hospital || (x.status === '识别中' ? '正在识别' : '没读出医院名'))} ${esc((x.created_at || '').slice(5, 16).replace('T', ' '))}</small></button>`).join('')}</div>`;
 }
 function drawList() { const el = $('.sheets'); if (el) { el.outerHTML = listHtml(); bindList(); } }
 function bindList() {
@@ -130,7 +130,7 @@ function draw() {
     return bindList();
   }
   if (!s.rows.length) {
-    m.innerHTML = listHtml() + `<div class="card hello"><h2>${s.status === '识别中' ? '<i class="spin"></i>正在识别，通常要十几秒' : '这张没读出表格'}</h2>${(s.advice || []).map(a => `<p>${esc(a)}</p>`).join('')}</div>`;
+    m.innerHTML = listHtml() + `<div class="card hello"><h2>${s.status === '识别中' ? '<i class="spin"></i>正在识别，通常要十几秒' : '这张没读出来，请重拍'}</h2>${(s.advice || []).map(a => `<p>${esc(a)}</p>`).join('')}</div>`;
     return bindList();
   }
   m.innerHTML = listHtml() + `<div class="desk">
@@ -339,7 +339,7 @@ async function drawAdmin() {
   const [n, a, p] = await Promise.all([api('GET', '/api/numbers'), api('GET', '/api/audit'), api('GET', '/api/people')]);
   const pct = x => x == null ? '—' : (x * 100).toFixed(1) + '%';
   $('#main').innerHTML = `<div class="stack"><section class="card"><h2>最近 ${n.days} 天</h2><div class="nums">
-      <div><b>${n.sheets}</b>张单子</div><div><b>${pct(n.look_share)}</b>的字段要人看</div><div><b>${n.spot_wrong} / ${n.spot_checked}</b>随机抽查里，机器没提醒却读错的</div>
+      <div><b>${n.sheets}</b>张读成了表格</div><div><b>${n.unreadable}</b>张没读出来，请人重拍</div><div><b>${pct(n.look_share)}</b>的字段要人看</div><div><b>${n.spot_wrong} / ${n.spot_checked}</b>随机抽查里，机器没提醒却读错的</div>
       <div><b>${n.edited_without_warning}</b>处没提醒、但被人改了</div><div><b>${n.median_minutes ?? '—'}</b>分钟，从上传到提交的中位数</div><div><b>${n.write_failed}</b>张写入没成功</div></div></section>
     <section class="card"><h2>操作记录</h2><p class="said ${a.good ? 'good' : 'bad'}">${a.good ? '没有被改过' : '有问题'}：${esc(a.text)}</p>
       <p class="muted">请每天把末尾这一行抄到别处：第 ${a.last.seq} 条，${esc(a.last.mark.slice(0, 16))}…。以后有人删掉末尾的记录，一比就知道。</p>

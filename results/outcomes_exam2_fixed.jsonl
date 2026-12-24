@@ -614,7 +614,7 @@
 {"image": "exam2_007", "row": 16, "field": "result", "want": "332", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_007", "row": 16, "field": "unit", "want": "g/L", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_007", "row": 16, "field": "ref", "want": ["316", "354"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_007", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_007", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_007", "row": 17, "field": "result", "want": "13.0", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_007", "row": 17, "field": "unit", "want": "%", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_007", "row": 17, "field": "ref", "want": ["11.5", "14.5"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
@@ -1578,11 +1578,11 @@
 {"image": "exam2_017", "row": 16, "field": "result", "want": "350", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_017", "row": 16, "field": "unit", "want": "g/L", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_017", "row": 16, "field": "ref", "want": ["316", "354"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_017", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_017", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_017", "row": 17, "field": "result", "want": "13.3", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_017", "row": 17, "field": "unit", "want": "%", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_017", "row": 17, "field": "ref", "want": ["11.5", "14.5"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_017", "row": 18, "field": "item", "want": "RDW-SD", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_017", "row": 18, "field": "item", "want": "RDW-SD", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_017", "row": 18, "field": "result", "want": "42.4", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_017", "row": 18, "field": "unit", "want": "fL", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_017", "row": 18, "field": "ref", "want": ["37.0", "54.0"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
@@ -2542,7 +2542,7 @@
 {"image": "exam2_027", "row": 16, "field": "result", "want": "349", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_027", "row": 16, "field": "unit", "want": "g/L", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_027", "row": 16, "field": "ref", "want": ["316", "354"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_027", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_027", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_027", "row": 17, "field": "result", "want": "13.8", "ok": false, "look": true, "got": "9", "why": ["low_score"]}
 {"image": "exam2_027", "row": 17, "field": "unit", "want": "%", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_027", "row": 17, "field": "ref", "want": ["11.5", "14.5"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
@@ -3486,11 +3486,11 @@
 {"image": "exam2_037", "row": 16, "field": "result", "want": "336", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_037", "row": 16, "field": "unit", "want": "g/L", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_037", "row": 16, "field": "ref", "want": ["316", "354"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_037", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_037", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_037", "row": 17, "field": "result", "want": "13.2", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_037", "row": 17, "field": "unit", "want": "%", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_037", "row": 17, "field": "ref", "want": ["11.5", "14.5"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_037", "row": 18, "field": "item", "want": "RDW-SD", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_037", "row": 18, "field": "item", "want": "RDW-SD", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_037", "row": 18, "field": "result", "want": "46.0", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_037", "row": 18, "field": "unit", "want": "fL", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_037", "row": 18, "field": "ref", "want": ["37.0", "54.0"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
@@ -4394,11 +4394,11 @@
 {"image": "exam2_047", "row": 16, "field": "result", "want": "345", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_047", "row": 16, "field": "unit", "want": "g/L", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_047", "row": 16, "field": "ref", "want": ["316", "354"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_047", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_047", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_047", "row": 17, "field": "result", "want": "13.5", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_047", "row": 17, "field": "unit", "want": "%", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_047", "row": 17, "field": "ref", "want": ["11.5", "14.5"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_047", "row": 18, "field": "item", "want": "RDW-SD", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_047", "row": 18, "field": "item", "want": "RDW-SD", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_047", "row": 18, "field": "result", "want": "40.9", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_047", "row": 18, "field": "unit", "want": "fL", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_047", "row": 18, "field": "ref", "want": ["37.0", "54.0"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
@@ -5338,11 +5338,11 @@
 {"image": "exam2_057", "row": 16, "field": "result", "want": "335", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_057", "row": 16, "field": "unit", "want": "g/L", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_057", "row": 16, "field": "ref", "want": ["316", "354"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_057", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_057", "row": 17, "field": "item", "want": "RDW-CV", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_057", "row": 17, "field": "result", "want": "13.4", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_057", "row": 17, "field": "unit", "want": "%", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_057", "row": 17, "field": "ref", "want": ["11.5", "14.5"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}
-{"image": "exam2_057", "row": 18, "field": "item", "want": "RDW-SD", "ok": false, "look": false, "got": "RBC", "why": []}
+{"image": "exam2_057", "row": 18, "field": "item", "want": "RDW-SD", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_057", "row": 18, "field": "result", "want": "44.0", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_057", "row": 18, "field": "unit", "want": "fL", "ok": false, "look": true, "got": null, "why": ["empty"]}
 {"image": "exam2_057", "row": 18, "field": "ref", "want": ["37.0", "54.0"], "ok": false, "look": true, "got": [null, null], "why": ["empty"]}

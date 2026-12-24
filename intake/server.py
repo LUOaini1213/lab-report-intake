@@ -14,6 +14,9 @@ TELL = {
     'mismatch': '写进去的和读回来的不一样，或者服务器上已有同一张单子但数值不同。请人工核对，不要当作已完成。',
 }
 
+SHORT = {'written': '写入成功', 'already': '系统里已有这一张，没有重复写', 'offline': '连不上', 'timeout': '没等到答复', 'no_permission': '没有权限',
+         'rejected': '对方不收', 'server_error': '对方系统出错', 'mismatch': '读回来不一致'}   # 操作记录里用的短说法
+
 
 class Failed(Exception):
     def __init__(self, why, detail=''):

@@ -135,7 +135,7 @@ def create_app(folder, fhir_server=None, use_model=True, reader=None, today=None
             h, w = img.shape[:2]
             polys = [p['poly'] for p in r['data'].get('pii', []) if p['poly']]
             if r['status'] in ('识别中', '读不了'):   # 还不知道姓名在哪，整张先不给看
-                raise No('还没识别完，暂时不能看图', 409)
+                raise No('还不知道姓名、号码在图上哪里，默认不显示这张图', 409)
             img = privacy.cover(img, [[[x * w, y * h] for x, y in q] for q in polys])
         from .pipeline import jpeg
         return Response(jpeg(img), media_type='image/jpeg')

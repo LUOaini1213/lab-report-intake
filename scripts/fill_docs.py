@@ -1,6 +1,6 @@
-"""把 results/ 里的数字写进 README，把权限表写进 docs/permissions.md。
+"""把 results/ 里的数字写进 README 和 docs/scoring.md，把权限表写进 docs/permissions.md。
 
-README 里每个数都夹在 <!--n:名字--> 和 <!--/n--> 之间，名字对应 NUMBERS 里的一条；数从哪个文件哪个字段来，也在那里。
+每个成绩都夹在 <!--n:名字--> 和 <!--/n--> 之间，名字对应 NUMBERS 里的一条；数从哪个文件哪个字段来，也在那里。
     python scripts/fill_docs.py           写
     python scripts/fill_docs.py --check   只比对，不一样就报错
 """
@@ -11,6 +11,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+FILLED = ('README.md', 'docs/scoring.md')
 MARK = re.compile(r'<!--n:([\w.]+)-->(.*?)<!--/n-->', re.S)
 
 
@@ -50,6 +51,7 @@ def numbers():
             put(p + '.looks_per_sheet', str(s['looks_per_sheet']), file, path + '.looks_per_sheet')
             put(p + '.caught', str(s['caught_errors']), file, path + '.caught_errors')
             put(p + '.refused', str(s.get('refused_sheets', 0)), file, path + '.refused_sheets')
+            put(p + '.lost_rows', str(s['lost_rows']), file, path + '.lost_rows')
             put(p + '.given', str(s['sheets'] - s.get('refused_sheets', 0)), file, path + '.refused_sheets')
             if s.get('silent_sheets_upper95'):
                 put(p + '.upper', pct(s['silent_sheets_upper95'], 0), file, path + '.silent_sheets_upper95')
@@ -60,6 +62,8 @@ def numbers():
         for k, f in (('silent_errors', str), ('read_right', None), ('need_look', None)):
             x = v[k]
             put(f'cut{i}.{ {"silent_errors": "silent", "read_right": "right", "need_look": "look"}[k] }', str(x) if f else pct(x['value']), 'score_exam2.json', f'variants.{label}.{k}')
+    for i, (label, v) in enumerate(shake['variants'].items()):
+        put(f'cutshake{i}.silent', str(v['silent_errors']), 'score_shake.json', f'variants.{label}.silent_errors')
     put('first.leaks', str(first['privacy']['leaks_in_picture']), 'first_exam/score.json', 'privacy.leaks_in_picture')
     pv = test['privacy']
     for k in ('places_printed', 'sent_to_model', 'leaks_sent_to_model', 'rows_if_all_were_sent', 'leaks_if_all_rows_were_sent', 'leaks_in_shown_text', 'leaks_in_picture'):
@@ -72,6 +76,9 @@ def numbers():
     put('llm.seconds', f"{only['time']['median']:.0f}", 'baseline_model_exam2.json', 'time.median')
     for k in ('name', 'id', 'phone'):
         put(f'patient.{k}', f"{test['patient'][k]['right']}/{test['patient'][k]['printed']}", 'score_exam2.json', f'patient.{k}')
+    for name, data, file in (('patient', test, 'score_exam2.json'), ('patientshake', shake, 'score_shake.json')):
+        put(name + '.quiet', str(sum(v['silent'] for v in data['patient'].values())), file, 'patient.*.silent')
+        put(name + '.quiet_given', str(sum(v['silent_when_given'] for v in data['patient'].values())), file, 'patient.*.silent_when_given')
     first = hapi['first_time']
     put('hapi.server', hapi['server'], 'hapi.json', 'server')
     put('hapi.version', hapi['fhir_version'], 'hapi.json', 'fhir_version')
@@ -82,6 +89,7 @@ def numbers():
     put('hapi.again', str(sum(hapi['second_time']['created'].values())), 'hapi.json', 'second_time.created')
     put('hapi.checked', str(hapi['validated_against_r4']['resources']), 'hapi.json', 'validated_against_r4.resources')
     put('hapi.errors', str(hapi['validated_against_r4']['error'] + hapi['validated_against_r4']['fatal']), 'hapi.json', 'validated_against_r4.error')
+    put('hapi.warnings', str(hapi['validated_against_r4']['warning']), 'hapi.json', 'validated_against_r4.warning')
     put('fhir.resources', f"{checked['resources']:,}", 'fhir_check.json', 'resources')
     put('fhir.problems', str(checked['problems']), 'fhir_check.json', 'problems')
     over, timing = load('overwrite.json')['changed'], load('timing.json')
@@ -97,7 +105,7 @@ def numbers():
 def filled(text, table):
     def one(m):
         if m[1] not in table:
-            raise SystemExit(f'README 里的 {m[1]} 没有对应的数')
+            raise SystemExit(f'说明里的 {m[1]} 没有对应的数')
         return f'<!--n:{m[1]}-->{table[m[1]][0]}<!--/n-->'
     return MARK.sub(one, text)
 
@@ -111,8 +119,8 @@ def permissions():
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     check = '--check' in sys.argv
-    readme = ROOT / 'README.md'
-    want = {ROOT / 'docs/permissions.md': permissions(), readme: filled(readme.read_text(encoding='utf-8'), numbers())}
+    table = numbers()
+    want = {ROOT / 'docs/permissions.md': permissions(), **{ROOT / f: filled((ROOT / f).read_text(encoding='utf-8'), table) for f in FILLED}}
     for path, text in want.items():
         same = path.exists() and path.read_text(encoding='utf-8') == text
         if check and not same:

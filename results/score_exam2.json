@@ -672,14 +672,14 @@
  },
  "frozen_commit": "cbb75168d3634c6d144ea683e1bc7206a67a14a4",
  "same_sheets": {
-  "sheets": 2,
-  "fields": 196,
+  "sheets": 24,
+  "fields": 2400,
   "silent_errors": 0,
-  "fields_given": 196,
-  "right_when_given": 1.0,
-  "look_when_given": 0.0102,
+  "fields_given": 2400,
+  "right_when_given": 0.9967,
+  "look_when_given": 0.035,
   "silent_sheets": 0,
-  "silent_sheets_upper95": 0.7764,
+  "silent_sheets_upper95": 0.1173,
   "silent_per_1000": {
    "value": 0.0,
    "ci95": [
@@ -688,58 +688,58 @@
    ]
   },
   "read_right": {
-   "value": 1.0,
+   "value": 0.9967,
    "ci95": [
-    1.0,
-    1.0
+    0.994,
+    0.9992
    ]
   },
   "need_look": {
-   "value": 0.0102,
+   "value": 0.035,
    "ci95": [
-    0.0098,
-    0.0106
+    0.0224,
+    0.0494
    ]
   },
-  "looks_per_sheet": 1.0,
-  "caught_errors": 0,
+  "looks_per_sheet": 3.5,
+  "caught_errors": 8,
   "extra_fields": 0,
   "lost_rows": 0,
   "refused_sheets": 0,
   "by_field": {
    "item": {
-    "fields": 48,
-    "right": 48,
-    "look": 0,
+    "fields": 588,
+    "right": 586,
+    "look": 13,
     "silent": 0
    },
    "result": {
-    "fields": 48,
-    "right": 48,
-    "look": 2,
+    "fields": 588,
+    "right": 583,
+    "look": 47,
     "silent": 0
    },
    "unit": {
-    "fields": 48,
-    "right": 48,
-    "look": 0,
+    "fields": 588,
+    "right": 587,
+    "look": 14,
     "silent": 0
    },
    "ref": {
-    "fields": 48,
-    "right": 48,
-    "look": 0,
+    "fields": 588,
+    "right": 588,
+    "look": 10,
     "silent": 0
    },
    "date_sampled": {
-    "fields": 2,
-    "right": 2,
+    "fields": 24,
+    "right": 24,
     "look": 0,
     "silent": 0
    },
    "date_reported": {
-    "fields": 2,
-    "right": 2,
+    "fields": 24,
+    "right": 24,
     "look": 0,
     "silent": 0
    }
@@ -756,27 +756,32 @@
   "name": {
    "printed": 60,
    "right": 57,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "sex": {
    "printed": 60,
    "right": 57,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "age": {
    "printed": 60,
    "right": 58,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "id": {
    "printed": 60,
    "right": 59,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "phone": {
    "printed": 53,
    "right": 52,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   }
  },
  "privacy": {

@@ -607,27 +607,32 @@
   "name": {
    "printed": 60,
    "right": 60,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "sex": {
    "printed": 60,
    "right": 59,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "age": {
    "printed": 60,
    "right": 60,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "id": {
    "printed": 60,
    "right": 60,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "phone": {
    "printed": 48,
    "right": 48,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   }
  },
  "privacy": {

@@ -1,0 +1,152 @@
+{
+ "note": "第一次考试没及格的那一版程序，做后来的两份卷子",
+ "version": "first-exam",
+ "exam2": {
+  "fingerprint": "2193549ac0e13218f61aa5f45091a02cac8ebd91bd3c0e0f86584c699d584137",
+  "all": {
+   "sheets": 60,
+   "fields": 5688,
+   "silent_errors": 1,
+   "silent_sheets": 1,
+   "silent_per_1000": {
+    "value": 0.1758,
+    "ci95": [
+     0.0,
+     0.5369
+    ]
+   },
+   "read_right": {
+    "value": 0.9464,
+    "ci95": [
+     0.8909,
+     0.9928
+    ]
+   },
+   "need_look": {
+    "value": 0.0935,
+    "ci95": [
+     0.0454,
+     0.1508
+    ]
+   },
+   "looks_per_sheet": 8.9,
+   "caught_errors": 304,
+   "extra_fields": 0,
+   "lost_rows": 5,
+   "refused_sheets": 2,
+   "by_field": {
+    "item": {
+     "fields": 1392,
+     "right": 1316,
+     "look": 119,
+     "silent": 0
+    },
+    "result": {
+     "fields": 1392,
+     "right": 1306,
+     "look": 199,
+     "silent": 1
+    },
+    "unit": {
+     "fields": 1392,
+     "right": 1329,
+     "look": 96,
+     "silent": 0
+    },
+    "ref": {
+     "fields": 1392,
+     "right": 1318,
+     "look": 112,
+     "silent": 0
+    },
+    "date_sampled": {
+     "fields": 60,
+     "right": 56,
+     "look": 4,
+     "silent": 0
+    },
+    "date_reported": {
+     "fields": 60,
+     "right": 58,
+     "look": 2,
+     "silent": 0
+    }
+   }
+  },
+  "model_answers_missing": 26
+ },
+ "shake": {
+  "fingerprint": "2193549ac0e13218f61aa5f45091a02cac8ebd91bd3c0e0f86584c699d584137",
+  "all": {
+   "sheets": 45,
+   "fields": 4242,
+   "silent_errors": 52,
+   "silent_sheets": 10,
+   "silent_per_1000": {
+    "value": 12.2584,
+    "ci95": [
+     4.1841,
+     22.0163
+    ]
+   },
+   "read_right": {
+    "value": 0.3904,
+    "ci95": [
+     0.275,
+     0.5069
+    ]
+   },
+   "need_look": {
+    "value": 0.7471,
+    "ci95": [
+     0.6579,
+     0.8279
+    ]
+   },
+   "looks_per_sheet": 70.4,
+   "caught_errors": 2534,
+   "extra_fields": 0,
+   "lost_rows": 0,
+   "refused_sheets": 22,
+   "by_field": {
+    "item": {
+     "fields": 1038,
+     "right": 463,
+     "look": 692,
+     "silent": 0
+    },
+    "result": {
+     "fields": 1038,
+     "right": 389,
+     "look": 845,
+     "silent": 2
+    },
+    "unit": {
+     "fields": 1038,
+     "right": 478,
+     "look": 753,
+     "silent": 0
+    },
+    "ref": {
+     "fields": 1038,
+     "right": 293,
+     "look": 823,
+     "silent": 46
+    },
+    "date_sampled": {
+     "fields": 45,
+     "right": 18,
+     "look": 26,
+     "silent": 2
+    },
+    "date_reported": {
+     "fields": 45,
+     "right": 15,
+     "look": 30,
+     "silent": 2
+    }
+   }
+  },
+  "model_answers_missing": 143
+ }
+}

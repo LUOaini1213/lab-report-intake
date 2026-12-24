@@ -109,7 +109,7 @@ def as_report(text):
     for r in d.get('rows', []):
         name, result, unit, ref = [str(x or '') for x in (list(r) + [''] * 4)[:4]]
         v, u, g = parse.value(result.rstrip('↑↓HL ')), parse.unit(unit)[0], parse.ref_range(ref)
-        code = names.look_up(name)[0]
+        code = names.resolve([name], u)[0]     # 同名的项目（红细胞分布宽度有两种）也用单位分辨，和正式做法一样
         f = lambda raw, value, **kw: {'text': raw, 'value': value, 'why': [] if raw.strip() and value is not None else ['empty'], **kw}
         rows.append({'fields': {'item': f(name, code), 'result': f(result, v and v[1], op=v[0] if v else ''), 'unit': f(unit, None if u == '10^?/L' else u),
                                 'ref': f(ref, ref if g else None, low=g and g[0], high=g and g[1])}})

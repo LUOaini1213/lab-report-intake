@@ -170,8 +170,11 @@ def main(split, live=False):
         result['same_sheets'] = same_sheets(split, truth, outcomes)
     result['model'] = {'asked': len(answers.sent), 'answered': len(answers.seconds), 'seconds_median': float(np.median(answers.seconds)) if answers.seconds else None,
                        'fields_filled': sum('model' in o['why'] for o in outcomes), 'fields_filled_right': sum('model' in o['why'] and o['ok'] for o in outcomes)}
-    who = [score.patient_fields(truth[n], reports[n]) for n in names]
-    result['patient'] = {k: {'printed': sum(k in w for w in who), 'right': sum(k in w and w[k]['ok'] for w in who), 'silent': sum(k in w and not w[k]['ok'] and not w[k]['look'] for w in who)} for k in ('name', 'sex', 'age', 'id', 'phone')}
+    who = [(score.patient_fields(truth[n], reports[n]), reports[n]['refused']) for n in names]
+    quiet = lambda w, k: k in w and not w[k]['ok'] and not w[k]['look']
+    # 整张拒读的单子，录入台连病人信息也不给，所以分开数：silent 全算，silent_when_given 只算没拒读的
+    result['patient'] = {k: {'printed': sum(k in w for w, _ in who), 'right': sum(k in w and w[k]['ok'] for w, _ in who), 'silent': sum(quiet(w, k) for w, _ in who),
+                             'silent_when_given': sum(quiet(w, k) for w, refused in who if not refused)} for k in ('name', 'sex', 'age', 'id', 'phone')}
     result['privacy'] = privacy_check(split, truth, reports, answers.sent)
     secs = np.array([load_evidence(split, n)['seconds'] for n in names])
     cpu = np.array([load_evidence(split, n)['cpu_seconds'] for n in names])

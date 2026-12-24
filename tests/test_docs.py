@@ -25,8 +25,8 @@ def test_no_font_files_and_no_local_data():
 def test_plain_words_in_the_readme():
     """说明写给外行看：不用箭头代替文字，英文缩写要有中文解释。"""
     text = (ROOT / 'README.md').read_text(encoding='utf-8')
-    chinese = text.split('## English summary')[0]
+    chinese = re.sub('<!--.*?-->', '', text.split('## English summary')[0])
     assert not re.findall('[→⇒➜]', chinese)
     for short in ('FHIR', 'HAPI'):
         first = chinese.index(short)
-        assert re.search('[一-鿿]', chinese[first:first + 60]), short
+        assert re.search('[一-鿿]{4}', chinese[max(0, first - 20):first + 40]), short     # 旁边要有中文说明

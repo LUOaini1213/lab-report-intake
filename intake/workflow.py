@@ -272,10 +272,10 @@ class Workflow:
             got = self.server.write(b)
         except server.Failed as e:
             self.store.save(rid, status='写入没成功', note=str(e) + (f'（{e.detail}）' if e.detail else ''))
-            self.store.log(user['name'], user['role'], '提交失败', rid, e.why)
+            self.store.log(user['name'], user['role'], '提交失败', rid, server.SHORT[e.why])
             return {'how': e.why, 'text': str(e), 'detail': e.detail}
         self.store.save(rid, status='已写入', note=server.TELL[got['how']])
-        self.store.log(user['name'], user['role'], '提交', rid, got['how'] + f"，核对 {got['compared']} 个值")
+        self.store.log(user['name'], user['role'], '提交', rid, server.SHORT[got['how']] + f"，核对 {got['compared']} 个值")
         return {'how': got['how'], 'text': server.TELL[got['how']], 'compared': got['compared']}
 
     def sheet(self, rid):
@@ -327,13 +327,14 @@ class Workflow:
     def numbers(self, user, days=7):
         need(user, 'numbers')
         since = (datetime.datetime.now().astimezone() - datetime.timedelta(days=days)).isoformat()
-        rows = [r for r in self.store.listing() if r['created_at'] >= since and r['data'].get('rows')]
+        recent = [r for r in self.store.listing() if r['created_at'] >= since]
+        rows = [r for r in recent if r['data'].get('rows')]
         fields = sum(4 * len(r['data']['rows']) + 2 for r in rows)
         looks = sum(sum(bool([w for w in f['why'] if w != 'spot']) for x in r['data']['rows'] for f in x['fields'].values()) for r in rows)
         spots = sum(len(r['data'].get('spots', [])) for r in rows)
         edits = [e for r in rows for e in r['data'].get('edits', [])]
         waits = sorted((datetime.datetime.fromisoformat(r['reviewed_at']) - datetime.datetime.fromisoformat(r['created_at'])).total_seconds() / 60 for r in rows if r['reviewed_at'])
-        return {'days': days, 'sheets': len(rows), 'fields': fields, 'look_share': round(looks / fields, 3) if fields else None,
+        return {'days': days, 'sheets': len(rows), 'unreadable': sum(r['status'] == '读不了' for r in recent), 'fields': fields, 'look_share': round(looks / fields, 3) if fields else None,
                 'spot_checked': spots, 'spot_wrong': sum(e['spot'] for e in edits), 'edits': len(edits),
                 'edited_without_warning': sum(not e['warned'] for e in edits), 'median_minutes': round(waits[len(waits) // 2], 1) if waits else None,
                 'write_failed': sum(r['status'] == '写入没成功' for r in rows)}
@@ -360,8 +361,6 @@ def view(store_row, who):
     """给网页看的内容：个人信息一律打码。"""
     d = store_row['data']
     masked = {k: privacy.mask(k, v) for k, v in who.items() if v}
-    if not d.get('rows') and d.get('error'):
-        return {'id': store_row['id'], 'status': store_row['status'], 'advice': d['advice'], 'rows': [], 'patient': {}}
     order = [r['id'] for r in report.in_reading_order(d)] if d.get('rows') else []
     return {'id': store_row['id'], 'status': store_row['status'], 'created_by': store_row['created_by'], 'entered_by': store_row['entered_by'], 'reviewed_by': store_row['reviewed_by'],
             'note': store_row['note'], 'patient': masked, 'patient_fields': d.get('patient', {}), 'hospital': d.get('hospital'), 'kind': d.get('kind'), 'advice': d.get('advice', []),

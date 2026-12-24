@@ -13,3 +13,4 @@ local_data/
 _work/
 *.tmp
 *.log
+node_modules/

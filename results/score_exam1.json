@@ -682,27 +682,32 @@
   "name": {
    "printed": 60,
    "right": 58,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "sex": {
    "printed": 60,
    "right": 57,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "age": {
    "printed": 60,
    "right": 59,
-   "silent": 0
+   "silent": 0,
+   "silent_when_given": 0
   },
   "id": {
    "printed": 60,
    "right": 58,
-   "silent": 2
+   "silent": 2,
+   "silent_when_given": 0
   },
   "phone": {
    "printed": 53,
    "right": 51,
-   "silent": 2
+   "silent": 2,
+   "silent_when_given": 0
   }
  },
  "privacy": {

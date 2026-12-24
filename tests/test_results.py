@@ -96,12 +96,14 @@ def test_questions_sent_to_the_model_hold_no_personal_data():
 
 def test_readme_numbers_come_from_the_results():
     import fill_docs
-    text = (ROOT / 'README.md').read_text(encoding='utf-8')
     table = fill_docs.numbers()
-    marks = fill_docs.MARK.findall(text)
-    assert len(marks) > 60
-    for name, shown in marks:
-        assert shown == table[name][0], f'{name}：README 写 {shown}，结果是 {table[name][0]}'
+    for file, least in zip(fill_docs.FILLED, (60, 10)):
+        text = (ROOT / file).read_text(encoding='utf-8')
+        marks = fill_docs.MARK.findall(text)
+        assert len(marks) > least
+        for name, shown in marks:
+            assert shown == table[name][0], f'{name}：{file} 写 {shown}，结果是 {table[name][0]}'
+    text = (ROOT / 'README.md').read_text(encoding='utf-8')
     # 表格和正文里不许有没标来源的百分数
     bare = re.sub(r'<!--n:.*?<!--/n-->', '', text, flags=re.S)
     assert not re.findall(r'\d+(?:\.\d+)?%', bare)
@@ -118,7 +120,7 @@ def test_demo_page_works_offline_and_hides_people():
     assert '<script src=' not in page and 'rel="stylesheet"' not in page
     assert '识别结果是录好的' in page and '不提供诊断' in page
     demo = json.loads(re.search(r'const DEMO = (.*?);</script>', page, re.S)[1].replace('<\\/', '</'))
-    split = json.loads((ROOT / 'scripts/demo_picks.json').read_text(encoding='utf-8'))['split']
+    assert [s['id'] for s in demo['sheets']] == json.loads((ROOT / 'scripts/demo_picks.json').read_text(encoding='utf-8'))
     for s in demo['sheets']:
-        for p in score.truth(split)[s['id']]['pii']:
+        for p in score.truth(s['id'].rsplit('_', 1)[0])[s['id']]['pii']:
             assert p['text'] not in page
