@@ -159,7 +159,7 @@ python -m venv .venv
 ```bash
 .venv/Scripts/python run_all.py                    # 从存好的识别结果重算全部成绩，约 <!--n:time.rerun-->4<!--/n--> 分钟
 .venv/Scripts/python -m pytest -q                  # 测试，约半分钟
-.venv/Scripts/python scripts/mutation_check.py     # 故意改坏 <!--n:planted-->60<!--/n--> 处关键代码，抓到 <!--n:planted.caught-->60<!--/n--> 处
+.venv/Scripts/python scripts/mutation_check.py     # 故意改坏 <!--n:planted-->62<!--/n--> 处关键代码，抓到 <!--n:planted.caught-->62<!--/n--> 处
 ```
 
 说明里的每个数都由程序从 `results/` 写进来，来自哪个文件哪个字段，在 [scripts/fill_docs.py](scripts/fill_docs.py) 里查得到。

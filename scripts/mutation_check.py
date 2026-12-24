@@ -77,6 +77,8 @@ BREAK = [
     ('intake/report.py', "> TOO_MANY_LOOKS * len(every):", "> 9 * len(every):", '大半要人看的单子也不拒读', 'extract'),
     ('intake/privacy.py', "        for m in ANY_NUMBER.finditer(text):", "        for m in []:", '没见过的字头后面，号码露在外面', 'privacy'),
     ('intake/ocr.py', "            turn += 180", "            turn += 0", '倒着拍的照片转不回来', 'ocr'),
+    ('intake/workflow.py', "    order = [r['id'] for r in report.in_reading_order(d)]", "    if d.get('error'):\n        return {'id': store_row['id'], 'status': store_row['status'], 'advice': d['advice'], 'rows': []}\n    order = [r['id'] for r in report.in_reading_order(d)]", '拒读的单子，网页停在"正在识别"不动', 'workflow'),
+    ('intake/workflow.py', "'unreadable': sum(r['status'] == '读不了' for r in recent)", "'unreadable': 0", '每周数字里不报没读出来的张数', 'workflow'),
     ('evaluate/score.py', "        c[3] += (not o['ok'] and not o['look'])", "        c[3] += 0", '成绩单不报悄悄读错', 'score'),
     ('evaluate/score.py', "abs(ry - y) < .75 * h", "abs(ry - y) < 30 * h", '数值跑到别的行也算读对', 'score'),
 ]

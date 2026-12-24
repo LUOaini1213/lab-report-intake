@@ -1,6 +1,6 @@
 {
- "planted": 60,
- "caught": 60,
+ "planted": 62,
+ "caught": 62,
  "list": [
   {
    "n": 1,
@@ -410,13 +410,27 @@
   },
   {
    "n": 59,
+   "file": "intake/workflow.py",
+   "harm": "拒读的单子，网页停在\"正在识别\"不动",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_unreadable_photo_goes_straight_to_a_person"
+  },
+  {
+   "n": 60,
+   "file": "intake/workflow.py",
+   "harm": "每周数字里不报没读出来的张数",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_unreadable_photo_goes_straight_to_a_person"
+  },
+  {
+   "n": 61,
    "file": "evaluate/score.py",
    "harm": "成绩单不报悄悄读错",
    "caught": true,
    "by": "tests/test_score.py::test_wrong_and_quiet_counts_as_silent"
   },
   {
-   "n": 60,
+   "n": 62,
    "file": "evaluate/score.py",
    "harm": "数值跑到别的行也算读对",
    "caught": true,
