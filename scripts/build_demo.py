@@ -61,7 +61,7 @@ def record(split, picks):
             shown = cv2.resize(shown, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
             images[name] = 'data:image/jpeg;base64,' + base64.b64encode(cv2.imencode('.jpg', shown, [cv2.IMWRITE_JPEG_QUALITY, 68])[1].tobytes()).decode()
             view['id'] = name
-            view['created_at'] = f'2026-12-24T{9 + len(sheets)}:1{len(sheets)}:00+08:00'
+            view['created_at'] = f'2026-12-24T{9 + len(sheets):02d}:1{len(sheets)}:00+08:00'
             sheets.append(view)
             # 照标准答案把每一处处理掉
             right = {r['code']: r for r in t['rows']}

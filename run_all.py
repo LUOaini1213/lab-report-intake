@@ -11,6 +11,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SPLITS = ('dev', 'exam1', 'exam2')   # 调试卷；第一次考试的卷子（用现在的程序算，只能叫"改后"）；第二次考试
@@ -61,7 +62,9 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for flag in ('--read', '--ask', '--check'):
         ap.add_argument(flag, action='store_true')
+    ap.add_argument('--time', action='store_true', help='把用了几分钟记进 results/timing.json')
     a = ap.parse_args()
+    start = time.time()
     if a.read:
         for split in SPLITS:
             step(f'识别图片：{split}', '-m', 'evaluate.read_images', split, '--force')
@@ -78,6 +81,8 @@ if __name__ == '__main__':
     first_exam_again()
     print('== FHIR 结构检查')
     fhir_without_server()
+    if a.time:
+        (ROOT / 'results/timing.json').write_text(json.dumps({'rerun_minutes': round((time.time() - start) / 60, 1)}) + '\n', encoding='utf-8', newline='\n')
     step('把数字写进说明', 'scripts/fill_docs.py')
     if not a.check:
         step('做演示网页', 'scripts/build_demo.py')

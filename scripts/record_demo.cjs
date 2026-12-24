@@ -29,18 +29,21 @@ const fix = JSON.parse(fs.readFileSync(fixes, 'utf8'));
   mark('cut_from');
   await p.waitForSelector('#focus canvas', { timeout: 600000 }); await wait(400);
   mark('cut_to');
+  await p.evaluate(() => { document.getElementById('sub').style.display = 'none'; }); await wait(300);
+  await p.screenshot({ path: out + '/desk.png' });
+  await p.evaluate(() => { document.getElementById('sub').style.display = ''; });
   await say('读成表格了。黄色的是没把握的，排在最前面，对着原图看'); await wait(3200);
   for (let i = 0; i < 60; i++) {
     const at = await p.evaluate(() => S.at && S.at[0] !== 'gap' && S.at[0] !== 'date' ? valueText('item', row(S.at[0]).fields.item) + '|' + S.at[1] : S.at ? S.at.join('|') : null);
     if (!at || !await p.$('#ok')) break;
     if (fix[at] !== undefined) {
-      await say('这一格被人用笔改过，机器读不准：照着原图改'); await wait(1500);
+      await say('这一格被人用笔改过，机器读不准：先向原医院核实，再照着改'); await wait(2300);
       const v = p.locator('#val');
       if (await v.evaluate(e => e.tagName) === 'SELECT') await v.selectOption(fix[at]); else { await v.fill(''); await v.pressSequentially(fix[at], { delay: 170 }); }
       await wait(900);
     } else { await say(i < 3 ? '没错就按回车，跳到下一处' : '一处一处看完'); await wait(i < 3 ? 1100 : 480); }
     await p.keyboard.press('Enter'); await wait(350);
-    if (await p.$('#ok') && await p.evaluate(a => S.at && S.at[0] !== 'gap' && S.at[0] !== 'date' && valueText('item', row(S.at[0]).fields.item) + '|' + S.at[1] === a, at)) { await wait(500); await p.click('#ok'); await wait(300); }
+    if (await p.$('#ok') && await p.evaluate(a => S.at && S.at[0] !== 'gap' && S.at[0] !== 'date' && valueText('item', row(S.at[0]).fields.item) + '|' + S.at[1] === a, at)) { await say('人改的数，程序也再对一遍账；对不上就再问一次'); await wait(2300); await p.click('#ok'); await wait(300); }
   }
   await say('全部看完，核对是不是本人，才能交给复核'); await wait(900);
   await p.check('#same'); await wait(700); await p.click('#hand'); await wait(1500);

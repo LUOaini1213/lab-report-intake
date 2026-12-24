@@ -87,5 +87,6 @@
 "e2368440bb61de22b8ee": {"row": "淋巴细胞 LYMPH# | 2.91 | ×10°/L | 1.1~3.2", "answer": {"item": "LYMPH#", "result": "2.91", "unit": "×10°/L", "ref": "1.1~3.2"}, "seconds": 4.42},
 "45795030820dab488f44": {"row": "单核细胞 MONO# | 0.48 | ×10°/L | 0.1~0.6", "answer": {"item": "MONO#", "result": "0.48", "unit": "×10°/L", "ref": "0.1~0.6"}, "seconds": 4.5},
 "726ad0c5425d2672a043": {"row": "嗜酸性粒细胞 EO# | 0.11 | ×10°/L | 0.02~0.52", "answer": {"item": "EO#", "result": "0.11", "unit": "×10°/L", "ref": "0.02~0.52"}, "seconds": 8.35},
-"30da43031aa412d3d105": {"row": "嗜碱性粒细胞 BASO# | 0.02 | ×10°/L | 0.00~0.06", "answer": {"item": "BASO#", "result": "0.02", "unit": "×10°/L", "ref": "0.00~0.06"}, "seconds": 13.8}
+"30da43031aa412d3d105": {"row": "嗜碱性粒细胞 BASO# | 0.02 | ×10°/L | 0.00~0.06", "answer": {"item": "BASO#", "result": "0.02", "unit": "×10°/L", "ref": "0.00~0.06"}, "seconds": 13.8},
+"8791864513291682a471": {"row": "肌酐干 CREA | 85 | μmol/L | 57~97", "answer": {"item": "CREA", "result": "85", "unit": "μmol/L", "ref": "57~97"}, "seconds": 13.38}
 }

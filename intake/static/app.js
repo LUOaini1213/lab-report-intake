@@ -220,7 +220,7 @@ function drawSide() {
   const open1 = k => `<button class="plain" data-at="patient|${k}">${esc(p[k] || '没读到')}</button>`;
   const date = k => `<span><span class="k">${FIELD_NAME[k]}</span><button class="cell plain ${isOpen('date', k) ? 'look' : ''}" data-at="date|${k}">${esc(s.dates[k].value || '没读到')}</button></span>`;
   $('#side').innerHTML = `
-    ${s.note ? `<p class="said ${s.status === '已写入' || s.status === '已存成文件' ? 'good' : s.status === '待复核' ? '' : 'bad'}">${esc(s.status)}：${esc(s.note)}</p>` : ''}
+    ${s.note ? `<p class="said ${s.status === '已写入' || s.status === '已存成文件' ? 'good' : s.status === '待复核' ? '' : 'bad'}">${s.note.startsWith(s.status) ? '' : esc(s.status) + '：'}${esc(s.note)}</p>` : ''}
     ${(s.advice || []).map(a => `<p class="said warn">${esc(a)}</p>`).join('')}
     <div class="who-line">${secret('name', '姓名')}<span><span class="k">性别年龄</span>${edit ? open1('sex') + open1('age') : `<b>${esc(p.sex || '')} ${esc(p.age || '')}</b>`}</span>${secret('id', '号码')}${secret('phone', '电话')}</div>
     <div class="who-line" style="margin-top:4px"><span><span class="k">来自</span>${edit ? `<button class="cell plain ${isOpen('date', 'hospital') ? 'look' : ''}" data-at="date|hospital">${esc(s.hospital || '没认出院名')}</button>` : `<b>${esc(s.hospital || '没认出院名')}</b>`}</span>${date('sampled')}${date('reported')}</div>

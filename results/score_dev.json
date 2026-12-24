@@ -6,7 +6,11 @@
   "sheets": 60,
   "fields": 5360,
   "silent_errors": 0,
+  "fields_given": 5360,
+  "right_when_given": 0.9924,
+  "look_when_given": 0.0679,
   "silent_sheets": 0,
+  "silent_sheets_upper95": 0.0487,
   "silent_per_1000": {
    "value": 0.0,
    "ci95": [
@@ -77,7 +81,11 @@
    "sheets": 60,
    "fields": 5360,
    "silent_errors": 0,
+   "fields_given": 5360,
+   "right_when_given": 0.9924,
+   "look_when_given": 0.0679,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.0487,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -147,7 +155,11 @@
    "sheets": 10,
    "fields": 920,
    "silent_errors": 0,
+   "fields_given": 920,
+   "right_when_given": 1.0,
+   "look_when_given": 0.0163,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -217,7 +229,11 @@
    "sheets": 10,
    "fields": 880,
    "silent_errors": 0,
+   "fields_given": 880,
+   "right_when_given": 1.0,
+   "look_when_given": 0.0216,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -287,7 +303,11 @@
    "sheets": 10,
    "fields": 880,
    "silent_errors": 0,
+   "fields_given": 880,
+   "right_when_given": 0.975,
+   "look_when_given": 0.1955,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -357,7 +377,11 @@
    "sheets": 10,
    "fields": 888,
    "silent_errors": 0,
+   "fields_given": 888,
+   "right_when_given": 1.0,
+   "look_when_given": 0.0203,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -427,7 +451,11 @@
    "sheets": 10,
    "fields": 900,
    "silent_errors": 0,
+   "fields_given": 900,
+   "right_when_given": 0.9922,
+   "look_when_given": 0.0889,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -497,7 +525,11 @@
    "sheets": 10,
    "fields": 892,
    "silent_errors": 0,
+   "fields_given": 892,
+   "right_when_given": 0.9865,
+   "look_when_given": 0.0673,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [

@@ -18,7 +18,7 @@ def _list(rows, lang):
         name = BY_CODE[r['code']]['zh' if lang == 'zh' else 'en']
         unit = SHOW.get(r['unit'], r['unit'])
         value = f"{r['op']}{r['value']}" + (f' {unit}' if unit else '')
-        out.append(f'{name} {value}（单子上的范围 {_range(r, lang)}）' if lang == 'zh' else f'{name} {value} (range on the sheet: {_range(r, lang)})')
+        out.append(f'{name} {value}（单子上的范围是 {_range(r, lang)}）' if lang == 'zh' else f'{name} {value} (range on the sheet: {_range(r, lang)})')
     return ('；' if lang == 'zh' else '; ').join(out)
 
 

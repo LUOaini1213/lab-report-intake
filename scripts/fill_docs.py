@@ -48,6 +48,8 @@ def numbers():
             put(p + '.looks_per_sheet', str(s['looks_per_sheet']), file, path + '.looks_per_sheet')
             put(p + '.caught', str(s['caught_errors']), file, path + '.caught_errors')
             put(p + '.refused', str(s.get('refused_sheets', 0)), file, path + '.refused_sheets')
+            if s.get('silent_sheets_upper95'):
+                put(p + '.upper', pct(s['silent_sheets_upper95'], 0), file, path + '.silent_sheets_upper95')
             if s.get('right_when_given') is not None:
                 put(p + '.given_right', pct(s['right_when_given']), file, path + '.right_when_given')
                 put(p + '.given_look', pct(s['look_when_given']), file, path + '.look_when_given')
@@ -60,7 +62,7 @@ def numbers():
     for k in ('places_printed', 'sent_to_model', 'leaks_sent_to_model', 'rows_if_all_were_sent', 'leaks_if_all_rows_were_sent', 'leaks_in_shown_text', 'leaks_in_picture'):
         put('privacy.' + k, f'{pv[k]:,}', 'score_exam2.json', 'privacy.' + k)
     for k in ('wall_median', 'wall_p95', 'cpu_median'):
-        put('time.' + k, str(test['time'][k]), 'score_exam2.json', 'time.' + k)
+        put('time.' + k, f"{test['time'][k]:.0f}", 'score_exam2.json', 'time.' + k)
     for k in ('asked', 'fields_filled', 'fields_filled_right'):
         put('model.' + k, str(test['model'][k]), 'score_exam2.json', 'model.' + k)
     put('model.seconds', f"{test['model']['seconds_median'] or 0:.0f}", 'score_exam2.json', 'model.seconds_median')
@@ -83,7 +85,6 @@ def numbers():
     put('over.numbers', str(over['numbers']), 'overwrite.json', 'changed.numbers')
     put('over.noticed', str(over['noticed']), 'overwrite.json', 'changed.noticed')
     put('over.quiet_wrong', str(over['quiet_and_wrong']), 'overwrite.json', 'changed.quiet_and_wrong')
-    put('time.one', f"{timing['wall_median']:.0f}", 'timing.json', 'wall_median')
     put('time.rerun', f"{timing['rerun_minutes']:.0f}", 'timing.json', 'rerun_minutes')
     put('planted', str(planted['planted']), 'mutation_check.json', 'planted')
     put('planted.caught', str(planted['caught']), 'mutation_check.json', 'caught')

@@ -308,7 +308,7 @@
 {"image": "test_004", "row": 1, "field": "result", "want": "33", "ok": true, "look": false, "got": "33", "why": []}
 {"image": "test_004", "row": 1, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "test_004", "row": 1, "field": "ref", "want": ["13", "35"], "ok": true, "look": true, "got": ["13", "35"], "why": ["low_score"]}
-{"image": "test_004", "row": 2, "field": "item", "want": "GGT", "ok": true, "look": true, "got": "GGT", "why": ["name_close"]}
+{"image": "test_004", "row": 2, "field": "item", "want": "GGT", "ok": true, "look": true, "got": "GGT", "why": ["model"]}
 {"image": "test_004", "row": 2, "field": "result", "want": "39", "ok": true, "look": false, "got": "39", "why": []}
 {"image": "test_004", "row": 2, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "test_004", "row": 2, "field": "ref", "want": ["7", "45"], "ok": true, "look": true, "got": ["7", "45"], "why": ["low_score"]}
@@ -782,19 +782,19 @@
 {"image": "test_009", "row": 5, "field": "result", "want": "0.2", "ok": true, "look": false, "got": "0.2", "why": []}
 {"image": "test_009", "row": 5, "field": "unit", "want": "%", "ok": true, "look": false, "got": "%", "why": []}
 {"image": "test_009", "row": 5, "field": "ref", "want": ["0.0", "1.0"], "ok": true, "look": false, "got": ["0.0", "1.0"], "why": []}
-{"image": "test_009", "row": 6, "field": "item", "want": "NEUT#", "ok": true, "look": true, "got": "NEUT#", "why": ["name_close"]}
+{"image": "test_009", "row": 6, "field": "item", "want": "NEUT#", "ok": true, "look": true, "got": "NEUT#", "why": ["model"]}
 {"image": "test_009", "row": 6, "field": "result", "want": "1.01", "ok": true, "look": true, "got": "1.01", "why": ["no_arrow"]}
 {"image": "test_009", "row": 6, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_009", "row": 6, "field": "ref", "want": ["1.8", "6.3"], "ok": true, "look": false, "got": ["1.8", "6.3"], "why": []}
-{"image": "test_009", "row": 7, "field": "item", "want": "LYMPH#", "ok": true, "look": true, "got": "LYMPH#", "why": ["name_close"]}
+{"image": "test_009", "row": 7, "field": "item", "want": "LYMPH#", "ok": true, "look": true, "got": "LYMPH#", "why": ["model"]}
 {"image": "test_009", "row": 7, "field": "result", "want": "1.61", "ok": true, "look": false, "got": "1.61", "why": []}
 {"image": "test_009", "row": 7, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_009", "row": 7, "field": "ref", "want": ["1.1", "3.2"], "ok": true, "look": false, "got": ["1.1", "3.2"], "why": []}
-{"image": "test_009", "row": 8, "field": "item", "want": "MONO#", "ok": true, "look": true, "got": "MONO#", "why": ["name_close"]}
+{"image": "test_009", "row": 8, "field": "item", "want": "MONO#", "ok": true, "look": true, "got": "MONO#", "why": ["model"]}
 {"image": "test_009", "row": 8, "field": "result", "want": "0.28", "ok": true, "look": false, "got": "0.28", "why": []}
 {"image": "test_009", "row": 8, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_009", "row": 8, "field": "ref", "want": ["0.1", "0.6"], "ok": true, "look": false, "got": ["0.1", "0.6"], "why": []}
-{"image": "test_009", "row": 9, "field": "item", "want": "EO#", "ok": true, "look": true, "got": "EO#", "why": ["name_close"]}
+{"image": "test_009", "row": 9, "field": "item", "want": "EO#", "ok": true, "look": true, "got": "EO#", "why": ["model"]}
 {"image": "test_009", "row": 9, "field": "result", "want": "0.03", "ok": true, "look": false, "got": "0.03", "why": []}
 {"image": "test_009", "row": 9, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_009", "row": 9, "field": "ref", "want": ["0.02", "0.52"], "ok": true, "look": false, "got": ["0.02", "0.52"], "why": []}
@@ -1722,23 +1722,23 @@
 {"image": "test_019", "row": 5, "field": "result", "want": "0.2", "ok": true, "look": true, "got": "0.2", "why": ["low_score"]}
 {"image": "test_019", "row": 5, "field": "unit", "want": "%", "ok": true, "look": false, "got": "%", "why": []}
 {"image": "test_019", "row": 5, "field": "ref", "want": ["0.0", "1.0"], "ok": true, "look": false, "got": ["0.0", "1.0"], "why": []}
-{"image": "test_019", "row": 6, "field": "item", "want": "NEUT#", "ok": true, "look": true, "got": "NEUT#", "why": ["name_close"]}
+{"image": "test_019", "row": 6, "field": "item", "want": "NEUT#", "ok": true, "look": true, "got": "NEUT#", "why": ["model"]}
 {"image": "test_019", "row": 6, "field": "result", "want": "3.87", "ok": true, "look": false, "got": "3.87", "why": []}
 {"image": "test_019", "row": 6, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_019", "row": 6, "field": "ref", "want": ["1.8", "6.3"], "ok": true, "look": false, "got": ["1.8", "6.3"], "why": []}
-{"image": "test_019", "row": 7, "field": "item", "want": "LYMPH#", "ok": true, "look": true, "got": "LYMPH#", "why": ["name_close"]}
+{"image": "test_019", "row": 7, "field": "item", "want": "LYMPH#", "ok": true, "look": true, "got": "LYMPH#", "why": ["model"]}
 {"image": "test_019", "row": 7, "field": "result", "want": "2.91", "ok": true, "look": false, "got": "2.91", "why": []}
 {"image": "test_019", "row": 7, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_019", "row": 7, "field": "ref", "want": ["1.1", "3.2"], "ok": true, "look": false, "got": ["1.1", "3.2"], "why": []}
-{"image": "test_019", "row": 8, "field": "item", "want": "MONO#", "ok": true, "look": true, "got": "MONO#", "why": ["name_close"]}
+{"image": "test_019", "row": 8, "field": "item", "want": "MONO#", "ok": true, "look": true, "got": "MONO#", "why": ["model"]}
 {"image": "test_019", "row": 8, "field": "result", "want": "0.48", "ok": true, "look": false, "got": "0.48", "why": []}
 {"image": "test_019", "row": 8, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_019", "row": 8, "field": "ref", "want": ["0.1", "0.6"], "ok": true, "look": false, "got": ["0.1", "0.6"], "why": []}
-{"image": "test_019", "row": 9, "field": "item", "want": "EO#", "ok": true, "look": true, "got": "EO#", "why": ["name_close"]}
+{"image": "test_019", "row": 9, "field": "item", "want": "EO#", "ok": true, "look": true, "got": "EO#", "why": ["model"]}
 {"image": "test_019", "row": 9, "field": "result", "want": "0.11", "ok": true, "look": false, "got": "0.11", "why": []}
 {"image": "test_019", "row": 9, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_019", "row": 9, "field": "ref", "want": ["0.02", "0.52"], "ok": true, "look": false, "got": ["0.02", "0.52"], "why": []}
-{"image": "test_019", "row": 10, "field": "item", "want": "BASO#", "ok": true, "look": true, "got": "BASO#", "why": ["name_close"]}
+{"image": "test_019", "row": 10, "field": "item", "want": "BASO#", "ok": true, "look": true, "got": "BASO#", "why": ["model"]}
 {"image": "test_019", "row": 10, "field": "result", "want": "0.02", "ok": true, "look": false, "got": "0.02", "why": []}
 {"image": "test_019", "row": 10, "field": "unit", "want": "10^9/L", "ok": true, "look": false, "got": "10^9/L", "why": []}
 {"image": "test_019", "row": 10, "field": "ref", "want": ["0.00", "0.06"], "ok": true, "look": false, "got": ["0.00", "0.06"], "why": []}
@@ -1836,7 +1836,7 @@
 {"image": "test_020", "row": 11, "field": "result", "want": "5.68", "ok": true, "look": false, "got": "5.68", "why": []}
 {"image": "test_020", "row": 11, "field": "unit", "want": "mmol/L", "ok": true, "look": false, "got": "mmol/L", "why": []}
 {"image": "test_020", "row": 11, "field": "ref", "want": ["3.1", "8.0"], "ok": true, "look": false, "got": ["3.1", "8.0"], "why": []}
-{"image": "test_020", "row": 12, "field": "item", "want": "CREA", "ok": true, "look": true, "got": "CREA", "why": ["name_close"]}
+{"image": "test_020", "row": 12, "field": "item", "want": "CREA", "ok": true, "look": true, "got": "CREA", "why": ["model"]}
 {"image": "test_020", "row": 12, "field": "result", "want": "85", "ok": true, "look": false, "got": "85", "why": []}
 {"image": "test_020", "row": 12, "field": "unit", "want": "μmol/L", "ok": true, "look": false, "got": "μmol/L", "why": []}
 {"image": "test_020", "row": 12, "field": "ref", "want": ["57", "97"], "ok": true, "look": true, "got": ["57", "97"], "why": ["low_score"]}

@@ -143,6 +143,8 @@ def summary(outcomes, sheets, rng_seed=7, draws=2000):
         'right_when_given': round(sum(o['ok'] for o in given) / len(given), 4) if given else None,
         'look_when_given': round(sum(o['look'] for o in given) / len(given), 4) if given else None,
         'silent_sheets': len({o['image'] for o in silent}),
+        # 一张都没中招，也不等于不会错：按整张算，真实的中招比例有九成五的把握低于这个数
+        'silent_sheets_upper95': round(1 - .05 ** (1 / len(sheets)), 4) if not silent else None,
         'silent_per_1000': ratio(3, 1000), 'read_right': ratio(1), 'need_look': ratio(2),
         'looks_per_sheet': round(sum(o['look'] for o in real) / len(sheets), 1),
         'caught_errors': sum(not o['ok'] and o['look'] for o in real),

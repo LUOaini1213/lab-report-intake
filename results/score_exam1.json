@@ -1,11 +1,14 @@
 {
  "split": "exam1",
  "today": "2026-12-24",
- "fingerprint": "3a7e5df63b1720985f7c45f5142823984eeca5b712157f7dcb8fb489bcd30d47",
+ "fingerprint": "259fecd80f6e85d5eb5a6209e50cd141bc5fdf18575cca08f05284e66e5f6baf",
  "all": {
   "sheets": 60,
   "fields": 5644,
   "silent_errors": 0,
+  "fields_given": 4892,
+  "right_when_given": 0.992,
+  "look_when_given": 0.0566,
   "silent_sheets": 0,
   "silent_per_1000": {
    "value": 0.0,
@@ -77,6 +80,9 @@
    "sheets": 36,
    "fields": 3264,
    "silent_errors": 0,
+   "fields_given": 2818,
+   "right_when_given": 0.9947,
+   "look_when_given": 0.0497,
    "silent_sheets": 0,
    "silent_per_1000": {
     "value": 0.0,
@@ -147,6 +153,9 @@
    "sheets": 24,
    "fields": 2380,
    "silent_errors": 0,
+   "fields_given": 2074,
+   "right_when_given": 0.9884,
+   "look_when_given": 0.0661,
    "silent_sheets": 0,
    "silent_per_1000": {
     "value": 0.0,
@@ -217,6 +226,9 @@
    "sheets": 10,
    "fields": 952,
    "silent_errors": 0,
+   "fields_given": 952,
+   "right_when_given": 1.0,
+   "look_when_given": 0.0263,
    "silent_sheets": 0,
    "silent_per_1000": {
     "value": 0.0,
@@ -287,6 +299,9 @@
    "sheets": 10,
    "fields": 948,
    "silent_errors": 0,
+   "fields_given": 948,
+   "right_when_given": 0.9979,
+   "look_when_given": 0.0464,
    "silent_sheets": 0,
    "silent_per_1000": {
     "value": 0.0,
@@ -357,6 +372,9 @@
    "sheets": 10,
    "fields": 940,
    "silent_errors": 0,
+   "fields_given": 188,
+   "right_when_given": 0.9309,
+   "look_when_given": 0.1755,
    "silent_sheets": 0,
    "silent_per_1000": {
     "value": 0.0,
@@ -427,6 +445,9 @@
    "sheets": 10,
    "fields": 932,
    "silent_errors": 0,
+   "fields_given": 932,
+   "right_when_given": 0.9968,
+   "look_when_given": 0.0483,
    "silent_sheets": 0,
    "silent_per_1000": {
     "value": 0.0,
@@ -497,6 +518,9 @@
    "sheets": 10,
    "fields": 912,
    "silent_errors": 0,
+   "fields_given": 912,
+   "right_when_given": 0.9934,
+   "look_when_given": 0.0713,
    "silent_sheets": 0,
    "silent_per_1000": {
     "value": 0.0,
@@ -567,6 +591,9 @@
    "sheets": 10,
    "fields": 960,
    "silent_errors": 0,
+   "fields_given": 960,
+   "right_when_given": 0.9844,
+   "look_when_given": 0.0677,
    "silent_sheets": 0,
    "silent_per_1000": {
     "value": 0.0,
@@ -639,6 +666,9 @@
   "sheets": 24,
   "fields": 2392,
   "silent_errors": 0,
+  "fields_given": 2090,
+  "right_when_given": 0.9871,
+  "look_when_given": 0.0603,
   "silent_sheets": 0,
   "silent_per_1000": {
    "value": 0.0,
@@ -707,10 +737,10 @@
  },
  "model": {
   "asked": 30,
-  "answered": 19,
-  "seconds_median": 8.44,
-  "fields_filled": 19,
-  "fields_filled_right": 19
+  "answered": 30,
+  "seconds_median": 7.87,
+  "fields_filled": 30,
+  "fields_filled_right": 30
  },
  "patient": {
   "name": {
@@ -779,21 +809,17 @@
    "wrong": 6,
    "right": 27
   },
+  "model": {
+   "wrong": 0,
+   "right": 30
+  },
   "missing": {
    "wrong": 23,
    "right": 0
   },
-  "model": {
-   "wrong": 0,
-   "right": 19
-  },
   "uneven": {
    "wrong": 4,
    "right": 14
-  },
-  "name_close": {
-   "wrong": 0,
-   "right": 11
   },
   "unit_guess": {
    "wrong": 0,
