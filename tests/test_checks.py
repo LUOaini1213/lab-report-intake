@@ -1,0 +1,125 @@
+"""检查：该提醒的提醒，不该提醒的别烦人。"""
+from conftest import CBC, by_code, sheet_tokens, token
+
+from intake import checks
+
+
+def why(rep, code, field='result'):
+    return by_code(rep)[code]['fields'][field]['why']
+
+
+def test_arithmetic_catches_a_misread_digit(build):
+    rep = build(sheet_tokens(change={(3, 2): '4.80'}))   # 红细胞 4.50 读成 4.80
+    assert 'sum' in why(rep, 'RBC')
+    assert 'sum' not in why(rep, 'WBC')
+
+
+def test_arithmetic_can_be_switched_off(build):
+    assert not why(build(sheet_tokens(change={(3, 2): '4.80'}), use_arithmetic=False), 'RBC')
+
+
+def test_rounding_alone_does_not_trip_the_arithmetic():
+    rows = lambda **v: [{'code': c, 'fields': {'result': {'value': x, 'op': ''}, 'unit': {'value': '%' if c == 'HCT' else ''}}} for c, x in v.items()]
+    assert checks.arithmetic(rows(ALB='44.6', GLB='27.5', TP='72.2')) [0] == set()      # 44.64 + 27.54 = 72.18
+    assert checks.arithmetic(rows(ALB='44.6', GLB='27.5', TP='72.9'))[0] == {'ALB', 'GLB', 'TP'}
+    assert checks.arithmetic(rows(DBIL='4.2', IBIL='9.9', TBIL='14.1'))[0] == set()
+
+
+def test_arithmetic_understands_both_ways_to_print_hematocrit(build):
+    rep = build(sheet_tokens(change={(5, 2): '0.380', (5, 4): 'L/L', (5, 5): '0.35-0.45'}))
+    assert not why(rep, 'HCT') and not why(rep, 'MCHC')
+
+
+def test_arithmetic_clears_a_faint_but_right_number(build):
+    rep = build(sheet_tokens(change={(3, 2): {'score': .6}}))    # 识别分低，但账对得上
+    assert not why(rep, 'RBC') and by_code(rep)['RBC']['confirmed']
+
+
+def test_arithmetic_never_clears_pen_marks(build):
+    rep = build(sheet_tokens(change={(3, 2): {'color': .2}}))
+    assert why(rep, 'RBC') == ['ink']
+
+
+def test_faint_number_outside_any_sum_needs_a_look(build):
+    assert why(build(sheet_tokens(change={(9, 2): {'score': .6}})), 'PLT') == ['low_score']
+
+
+def test_second_reading_that_differs(build):
+    rep = build(sheet_tokens(change={(9, 2): {'again': [['98', .9], ['93', .9]]}}))
+    assert why(rep, 'PLT') == ['reads_differ']
+
+
+def test_arrow_and_number_must_agree(build):
+    assert why(build(sheet_tokens(change={(9, 2): '981'})), 'PLT') == ['arrow_mismatch']     # ↓98 读成 981，箭头却朝下
+    assert 'no_arrow' in why(build(sheet_tokens(change={(0, 2): '16.00'})), 'WBC')
+    assert 'arrow_mismatch' in why(build(sheet_tokens(change={(0, 3): '↑'})), 'WBC')
+
+
+def test_no_arrow_warning_when_the_sheet_prints_none(build):
+    rep = build(sheet_tokens(change={(9, 3): ' '}))
+    assert why(rep, 'PLT') == []
+
+
+def test_lost_decimal_point(build):
+    assert 'decimal' in why(build(sheet_tokens(change={(6, 2): '844'})), 'MCV')
+
+
+def test_impossible_and_far(build):
+    assert 'impossible' in why(build(sheet_tokens(change={(3, 2): '45.0'})), 'RBC')
+    assert 'far' in why(build(sheet_tokens(change={(9, 2): '12'})), 'PLT')
+
+
+def test_unit_must_fit_the_item(build):
+    assert why(build(sheet_tokens(change={(4, 4): 'mmol/L'})), 'HGB', 'unit') == ['unit_not_usual']
+
+
+def test_unreadable_unit_is_filled_in_but_flagged(build):
+    f = by_code(build(sheet_tokens(change={(0, 4): {'text': '×10/L', 'again': [['×10/L', .9], ['×10?/L', .9]]}})))['WBC']['fields']['unit']
+    assert f['value'] == '10^9/L' and f['why'] == ['unit_guess']
+
+
+def test_enlarged_power_settles_the_unit(build):
+    f = by_code(build(sheet_tokens(change={(0, 4): {'text': '×10/L', 'power': [['9', .99]]}})))['WBC']['fields']['unit']
+    assert f['value'] == '10^9/L' and not f['why']
+    f = by_code(build(sheet_tokens(change={(0, 4): {'text': '×10/L', 'power': [['9', .5]]}})))['WBC']['fields']['unit']
+    assert f['why'] == ['unit_guess']
+
+
+def test_range_upside_down(build):
+    assert 'range_bad' in why(build(sheet_tokens(change={(4, 5): '150-115'})), 'HGB', 'ref')
+    assert 'range_bad' in why(build(sheet_tokens(change={(0, 5): '3.5-95'})), 'WBC', 'ref')
+
+
+def test_same_item_twice(build):
+    rows = CBC + [['血小板计数', 'PLT', '120', '↓', '10^9/L', '125-350']]
+    rep = build(sheet_tokens(rows))
+    assert sum('dup' in r['fields']['item']['why'] for r in rep['rows']) == 2
+
+
+def test_strange_name_is_flagged(build):
+    f = by_code(build(sheet_tokens(change={(9, 0): '神秘指标', (9, 1): ' '})))[None]['fields']['item']
+    assert f['why'] == ['name_unknown']
+
+
+def test_dates(build):
+    swap = [t if '时间' not in t['text'] else token(t['text'].replace('10:30', '07:30'), t['box'][0][0], t['box'][0][1]) for t in sheet_tokens()]
+    assert 'date_order' in build(swap)['dates']['reported']['why']
+    late = [t if '时间' not in t['text'] else token(t['text'].replace('2026-12-01', '2027-12-01'), t['box'][0][0], t['box'][0][1]) for t in sheet_tokens()]
+    assert 'date_future' in build(late)['dates']['sampled']['why']
+    old = [t if '时间' not in t['text'] else token(t['text'].replace('2026-12', '2025-12'), t['box'][0][0], t['box'][0][1]) for t in sheet_tokens()]
+    assert 'date_old' in build(old)['dates']['sampled']['why']
+    gone = [t for t in sheet_tokens() if '采样' not in t['text']]
+    assert build(gone)['dates']['sampled']['why'] == ['date_missing']
+
+
+def test_date_and_time_read_as_two_pieces(build):
+    tokens = [t for t in sheet_tokens() if '报告时间' not in t['text']] + [token('报告时间：2026-12-01', 700, 860), token('10:30', 1050, 860)]
+    assert build(tokens)['dates']['reported']['value'] == '2026-12-01 10:30'
+
+
+def test_level_only_compares_with_the_printed_range():
+    assert checks.level('9.5', '3.5', '9.5') == 'N'
+    assert checks.level('9.51', '3.5', '9.5') == 'H'
+    assert checks.level('3.4', '3.5', '9.5') == 'L'
+    assert checks.level('5', None, '5.2') == 'N'
+    assert checks.level('5', None, None) is None
