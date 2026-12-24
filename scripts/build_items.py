@@ -112,11 +112,17 @@ ROWS = [
      ['总二氧化碳', '二氧化碳总量', '二氧化碳', '二氧化碳含量'], ['CO2', 'CO2CP', 'TCO2', 'CO2-CP'], {'mmol/L': [1, 70]}],
 ]
 
+# 照片一糊，小数点最先丢。下面这些项目在单子上几乎总带小数（按常见单子归纳，假设），读成整数就要人看：
+# 参考范围带小数的，和只有结果带小数的
+RANGE_HAS_POINT = {'WBC', 'RBC', 'NEUT#', 'LYMPH#', 'MONO#', 'EO#', 'BASO#', 'PCT', 'A/G', 'UREA', 'BUN', 'GLU', 'FPG', 'TC', 'TG', 'HDL-C', 'LDL-C', 'K', 'CA', 'P', 'MG'}
+RESULT_HAS_POINT = RANGE_HAS_POINT | {'HCT', 'MPV', 'PDW', 'RDW-CV', 'TBIL', 'DBIL', 'IBIL', 'CRP', 'HSCRP', 'NEUT%', 'LYMPH%', 'MONO%', 'EO%', 'BASO%'}
+
 if __name__ == '__main__':
     items = []
     for code, zh, en, loinc, aliases, abbrs, units in ROWS:
         items.append({'code': code, 'zh': zh, 'en': en, 'loinc': loinc,
-                      'aliases': list(dict.fromkeys([zh] + aliases)), 'abbrs': abbrs, 'units': units})
+                      'aliases': list(dict.fromkeys([zh] + aliases)), 'abbrs': abbrs, 'units': units,
+                      'point': 'both' if code in RANGE_HAS_POINT else 'result' if code in RESULT_HAS_POINT else ''})
     seen = {}
     for it in items:
         for a in it['aliases'] + it['abbrs']:

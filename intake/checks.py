@@ -144,9 +144,12 @@ def check_row(r, prints_arrows):
     f, code = r['fields'], r['code']
     result, unit, ref = f['result'], f['unit'], f['ref']
     v, low, high = result.get('value'), ref.get('low'), ref.get('high')
+    point = BY_CODE[code]['point'] if code else ''
     if low and high:
         if Decimal(low) >= Decimal(high) or (_decimals(low) != _decimals(high) and Decimal(low) != 0):
             ref['why'].append('range_bad')
+    if point == 'both' and (low or high) and '.' not in (low or '') + (high or ''):
+        ref['why'].append('range_bad')      # 钾的范围不会是 35-53，是 3.5-5.3 丢了小数点
     if code and unit.get('value') is not None and unit['value'] not in BY_CODE[code]['units']:
         unit['why'].append('unit_not_usual')
     r['level'] = level(v, low, high)
@@ -160,8 +163,8 @@ def check_row(r, prints_arrows):
         result['why'].append('impossible')
     elif high and Decimal(high) > 0 and x > 3 * Decimal(high) or low and x < Decimal(low) / 3:
         result['why'].append('far')
-    if low and high and '.' not in v and '.' in low and '.' in high and x > Decimal(high):
-        result['why'].append('decimal')
+    if '.' not in v and (point or '.' in (low or '') + (high or '')) or len(v) > 1 and v[0] == '0' and v[1] != '.':
+        result['why'].append('decimal')     # 该带小数的没带，或者读成 096 这样
     if prints_arrows and r['level']:
         mark = r['flag']
         if r['level'] == 'N' and mark or mark in 'HL' and mark and mark != r['level']:

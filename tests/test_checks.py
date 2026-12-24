@@ -95,6 +95,18 @@ def test_two_of_three_readings_settle_a_smudged_unit(build):
 
 def test_lost_decimal_point(build):
     assert 'decimal' in why(build(sheet_tokens(change={(6, 2): '844'})), 'MCV')
+    assert 'decimal' in why(build(sheet_tokens(change={(0, 2): '6'})), 'WBC')          # 6.00 读成 6，还在范围里也要看
+    assert 'decimal' in why(build(sheet_tokens(change={(1, 2): '060'})), 'NEUT%')
+    assert 'decimal' not in why(build(), 'HGB') + why(build(), 'PLT')                   # 血红蛋白、血小板本来就是整数
+
+
+def test_lost_decimal_points_that_still_add_up(build):
+    """11.8 = 4.3 + 7.5 三个小数点一起丢，118 = 43 + 75 照样对得上账，不能因此放过。"""
+    rows = [['总胆红素', 'TBIL', '118', '', 'μmol/L', '0-26'], ['直接胆红素', 'DBIL', '43', '', 'μmol/L', '0-8'], ['间接胆红素', 'IBIL', '75', '', 'μmol/L', '0-18'],
+            ['钾', 'K', '41', '', 'mmol/L', '35-53'], ['钠', 'Na', '141', '', 'mmol/L', '137-147']]
+    rep = build(sheet_tokens(rows))
+    assert all('decimal' in why(rep, c) for c in ('TBIL', 'DBIL', 'IBIL', 'K')) and not why(rep, 'NA')
+    assert why(rep, 'K', 'ref') == ['range_bad'] and not why(rep, 'NA', 'ref')
 
 
 def test_impossible_and_far(build):
