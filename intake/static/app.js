@@ -153,6 +153,11 @@ function draw() {
 }
 function zoom(k) { S.zoom = Math.min(5, Math.max(1, S.zoom * k)); $('.photo .in').style.width = S.zoom * 100 + '%'; showOnPhoto(); }
 
+// 框比字大一圈，别压着字
+function wider(p) {
+  const c = [0, 1].map(i => (p[0][i] + p[1][i] + p[2][i] + p[3][i]) / 4), up = [0, 1].map(i => (p[0][i] - p[3][i]) * .3), side = [0, 1].map(i => (p[1][i] - p[0][i]) / Math.max(1e-9, Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1])) * Math.hypot(...up));
+  return p.map((q, k) => [0, 1].map(i => q[i] + (k < 2 ? up[i] : -up[i]) + (k === 0 || k === 3 ? -side[i] : side[i])));
+}
 function drawBoxes() {
   const s = S.sheet, out = [];
   const add = (at, f) => {
@@ -160,7 +165,7 @@ function drawBoxes() {
     const now = S.at && S.at[0] === at[0] && String(S.at[1]) === String(at[1]);
     const flagged = at[0] === 'gap' || f.why?.length;
     if (!now && !flagged) return;
-    out.push([now, `<polygon data-at="${at.join('|')}" class="${now ? 'now' : f.seen ? 'seen' : ''}" points="${f.poly.map(p => p.join(',')).join(' ')}"/>`]);
+    out.push([now, `<polygon data-at="${at.join('|')}" class="${now ? 'now' : f.seen ? 'seen' : ''}" points="${wider(f.poly).map(p => p.join(',')).join(' ')}"/>`]);
   };
   s.rows.forEach(r => FIELDS.forEach(k => add([r.id, k], r.fields[k])));
   Object.keys(s.dates).forEach(k => add(['date', k], s.dates[k]));
@@ -253,7 +258,7 @@ function drawFocus() {
       input = `<select id="val" aria-label="单位">${f.value == null ? '<option value="?">请选择单位</option>' : ''}${all.map(u => `<option value="${esc(u || '（无）')}" ${u === f.value ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>`;
     } else input = `<input type="text" id="val" aria-label="${FIELD_NAME[k]}" autocomplete="off" value="${esc(k === 'ref' ? (f.low != null && f.high != null ? `${f.low}-${f.high}` : f.high != null ? '<' + f.high : f.low != null ? '>' + f.low : '') : valueText(k, f, r))}">`;
   }
-  box.innerHTML = `<div class="card focus ${open ? '' : 'calm'}"><div class="who-line"><b>${esc(title)}</b><span class="muted">${open && i >= 0 ? `第 ${i + 1} 处，共 ${q.length} 处要看` : open ? '' : '已处理'}</span></div>
+  box.innerHTML = `<div class="card focus ${open ? '' : 'calm'}"><div class="who-line"><b>${esc(title)}</b><span class="muted">${open && i >= 0 ? `还剩 ${q.length} 处要看` : open ? '' : f.why?.length ? '已处理' : '机器有把握'}</span></div>
     <canvas id="crop" aria-label="原图这一格放大"></canvas>
     ${why ? `<p class="why">${esc(why)}</p>` : rid === 'gap' ? '<p class="why">行距忽然变大，中间可能有一行没认出来。没有漏就点"没错"，漏了就在下面加一行。</p>' : ''}
     ${f.text && rid !== 'gap' ? `<p class="muted">机器读到的原文：${esc(f.text)}</p>` : ''}

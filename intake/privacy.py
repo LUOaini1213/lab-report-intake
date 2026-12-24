@@ -45,7 +45,8 @@ def _alike(name, text):
     if len(name) >= 3:
         for i in range(len(text) - len(name) + 1):
             part = text[i:i + len(name)]
-            if sum(a != b for a, b in zip(part, name)) == 1 and NAME.fullmatch(part):
+            # 错一个字也算，但前面不能还连着别的汉字，免得把"仅供测试"当成"李测试"
+            if sum(a != b for a, b in zip(part, name)) == 1 and NAME.fullmatch(part) and not re.match('[一-鿿]', text[i - 1:i] if i else ''):
                 return i, i + len(name)
     return None
 

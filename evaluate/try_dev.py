@@ -26,6 +26,8 @@ if __name__ == '__main__':
         if not p.exists() or (a.only and n not in a.only):
             continue
         ev = json.loads(p.read_text(encoding='utf-8'))
+        if ev['sha256'] != t[n]['sha256']:
+            continue
         rep = rp.build(ev, TODAY, use_arithmetic=not a.no_arith, use_second_read=not a.no_second)
         o = score.score_sheet(n, t[n], rep, ev['H'])
         names.append(n)

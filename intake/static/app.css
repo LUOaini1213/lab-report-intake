@@ -44,7 +44,7 @@ main { padding: 14px 18px 90px; max-width: 1560px; margin: 0 auto; }
 .photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .photo polygon { fill: rgba(233, 180, 76, .16); stroke: #d98a00; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
 .photo polygon.seen { fill: rgba(28, 107, 60, .07); stroke: #3f9762; }
-.photo polygon.now { fill: rgba(11, 100, 112, .16); stroke: #00808f; stroke-width: 4; }
+.photo polygon.now { fill: rgba(11, 100, 112, .06); stroke: #00808f; stroke-width: 3.5; }
 .photo .bar { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
 .photo .bar h2 { margin: 0 auto 0 0; }
 .photo .bar button { min-height: 32px; padding: 3px 11px; }

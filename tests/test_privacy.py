@@ -33,6 +33,11 @@ def test_name_printed_again_without_a_label():
     assert sum(p['type'] == 'name' for p in r['pii']) == 3
 
 
+def test_ordinary_words_are_not_taken_for_the_name():
+    r = privacy.find([token('姓名：李测试', 0, 0), token('合成样张仅供测试非真实报告', 0, 100)])
+    assert len(r['pii']) == 1
+
+
 def test_numbers_that_look_like_ids_are_hidden_even_without_a_label():
     pii, _ = found([token('10012345678', 0, 0), token('00000019900101001X', 0, 100)])
     assert pii == {('phone', '10012345678'), ('id', '00000019900101001X')}

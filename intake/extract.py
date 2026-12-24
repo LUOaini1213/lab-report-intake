@@ -14,6 +14,7 @@ HEAD = [('ref', ['参考', '范围', '区间', '正常值', '标准值', 'Refere
         ('abbr', ['缩写', '代号', '英文', '简称', '代码', '编码', 'Code', 'Abbr']),
         ('seq', ['序号', '编号', '行号', 'No.']),
         ('name', ['项目', '名称', 'Item', 'Test'])]
+WEAK = [('ref', '参'), ('unit', '位'), ('result', '果'), ('name', '目')]   # 表头词认错一个字时，凭剩下的字认；只在同一行还有别的清楚表头时才算
 FOOT = re.compile(r'检验者|检验员|检验人|检验[:：]|检验医师|审核|复核|报告时间|报告日期|报告[:：]|采样|采集|接收|备注|注[:：]|声明|负责|打印|仅供|合成样张|医师|医生|签名|签字|说明')
 LATIN_BEFORE = re.compile(r'[A-Za-zΑ-ω]$')
 
@@ -70,7 +71,7 @@ def split(token):
         return [Piece('arrow', s[0], token, 0, cut, False), Piece(kind_of(s[1:]), s[1:], token, cut, 1, False)]
     sp = parse.spans(s)
     out = []
-    m = re.match(r'(\d{1,2})[.、]?(?=[一-鿿A-Za-zγβα*])', s)
+    m = re.match(r'(\d{1,2})[.、]?(?=[一-鿿γβα*]|[A-Za-z]{2})', s)   # "12红细胞"是序号；"48L"是偏低的 48
     start = m.end() if m and not parse.unit(s[m.end():])[0] else 0
     if start:
         out.append(Piece('seq', m[1], token, 0, sp[start - 1][1], False))
@@ -122,6 +123,11 @@ def header_pieces(token):
             if i >= 0 and not any(i < b and a < i + len(w) for _, a, b in hits):
                 hits.append((role, i, i + len(w)))
     if not hits:
+        weak = next((role for role, ch in WEAK if len(s) <= 5 and ch in s), None)
+        if weak:
+            p = Piece('head', s, token)
+            p.role, p.weak = weak, True
+            return [p]
         return []
     hits.sort(key=lambda h: h[1])
     merged = [list(hits[0])]
@@ -136,7 +142,7 @@ def header_pieces(token):
     out = []
     for (role, _, _), a, b in zip(merged, edges, edges[1:]):
         p = Piece('head', s[a:b], token, sp[a][0], sp[b - 1][1], len(merged) == 1)
-        p.role = role
+        p.role, p.weak = role, False
         out.append(p)
     return out
 
@@ -145,6 +151,8 @@ def find_header(tokens):
     """返回 (表头各列, 表头底边高度, 项目名是不是在上一行)。找不到返回 (None, ...)。"""
     lines = to_lines([p for t in tokens for p in header_pieces(t)])
     for i, line in enumerate(lines):
+        if len({p.role for p in line if not p.weak}) < 2:
+            continue
         roles = {p.role for p in line}
         if 'result' in roles and len(roles) >= 2 and ('ref' in roles or 'unit' in roles or 'name' in roles):
             above = 'name' not in roles and 'abbr' not in roles
@@ -196,8 +204,12 @@ def column_edges(head, lines):
     cols = {}
     for p in head:
         cols.setdefault(p.role, [p.x0, p.x1])
-    got = {r: [] for r in cols}
     everything = [p for line in lines for p in line]
+    for role, kinds in (('ref', ('range',)), ('unit', ('unit',))):   # 表头里这一列没认出来，但内容整列都在：按内容补上
+        own = [p for p in everything if p.kind in kinds]
+        if role not in cols and len(own) >= max(3, len(lines) // 2):
+            cols[role] = [median(p.x0 for p in own), median(p.x1 for p in own)]
+    got = {r: [] for r in cols}
     for p in everything:
         near = sorted(cols, key=lambda r: max(cols[r][0] - p.x1, p.x0 - cols[r][1], 0) + abs(p.cx - sum(cols[r]) / 2) * .01)
         role = next((r for r in near if p.kind in EXPECT[r]), None)
@@ -250,8 +262,14 @@ def table_rows(tokens):
         return rows, False, []
     head_ids = {id(p.token) for p in head}
     below = [t for t in tokens if id(t) not in head_ids and min(p[1] for p in t['box']) > bottom - .4 * head[0].h]
-    foot = min([min(p[1] for p in t['box']) for t in below if FOOT.search(parse.clean(t['text'])) and not names.starts_with_name(t['text'])] or [float('inf')])
-    body = [p for t in below for p in split(t) if p.cy < foot]
+    # 表格到哪里结束：最后一行"像数据"的下面。页脚的字（检验者、备注……）本身不算数据，也不能把表格提前截断
+    footer = lambda t: FOOT.search(parse.clean(t['text'])) and not names.starts_with_name(t['text'])
+    pieces = [p for t in below if not footer(t) for p in split(t)]
+    data = [ln for ln in to_lines(pieces) if len({p.kind for p in ln if p.kind in ('number', 'unit', 'range', 'bound')}) >= 2]
+    end = median(p.cy for p in data[-1]) if data else float('inf')
+    feet = [median(p[1] for p in t['box']) for t in below if footer(t)]
+    foot = min([y for y in feet if y > end] or [float('inf')])
+    body = [p for p in pieces if p.cy < foot - .2 * p.h]
     rows, gaps = [], []
     for b, (cols, x0, x1) in enumerate(split_blocks(head, body)):
         mine = [p for p in body if x0 <= p.cx < x1]

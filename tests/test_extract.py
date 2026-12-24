@@ -92,6 +92,16 @@ def test_without_a_header_every_result_needs_a_look(build):
     assert all(r['fields']['result']['why'] for r in rep['rows'])
 
 
+def test_a_misread_header_word_is_still_understood(build):
+    rep = build([{**t, 'text': '参号值'} if t['text'] == '参考范围' else t for t in sheet_tokens()])
+    assert got(rep, 'WBC') == ('6.00', '10^9/L', ('3.5', '9.5')) and got(rep, 'PLT')[2] == ('125', '350')
+
+
+def test_a_column_whose_header_is_lost_is_found_by_its_content(build):
+    rep = build([t for t in sheet_tokens() if t['text'] not in ('参考范围', '单位')])
+    assert got(rep, 'WBC') == ('6.00', '10^9/L', ('3.5', '9.5')) and got(rep, 'PLT') == ('98', '10^9/L', ('125', '350'))
+
+
 def test_stray_words_do_not_move_the_columns(build):
     """印章上的字落在结果和单位之间，不能把整列的边界带偏。"""
     rep = build(sheet_tokens() + [token(c, 760 + 22 * i, 395 + 48 * i, score=.7) for i, c in enumerate('专用章')])

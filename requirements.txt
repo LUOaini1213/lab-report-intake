@@ -1,0 +1,12 @@
+# 录入台和评测都用这一份。Python 3.11
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37
+httpx==0.29.0
+rapidocr-onnxruntime==1.4.4
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
+numpy==2.4.6
+Pillow==13.0.0
+fhir.resources==8.4.0
+pytest==9.2.0

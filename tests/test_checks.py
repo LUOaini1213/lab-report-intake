@@ -60,6 +60,29 @@ def test_no_arrow_warning_when_the_sheet_prints_none(build):
     assert why(rep, 'PLT') == []
 
 
+def test_arrow_glued_to_the_number_is_not_a_one(build):
+    """98↓ 读成 981，三遍都一样、把握很高，只有末尾那个空露了馅。"""
+    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '981', 'last_gap': .5}, (9, 3): ' '})))['PLT']
+    assert f['fields']['result']['value'] == '98' and f['fields']['result']['why'] == ['tail_arrow'] and f['flag'] == '?'
+    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '181', 'last_gap': .15}, (9, 3): ' '})))['PLT']
+    assert f['fields']['result']['value'] == '181' and not f['fields']['result']['why']
+    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '211', 'last_gap': .35}, (9, 3): ' '})))['PLT']   # 两个 1 本来就隔得开些
+    assert f['fields']['result']['value'] == '211' and not f['fields']['result']['why']
+
+
+def test_one_smudged_arrow_means_the_sheet_prints_arrows(build):
+    """有一个箭头糊成了 1，说明这张单子是印箭头的；别的偏高偏低却没看到箭头，也要看。"""
+    rep = build(sheet_tokens(change={(9, 2): {'text': '981', 'last_gap': .5}, (9, 3): ' ', (0, 2): '16.00'}))
+    assert 'no_arrow' in why(rep, 'WBC')
+
+
+def test_two_of_three_readings_settle_a_smudged_unit(build):
+    f = by_code(build(sheet_tokens(change={(4, 4): {'text': '8/L', 'again': [['g/L', .9], ['g/L', .9]]}})))['HGB']['fields']['unit']
+    assert f['value'] == 'g/L' and not f['why']
+    f = by_code(build(sheet_tokens(change={(4, 4): {'text': '8/L', 'again': [['g/L', .9], ['8/', .9]]}})))['HGB']['fields']['unit']
+    assert f['value'] == 'g/L' and f['why'] == ['reads_differ']
+
+
 def test_lost_decimal_point(build):
     assert 'decimal' in why(build(sheet_tokens(change={(6, 2): '844'})), 'MCV')
 

@@ -173,6 +173,9 @@ def render(spec, sheet, rng):
     if spec['lines'] != 'none':
         p.line(m, y, w - m, y, dash=dashed, name=body, size=size)
     body_top = y + 2
+    below = size * (1.4 + 1.7 * ((spec['dates_at'] == 'bottom') + 1)) + 34   # 页脚要占的高度
+    if w >= 800:
+        rh = min(rh, (h - 30 - body_top - below) / (per_block * lines_per_item))
 
     for i, row in enumerate(rows):
         b, k = divmod(i, per_block)

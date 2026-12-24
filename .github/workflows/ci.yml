@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+      - run: pip install -r requirements.txt
+      - name: tests (no local model, no FHIR server needed)
+        run: python -m pytest -q
+      - name: recompute every score from the saved readings and compare with the committed files
+        run: python run_all.py --check
+      - name: planted faults must all be caught
+        run: python scripts/mutation_check.py --check

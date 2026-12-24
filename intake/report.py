@@ -46,6 +46,14 @@ def pen_marks(f, piece):
         f['why'].append('uneven')
 
 
+def arrow_read_as_one(p):
+    """末尾的 1 其实是箭头吗：看它和前一位隔开多远（见 evidence.last_gap）。"""
+    gap = p.token.get('last_gap')
+    if gap is None or p.kind != 'number' or not p.whole or len(p.text) < 2 or p.text[-2] == '.':
+        return False
+    return gap > (.42 if p.text.endswith('11') else .3)   # 两个 1 连着时，本来就隔得开一些
+
+
 def result_field(cell):
     nums = [p for p in cell if p.kind in ('number', 'bound')]
     if not nums:
@@ -54,6 +62,9 @@ def result_field(cell):
     norm = lambda s: (lambda v: v and (v[0], parse.number(v[1])))(parse.value(s))
     f = base_field(p, 'result', norm)
     op, digits, sure = parse.value(p.text)
+    if arrow_read_as_one(p):
+        digits = digits[:-1]
+        f['why'].append('tail_arrow')
     f.update(op=op, value=digits)
     if not sure:
         f['why'].append('repaired')
@@ -84,10 +95,11 @@ def unit_field(cell, code):
             f['value'], sure = f'10^{digits}/L', True
             f['why'] = []
     if f['value'] == '10^?/L' or f['value'] is None:
-        votes = {parse.unit(t)[0] for t, _ in p.token.get('again', [])} - {None, '10^?/L'}
-        if len(votes) == 1 and votes <= set(allowed):
-            f['value'] = votes.pop()
-            f['why'] = ['reads_differ']
+        votes = [parse.unit(t)[0] for t, _ in p.token.get('again', [])]
+        clear = [u for u in votes if u in allowed]
+        if clear and len(set(votes) - {None, '10^?/L'}) == 1:
+            f['value'] = clear[0]
+            f['why'] = [] if len(clear) >= 2 else ['reads_differ']   # 另外两遍都读成同一个常用单位，三票里占两票
         else:
             f['value'], f['why'] = None, ['unit_unknown']
             return guess_unit(f, allowed)
@@ -203,9 +215,10 @@ def build(evidence, today=None, use_arithmetic=True, use_second_read=True):
         unit = unit_field(r.get('unit', []), code)
         if code is None and unit['value'] and unit_guess != unit['value']:
             item, code = item_field(r, unit['value'])
-        mark = ''.join(sorted({parse.ARROWS.get(p.text, '?') for p in r.get('flag', []) + [q for q in r.get('result', []) if q.kind == 'arrow']}))
+        result = result_field(r.get('result', []))
+        mark = ''.join(sorted({parse.ARROWS.get(p.text, '?') for p in r.get('flag', []) + [q for q in r.get('result', []) if q.kind == 'arrow']})) or '?' * ('tail_arrow' in result['why'])
         row = {'id': f'r{n}', 'block': r['block'], 'y': round(r['y'], 1), 'code': code, 'flag': mark if mark in ('H', 'L') else '?' if mark else '',
-               'fields': {'item': item, 'result': result_field(r.get('result', [])), 'unit': unit, 'ref': ref_field(r.get('ref', []))}}
+               'fields': {'item': item, 'result': result, 'unit': unit, 'ref': ref_field(r.get('ref', []))}}
         if not header_found:
             row['fields']['result']['why'].append('extra_text')
         rows.append(row)
@@ -232,6 +245,6 @@ def in_reading_order(report):
     """护士先看哪几行：没把握的、不合理的排最前，其次偏高偏低，最后其余；同一档按单子上的先后。"""
     def rank(r):
         looks = sum(needs_look(f) for f in r['fields'].values())
-        hard = any(w in r['fields']['result']['why'] for w in ('impossible', 'sum', 'arrow_mismatch', 'strike', 'ink', 'two_numbers', 'decimal', 'missing'))
+        hard = any(w in r['fields']['result']['why'] for w in ('impossible', 'sum', 'arrow_mismatch', 'tail_arrow', 'strike', 'ink', 'two_numbers', 'decimal', 'missing'))
         return (0 if hard else 1 if looks else 2 if r.get('level') in ('H', 'L') else 3)
     return sorted(report['rows'], key=rank)

@@ -34,11 +34,13 @@ if __name__ == '__main__':
     done, (k, n) = 0, map(int, a.part.split('/'))
     for path in sorted((ROOT / 'data' / a.split / 'img').glob('*.jpg'))[k::n]:
         out = out_path(a.split, path.stem)
-        if (a.only and path.stem not in a.only) or (out.exists() and not a.force):
-            continue
         data = path.read_bytes()
+        sha = hashlib.sha256(data).hexdigest()
+        fresh = out.exists() and json.loads(out.read_text(encoding='utf-8'))['sha256'] == sha   # 图没变就不重读
+        if (a.only and path.stem not in a.only) or (fresh and not a.force):
+            continue
         ev = evidence.gather(imaging.load(data))
-        ev = {'image': path.name, 'sha256': hashlib.sha256(data).hexdigest(), **ev}
+        ev = {'image': path.name, 'sha256': sha, **ev}
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(dump(ev), encoding='utf-8', newline='\n')
         print(path.name, len(ev['tokens']), '段', ev['seconds'], '秒，处理器', ev['cpu_seconds'], '秒', flush=True)

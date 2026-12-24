@@ -47,6 +47,8 @@ def unit(text):
     for u, pat in UNIT_RE:
         if pat.match(s):
             return u, True
+    if s.upper() == 'LL':  # 0.42 L/L 的斜杠常常丢
+        return 'L/L', True
     if POWER_LOST.match(s):
         return '10^?/L', False
     return None, False
