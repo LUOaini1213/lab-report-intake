@@ -1,6 +1,6 @@
 {
- "planted": 62,
- "caught": 62,
+ "planted": 67,
+ "caught": 67,
  "list": [
   {
    "n": 1,
@@ -435,6 +435,41 @@
    "harm": "数值跑到别的行也算读对",
    "caught": true,
    "by": "tests/test_score.py::test_a_lost_row_is_not_paired_with_a_made_up_one"
+  },
+  {
+   "n": 63,
+   "file": "intake/report.py",
+   "harm": "日期两遍读得不一样也不提醒",
+   "caught": true,
+   "by": "tests/test_checks.py::test_date_read_differently_the_second_time"
+  },
+  {
+   "n": 64,
+   "file": "intake/server.py",
+   "harm": "服务器上有两份同号报告也说写好了",
+   "caught": true,
+   "by": "tests/test_fhir.py::test_two_reports_with_the_same_number_are_noticed"
+  },
+  {
+   "n": 65,
+   "file": "intake/summary.py",
+   "harm": "摘要漏掉偏高的项目",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_summary_lists_high_and_low_and_counts_the_rest"
+  },
+  {
+   "n": 66,
+   "file": "evaluate/run.py",
+   "harm": "图上漏遮了也少报",
+   "caught": true,
+   "by": "tests/test_score.py::test_a_name_left_uncovered_is_counted"
+  },
+  {
+   "n": 67,
+   "file": "evaluate/fixed_positions.py",
+   "harm": "对照一的提醒被拿掉，显得它更差",
+   "caught": true,
+   "by": "tests/test_score.py::test_fixed_columns_baseline_gets_its_own_warnings"
   }
  ]
 }

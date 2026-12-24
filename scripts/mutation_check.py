@@ -81,6 +81,12 @@ BREAK = [
     ('intake/workflow.py', "'unreadable': sum(r['status'] == '读不了' for r in recent)", "'unreadable': 0", '每周数字里不报没读出来的张数', 'workflow'),
     ('evaluate/score.py', "        c[3] += (not o['ok'] and not o['look'])", "        c[3] += 0", '成绩单不报悄悄读错', 'score'),
     ('evaluate/score.py', "abs(ry - y) < .75 * h", "abs(ry - y) < 30 * h", '数值跑到别的行也算读对', 'score'),
+    # 下面几处是复查的人另外挑的，原来的测试抓不到，补了测试
+    ('intake/report.py', "                if any(a is None or a[0] != got[0] for a in again):", "                if False:", '日期两遍读得不一样也不提醒', 'checks'),
+    ('intake/server.py', "        if len(reports) != 1:", "        if not reports:", '服务器上有两份同号报告也说写好了', 'fhir'),
+    ('intake/summary.py', "    high = [r for r in rows if r['level'] == 'H']", "    high = []", '摘要漏掉偏高的项目', 'workflow'),
+    ('evaluate/run.py', "            if share < .95:", "            if share < .05:", '图上漏遮了也少报', 'score'),
+    ('evaluate/fixed_positions.py', "    elif min(t['score'] for t in tokens) < LOW:", "    elif False:", '对照一的提醒被拿掉，显得它更差', 'score'),
 ]
 
 

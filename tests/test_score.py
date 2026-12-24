@@ -1,11 +1,15 @@
 """打分的程序自己也要对：故意给它看读错的，数得出来才算。"""
 import copy
+import json
+import pathlib
 
 import numpy as np
 from conftest import CBC, TODAY, evidence, sheet_tokens, token
 
-from evaluate import model_only, score
+from evaluate import fixed_positions, model_only, run, score
 from intake import report
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 CODES = ['WBC', 'NEUT%', 'NEUT#', 'RBC', 'HGB', 'HCT', 'MCV', 'MCH', 'MCHC', 'PLT']
 XS = {'item': 100, 'result': 680, 'unit': 940, 'ref': 1120}
@@ -121,6 +125,35 @@ def test_model_only_answers_are_paired_by_item():
 def test_blank_from_the_model_is_a_warning():
     rep = model_only.as_report('{"rows": [["白细胞计数", "", "10^9/L", "3.5-9.5"]], "sampled": "", "reported": ""}')
     assert rep['rows'][0]['fields']['result']['why'] == ['empty'] and not rep['rows'][0]['fields']['ref']['why']
+
+
+def test_fixed_columns_baseline_gets_its_own_warnings():
+    """对照一也有提醒：识别分低的、空着的，都算它提醒过。少了这两条，它悄悄读错的就会被多算。"""
+    template = json.loads((ROOT / 'evaluate/templates.json').read_text(encoding='utf-8'))['A']
+    edge = {c[0]: (c[1] + .005) * 1000 for c in template['blocks'][0]}
+    cells = {'item': '血小板计数', 'result': '98', 'unit': '10^9/L', 'ref': '125-350'}
+    read = lambda **more: fixed_positions.read({'tokens': [token(t, edge[k], 300, h=14, **(more if k == 'result' else {})) for k, t in cells.items()], 'size': [1000, 1400]}, template)['rows'][0]['fields']
+    assert read()['result'] | {'box': 0} == {'text': '98', 'why': [], 'box': 0, 'value': '98', 'op': ''}
+    assert read(score=.85)['result']['why'] == ['low_score']
+
+
+def test_a_name_left_uncovered_is_counted():
+    """图上少遮一处，打码那一项就要多报一处；只遮了一半也算漏；全遮住才是 0。"""
+    from intake import pipeline
+    name = 'exam2_051'
+    t = score.truth('exam2')[name]
+    ev = run.load_evidence('exam2', name, t['sha256'])
+
+    def leaks(change):
+        rep = pipeline.from_evidence(ev, TODAY)
+        change(rep['pii'])
+        return run.privacy_check('exam2', {name: t}, {name: rep}, [])['leaks_in_picture']
+
+    def half(pii):
+        a, b, c, d = pii[0]['box']
+        middle = lambda p, q: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+        pii[0]['box'] = [a, middle(a, b), middle(d, c), d]
+    assert leaks(lambda pii: None) == 0 and leaks(half) == 1 and leaks(lambda pii: pii.pop()) == 1
 
 
 def test_scorer_does_not_change_its_input():

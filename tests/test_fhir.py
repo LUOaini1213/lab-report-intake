@@ -116,6 +116,16 @@ def test_changed_on_the_way_is_noticed(fake):
     assert e.value.why == 'mismatch'
 
 
+def test_two_reports_with_the_same_number_are_noticed(fake):
+    """服务器上不知怎么有了两份同号报告：不能挑一份就说写好了。"""
+    send(fake)
+    twin = next(r for r in fake.store.values() if r['resourceType'] == 'DiagnosticReport')
+    fake.store['DiagnosticReport/twin'] = {**twin, 'id': 'twin'}
+    with pytest.raises(Failed) as e:
+        send(fake)
+    assert e.value.why == 'mismatch' and '2 份同号报告' in e.value.detail
+
+
 def test_answer_lost_after_writing(fake):
     fake.mode = 'lost answer'
     with pytest.raises(Failed) as e:

@@ -81,6 +81,17 @@ def test_the_whole_way(desk, fake):
     assert '10*9/L' in desk.review.get(f'/api/reports/{rid}/fhir').text
 
 
+def test_summary_lists_high_and_low_and_counts_the_rest():
+    """偏高、偏低、在范围里、没印范围的，四种加起来正好是全部，一项都不能漏说。"""
+    from intake import summary
+    row = lambda code, value, low, high, level: {'code': code, 'op': '', 'value': value, 'unit': 'mmol/L', 'low': low, 'high': high, 'level': level}
+    rows = [row('GLU', '8.90', '3.9', '6.1', 'H'), row('TC', '6.02', None, '5.2', 'H'), row('K', '3.10', '3.5', '5.3', 'L'), row('NA', '141', '137', '147', 'N'), row('CL', '103', None, None, None)]
+    zh, en = summary.write({'rows': rows, 'kind': '生化', 'dates': {'sampled': '2026-12-01 08:05'}})
+    assert '共 5 项' in zh and '高于单子上参考范围的有 2 项：葡萄糖 8.90 mmol/L（单子上的范围是 3.9–6.1）；胆固醇 6.02' in zh.replace('总胆固醇', '胆固醇')
+    assert '低于单子上参考范围的有 1 项：钾 3.10' in zh and '其余 1 项在范围内' in zh and '另有 1 项单子上没印参考范围' in zh
+    assert '5 results' in en and '2 above' in en and '1 below' in en and 'The other 1' in en and '1 results have no printed range' in en
+
+
 def test_cannot_hand_over_with_open_items(desk):
     rid = desk.upload()
     r = desk.entry.post(f'/api/reports/{rid}/hand_over', json={'same_person': True})
