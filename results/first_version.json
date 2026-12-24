@@ -16,41 +16,41 @@
     ]
    },
    "read_right": {
-    "value": 0.9464,
+    "value": 0.948,
     "ci95": [
-     0.8909,
-     0.9928
+     0.893,
+     0.9935
     ]
    },
    "need_look": {
-    "value": 0.0935,
+    "value": 0.0909,
     "ci95": [
-     0.0454,
-     0.1508
+     0.0425,
+     0.1485
     ]
    },
-   "looks_per_sheet": 8.9,
-   "caught_errors": 304,
+   "looks_per_sheet": 8.6,
+   "caught_errors": 295,
    "extra_fields": 0,
    "lost_rows": 5,
    "refused_sheets": 2,
    "by_field": {
     "item": {
      "fields": 1392,
-     "right": 1316,
-     "look": 119,
+     "right": 1323,
+     "look": 115,
      "silent": 0
     },
     "result": {
      "fields": 1392,
      "right": 1306,
-     "look": 199,
+     "look": 191,
      "silent": 1
     },
     "unit": {
      "fields": 1392,
-     "right": 1329,
-     "look": 96,
+     "right": 1331,
+     "look": 93,
      "silent": 0
     },
     "ref": {
@@ -73,7 +73,7 @@
     }
    }
   },
-  "model_answers_missing": 26
+  "model_answers_missing": 0
  },
  "shake": {
   "fingerprint": "2193549ac0e13218f61aa5f45091a02cac8ebd91bd3c0e0f86584c699d584137",
@@ -90,47 +90,47 @@
     ]
    },
    "read_right": {
-    "value": 0.3904,
+    "value": 0.3989,
     "ci95": [
-     0.275,
-     0.5069
+     0.2827,
+     0.5156
     ]
    },
    "need_look": {
-    "value": 0.7471,
+    "value": 0.7442,
     "ci95": [
-     0.6579,
-     0.8279
+     0.6528,
+     0.8261
     ]
    },
-   "looks_per_sheet": 70.4,
-   "caught_errors": 2534,
+   "looks_per_sheet": 70.2,
+   "caught_errors": 2498,
    "extra_fields": 0,
    "lost_rows": 0,
    "refused_sheets": 22,
    "by_field": {
     "item": {
      "fields": 1038,
-     "right": 463,
-     "look": 692,
+     "right": 486,
+     "look": 690,
      "silent": 0
     },
     "result": {
      "fields": 1038,
      "right": 389,
-     "look": 845,
+     "look": 841,
      "silent": 2
     },
     "unit": {
      "fields": 1038,
-     "right": 478,
-     "look": 753,
+     "right": 491,
+     "look": 752,
      "silent": 0
     },
     "ref": {
      "fields": 1038,
      "right": 293,
-     "look": 823,
+     "look": 818,
      "silent": 46
     },
     "date_sampled": {
@@ -147,6 +147,6 @@
     }
    }
   },
-  "model_answers_missing": 143
+  "model_answers_missing": 0
  }
 }

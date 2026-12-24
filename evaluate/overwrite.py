@@ -1,7 +1,8 @@
 """专门考一件最难察觉的事：有人用黑笔，直接在印好的一位数字上描改。
 
 没有别的颜色，没有划线，识别往往还能认成一个好好的数。考试卷里这种情形只有几处，说明不了问题，
-这里另外画 400 个数：300 个被描改，100 个没动过，看程序有没有起疑心。需要本机的字体，所以结果存好，不在自动检查里重跑。
+这里另外画 1,400 个数：900 个被描改，500 个没动过，看程序有没有起疑心。
+原来只画 400 个，误报的比例碰巧偏低，后来加多了（记在 docs/scoring.md 的改动记录里）。需要本机的字体，所以结果存好，不在自动检查里重跑。
 
     python -m evaluate.overwrite
 """
@@ -57,7 +58,7 @@ def look(gray):
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     rng = np.random.default_rng(20261225)
-    n = {'changed': 300, 'untouched': 100}
+    n = {'changed': 900, 'untouched': 500}
     out = {'fingerprint': fingerprint()}     # 是哪一版识别程序考的
     for name, count in n.items():
         rows = [(*one(rng, name == 'changed'),) for _ in range(count)]

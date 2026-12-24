@@ -73,6 +73,10 @@ def numbers():
     for k in ('asked', 'fields_filled', 'fields_filled_right'):
         put('model.' + k, str(test['model'][k]), 'score_exam2.json', 'model.' + k)
     put('model.seconds', f"{test['model']['seconds_median'] or 0:.0f}", 'score_exam2.json', 'model.seconds_median')
+    put('llm.all.lost_fields', str(only['all']['lost_rows'] * 4), 'baseline_model_exam2.json', 'all.lost_rows，每行 4 个字段')
+    put('fix.refused.silent', str(fixed['on_sheets_we_refused']['silent_errors']), 'baseline_fixed_exam2.json', 'on_sheets_we_refused.silent_errors')
+    put('fix.given.silent', str(fixed['all']['silent_errors'] - fixed['on_sheets_we_refused']['silent_errors']), 'baseline_fixed_exam2.json', 'all.silent_errors 减去 on_sheets_we_refused.silent_errors')
+    put('handwritten', str(test['handwritten']), 'score_exam2.json', 'handwritten')
     put('llm.seconds', f"{only['time']['median']:.0f}", 'baseline_model_exam2.json', 'time.median')
     for k in ('name', 'id', 'phone'):
         put(f'patient.{k}', f"{test['patient'][k]['right']}/{test['patient'][k]['printed']}", 'score_exam2.json', f'patient.{k}')

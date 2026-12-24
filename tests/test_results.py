@@ -42,6 +42,22 @@ def test_first_exam_is_kept_as_it_was():
     assert '改后' in after['note']
 
 
+def test_leaving_a_part_out_does_not_stick():
+    """拿掉一块只是临时的：算完要复原，不然后面的成绩都跟着变。"""
+    from evaluate.run import leaving_out
+    from intake import names, report
+    before = report.UNREADABLE, report.TOO_MANY_LOOKS, names.BY_CODE['K']['usual']
+    with leaving_out(['refusal', 'usual_ranges']):
+        assert report.TOO_MANY_LOOKS > 1 and report.UNREADABLE > 1 and not any(names.BY_CODE['K']['usual'])
+    assert before == (report.UNREADABLE, report.TOO_MANY_LOOKS, names.BY_CODE['K']['usual']) and all(before[2])
+
+
+def test_the_first_version_was_not_handicapped():
+    """和第一版比，它要问大模型的每一行都得有回答；不然它吃亏，比出来的差距是假的。"""
+    old = load('first_version.json')
+    assert [old[p]['model_answers_missing'] for p in ('exam2', 'shake')] == [0, 0]
+
+
 def test_old_version_sat_the_same_papers():
     old, first = load('first_version.json'), load('first_exam/score.json')
     for paper in ('exam2', 'shake'):
@@ -94,10 +110,10 @@ def test_exam_is_what_the_scoring_page_promised():
 
 
 def test_questions_sent_to_the_model_hold_no_personal_data():
-    for split in ('dev', 'exam1', 'exam2', 'shake'):
-        secrets = {p['text'] for t in score.truth(split).values() for p in t['pii']}
+    everyone = {s: {p['text'] for t in score.truth(s).values() for p in t['pii']} for s in ('dev', 'exam1', 'exam2', 'shake')}
+    for split, secrets in [*everyone.items(), ('first_version', everyone['exam2'] | everyone['shake'])]:
         text = (RES / 'model' / f'{split}.json').read_text(encoding='utf-8')
-        assert not [s for s in secrets if s in text]
+        assert not [s for s in secrets if s in text], split
 
 
 def test_readme_numbers_come_from_the_results():

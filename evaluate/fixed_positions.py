@@ -137,6 +137,9 @@ def main(split):
     result = {'all': score.summary(out, list(truth)), 'groups': split_scores(truth, out)}
     if split == 'exam2':
         result['same_sheets'] = same_sheets(split, truth, out)
+        ours = [json.loads(line) for line in (ROOT / 'results/outcomes_exam2.jsonl').read_text(encoding='utf-8').splitlines()]
+        refused = {o['image'] for o in ours if o['why'] == ['拒读']}   # 本项目整张拒读的单子，它照样给数：错里有多少出在这几张上
+        result['on_sheets_we_refused'] = {'sheets': len(refused), 'silent_errors': sum(o['image'] in refused and not o['ok'] and not o['look'] for o in out)}
     (ROOT / f'results/baseline_fixed_{split}.json').write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     (ROOT / f'results/outcomes_{split}_fixed.jsonl').write_text(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in out), encoding='utf-8', newline='\n')
     return result, out

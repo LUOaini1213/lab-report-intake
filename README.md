@@ -1,7 +1,7 @@
 # 外院检验单录入台
 
 病人带来外院的纸质检验单，拍一张照片，程序在本机把它读成表格，护士只对着原图看没把握的几处，第二个人复核后才写进系统。
-在 60 张没见过的**合成**单子上，字段读对 <!--n:our.all.right-->94.3%<!--/n-->，要人看的占 <!--n:our.all.look-->9.6%<!--/n-->；读错了却没提醒的有 <!--n:our.all.silent-->0<!--/n--> 处（一共 <!--n:our.all.fields-->5,688<!--/n--> 个字段），同样的考题，用"先认字、再按固定位置取数"这种常见做法有 <!--n:fix.all.silent-->23<!--/n--> 处。
+在 60 张没见过的**合成**单子上，字段读对 <!--n:our.all.right-->94.3%<!--/n-->，要人看的占 <!--n:our.all.look-->9.6%<!--/n-->；读错了却没提醒的有 <!--n:our.all.silent-->0<!--/n--> 处（一共 <!--n:our.all.fields-->5,688<!--/n--> 个字段），同样的考题，用"先认字、再按固定位置取数"这种常见做法有 <!--n:fix.all.silent-->23<!--/n--> 处。这是第二次考试的成绩，第一次有 <!--n:first.all.silent-->22<!--/n--> 处，没及格。
 最大的局限：单子全是程序画的，没有用过真实病人的单子，也没接过任何医院的系统。真实单子更杂，上线前必须先和手工录入并行试一段时间。
 
 **不提供诊断。** 程序只把结果和单子上印的参考范围比高低。
@@ -31,13 +31,15 @@
 |---|---|--:|--:|--:|--:|--:|
 | 第一版 | 第一次考试，60 张 | <!--n:first.all.silent-->22<!--/n--> 处 | <!--n:first.all.per1000-->3.9<!--/n--> | <!--n:first.all.right-->93.5%<!--/n--> | <!--n:first.all.look-->13.8%<!--/n--> | <!--n:first.all.refused-->1<!--/n--> 张 |
 | **改后** | **第二次考试，另出的 60 张** | <!--n:our.all.silent-->0<!--/n--> 处 | <!--n:our.all.per1000-->0.0<!--/n--> | <!--n:our.all.right-->94.3%<!--/n--> | <!--n:our.all.look-->9.6%<!--/n--> | <!--n:our.all.refused-->3<!--/n--> 张 |
-| 第一版 | 同上 | <!--n:old2.all.silent-->1<!--/n--> 处 | <!--n:old2.all.per1000-->0.2<!--/n--> | <!--n:old2.all.right-->94.6%<!--/n--> | <!--n:old2.all.look-->9.3%<!--/n--> | <!--n:old2.all.refused-->2<!--/n--> 张 |
+| 第一版 | 同上 | <!--n:old2.all.silent-->1<!--/n--> 处 | <!--n:old2.all.per1000-->0.2<!--/n--> | <!--n:old2.all.right-->94.8%<!--/n--> | <!--n:old2.all.look-->9.1%<!--/n--> | <!--n:old2.all.refused-->2<!--/n--> 张 |
 | **改后** | **加考，另出的 45 张，全是手抖拍糊的** | <!--n:shake.all.silent-->0<!--/n--> 处 | <!--n:shake.all.per1000-->0.0<!--/n--> | <!--n:shake.all.right-->11.9%<!--/n--> | <!--n:shake.all.look-->90.4%<!--/n--> | <!--n:shake.all.refused-->39<!--/n--> 张 |
-| 第一版 | 同上 | <!--n:oldshake.all.silent-->52<!--/n--> 处 | <!--n:oldshake.all.per1000-->12.3<!--/n--> | <!--n:oldshake.all.right-->39.0%<!--/n--> | <!--n:oldshake.all.look-->74.7%<!--/n--> | <!--n:oldshake.all.refused-->22<!--/n--> 张 |
+| 第一版 | 同上 | <!--n:oldshake.all.silent-->52<!--/n--> 处 | <!--n:oldshake.all.per1000-->12.3<!--/n--> | <!--n:oldshake.all.right-->39.9%<!--/n--> | <!--n:oldshake.all.look-->74.4%<!--/n--> | <!--n:oldshake.all.refused-->22<!--/n--> 张 |
 
 - **第一回没及格。** <!--n:first.all.silent-->22<!--/n--> 处里有 <!--n:first.blur.silent-->21<!--/n--> 处出在模糊照片上：手抖把小数点抹掉了，"137.0-147.0"读成"1370-1470"。另外有 <!--n:first.leaks-->22<!--/n--> 张图上的"医保号"没遮住，因为词表里没有这个字头。照着改完，重新冻结，另出新卷。
 - **第二回及格，但不全是改得好。** 把第一版拿来做这份新卷，也只悄悄读错 <!--n:old2.all.silent-->1<!--/n--> 处：这份卷子碰巧容易一些。所以又加考了一份专门为难它的。
 - **加考才看出改动有没有用。** 手抖的照片，第一版悄悄读错 <!--n:oldshake.all.silent-->52<!--/n--> 处，改后 <!--n:shake.all.silent-->0<!--/n--> 处。代价也很清楚：<!--n:shake.all.sheets-->45<!--/n--> 张里拒读 <!--n:shake.all.refused-->39<!--/n--> 张，请人重拍；要人看的占 <!--n:shake.all.look-->90.4%<!--/n-->，远远超过平时三成的线。手抖成这样的照片，现在是不收，不是读得好。
+- **改后的程序再做第一份卷子**（已经看过，只能参考）：悄悄读错 <!--n:after.all.silent-->0<!--/n--> 处，代价同样是拒读，从 <!--n:first.all.refused-->1<!--/n--> 张变成 <!--n:after.all.refused-->8<!--/n--> 张，字段读对从 <!--n:first.all.right-->93.5%<!--/n--> 降到 <!--n:after.all.right-->86.0%<!--/n-->。
+- "要人看"的比例里没有算两样：每张另外随机抽查的两处，和姓名、号码这些病人信息（下面单独说）。
 - 整张拒读的单子，全部字段都算没读对、都算要人看。每回的原始记录都在 [results](results) 里，第一回的原样留在 [results/first_exam](results/first_exam)。
 
 ### 和别的做法比（第二次考试的卷子）
@@ -54,7 +56,9 @@
 
 对照二一张要 <!--n:llm.seconds-->142<!--/n--> 秒左右，所以只考了 <!--n:llm.all.sheets-->24<!--/n--> 张：六种拍照情况、见过和没见过的版式各占一样多，提问的先后事先排好。
 
-**大模型自己看图，读得其实很准，但出错时一声不吭。** 有一张双栏的单子，它把左半边 <!--n:llm.all.lost_rows-->12<!--/n--> 行整个漏掉了；手写改过的数读错 <!--n:llm.pen.silent-->4<!--/n--> 处；都没有提醒。它也不说每个数在图上哪里，人没法对着图核。所以没让它当主力。下一步可以拿它当第二双眼睛：两边读得不一样，就提醒。
+**固定位置的做法输在哪。** 见过的 5 种版式事先量好了每一列在哪，它读对 <!--n:fix.seen.right-->91.6%<!--/n-->，和本项目的 <!--n:our.seen.right-->93.6%<!--/n--> 差不多；没见过的版式没有量过，只能拿最常见的一种去套，读对只有 <!--n:fix.new.right-->12.2%<!--/n-->，总数是这样拉下来的。它悄悄读错的 <!--n:fix.all.silent-->23<!--/n--> 处里，<!--n:fix.refused.silent-->15<!--/n--> 处出在本项目整张拒读的 <!--n:our.all.refused-->3<!--/n--> 张模糊照片上；其余 <!--n:our.all.given-->57<!--/n--> 张，它有 <!--n:fix.given.silent-->8<!--/n--> 处，本项目 0 处。
+
+**大模型自己看图，读得其实很准，但出错时一声不吭。** <!--n:llm.all.silent-->52<!--/n--> 处里有 <!--n:llm.all.lost_fields-->48<!--/n--> 处出在同一张双栏的单子上：它把左半边 <!--n:llm.all.lost_rows-->12<!--/n--> 行整个漏掉了；另外 <!--n:llm.pen.silent-->4<!--/n--> 处是手写改过的数，它抄的是改之前的那个。都没有提醒。它也不说每个数在图上哪里，人没法对着图核。所以没让它当主力。下一步可以拿它当第二双眼睛：两边读得不一样，就提醒。
 
 **0 处不等于不会错。** 60 张一张都没中招，按统计只能说：同样难度的单子，中招的多半少于 <!--n:our.all.upper-->5%<!--/n-->。真实单子只会更难。
 
@@ -73,6 +77,8 @@
 | 盖章遮挡 | <!--n:our.stamp.sheets-->10<!--/n--> | <!--n:our.stamp.silent-->0<!--/n--> | <!--n:our.stamp.right-->99.9%<!--/n--> | <!--n:our.stamp.look-->5.7%<!--/n--> |
 | 手写改数 | <!--n:our.pen.sheets-->10<!--/n--> | <!--n:our.pen.silent-->0<!--/n--> | <!--n:our.pen.right-->98.9%<!--/n--> | <!--n:our.pen.look-->4.6%<!--/n--> |
 
+手写改数的 <!--n:our.pen.sheets-->10<!--/n--> 张里，真正改过的只有 <!--n:handwritten-->14<!--/n--> 个数，样本很小；黑笔直接描改另外专门考了一次，见"还不行的地方"。
+
 ### 拿掉一块会怎样
 
 只说明每一块有没有用，不拿来挑方案。
@@ -86,8 +92,10 @@
 | 不放大小指数 | <!--n:cut4.silent-->0<!--/n--> | <!--n:cut4.right-->93.3%<!--/n--> | <!--n:cut4.look-->11.3%<!--/n--> | <!--n:cutshake4.silent-->0<!--/n--> |
 | 不用大模型 | <!--n:cut5.silent-->0<!--/n--> | <!--n:cut5.right-->94.2%<!--/n--> | <!--n:cut5.look-->9.7%<!--/n--> | <!--n:cutshake5.silent-->0<!--/n--> |
 | 检查全拿掉，只凭识别分低来提醒 | <!--n:cut6.silent-->5<!--/n--> | <!--n:cut6.right-->93.2%<!--/n--> | <!--n:cut6.look-->8.5%<!--/n--> | <!--n:cutshake6.silent-->22<!--/n--> |
+| 一张都不拒读，再糊也给数 | <!--n:cut7.silent-->5<!--/n--> | <!--n:cut7.right-->95.7%<!--/n--> | <!--n:cut7.look-->9.2%<!--/n--> | <!--n:cutshake7.silent-->160<!--/n--> |
+| 不用"常见范围表" | <!--n:cut8.silent-->0<!--/n--> | <!--n:cut8.right-->94.3%<!--/n--> | <!--n:cut8.look-->9.5%<!--/n--> | <!--n:cutshake8.silent-->1<!--/n--> |
 
-只拿掉一种，多半看不出差别，因为几种检查互相补位；全拿掉才看得出来。大模型的用处很小：它只多认出几个项目名。
+**最要紧的一块是拒读。** 糊的照片如果一张都不拒，悄悄读错就回来了，手抖的那份尤其多；也就是说，0 处有一部分是靠"不收"换来的，不全是读得准。但检查本身也管用：拒读线不变，还用第一版的，改后的程序在加考里悄悄读错 <!--n:cutshake9.silent-->6<!--/n--> 处，第一版是 <!--n:oldshake.all.silent-->52<!--/n--> 处。其余的检查只拿掉一种，多半看不出差别，因为它们互相补位。画单子和查错用的是同一张"常见范围表"，拿掉它，成绩几乎不变，说明成绩不是靠它。大模型的用处很小：它只多认出几个项目名。
 
 ## 靠什么不悄悄读错
 
@@ -117,8 +125,8 @@
 
 | 试了什么 | 结果 |
 |---|---|
-| 写 <!--n:hapi.sheets-->60<!--/n--> 张，马上读回来逐项核对 | 核对 <!--n:hapi.values-->14,100<!--/n--> 个值，<!--n:hapi.differences-->0<!--/n--> 处不一致 |
-| 让服务器按 FHIR R4 的官方定义检查 <!--n:hapi.checked-->102<!--/n--> 条 | <!--n:hapi.errors-->0<!--/n--> 个错误；另有 <!--n:hapi.warnings-->300<!--/n--> 条提醒，不影响写入：缺一段给人看的文字说明、单条检查时去掉了指向病人的引用、服务器里没装检验编码表 |
+| 写 <!--n:hapi.sheets-->60<!--/n--> 张，马上读回来逐项核对 | 每条结果核对 10 样（编码、名称、大于小于号、数值、单位、上限、下限、高低、两个时间），每位病人 3 样，一共 <!--n:hapi.values-->14,100<!--/n--> 个值，<!--n:hapi.differences-->0<!--/n--> 处不一致 |
+| 让服务器按 FHIR R4 的官方定义检查，查了前 4 张单子的 <!--n:hapi.checked-->102<!--/n--> 条 | <!--n:hapi.errors-->0<!--/n--> 个错误；另有 <!--n:hapi.warnings-->300<!--/n--> 条提醒，不影响写入：缺一段给人看的文字说明、单条检查时去掉了指向病人的引用、服务器里没装检验编码表 |
 | 同样的 60 张再写一遍 | 新增 <!--n:hapi.again-->0<!--/n--> 条，服务器认出是同一张单子 |
 | 断网 | 说明连不上，单子留在本机，网好了再点一次 |
 | 没有权限（在前面放了一个要口令的小程序来测） | 说明被拒绝，退回人工 |
@@ -138,9 +146,9 @@
 ## 还不行的地方
 
 - **没有真实单子的成绩。** 合成单子比真实的干净：没有折痕、没有反光、没有热敏纸褪色，手写只是字体模拟的。
-- **黑笔直接在数字上描改**，专门考了 <!--n:over.numbers-->300<!--/n--> 个：<!--n:over.noticed-->274<!--/n--> 个有提醒，<!--n:over.quiet_wrong-->15<!--/n--> 个没提醒而且读错了。没动过的 <!--n:over.left-->100<!--/n--> 个里，误报 <!--n:over.false-->5<!--/n--> 个。
+- **黑笔直接在数字上描改**，专门考了 <!--n:over.numbers-->900<!--/n--> 个：<!--n:over.noticed-->842<!--/n--> 个有提醒，<!--n:over.quiet_wrong-->23<!--/n--> 个没提醒而且读错了。没动过的 <!--n:over.left-->500<!--/n--> 个里，误报 <!--n:over.false-->42<!--/n--> 个。
 - 两次考试的新版式是同一个本机模型写的用词，项目叫法大半相同，真正新的是列的先后、字体、人名和数值。
-- 发现"参考范围读错了好几倍"靠的那张表，和画单子用的是同一张，所以这一条在合成单子上比在真实单子上管用。
+- 三种角色现在点一下就能换，没有密码。真要用，得接医院自己的登录。
 - 只认血常规和常见生化 56 个项目，只读数值结果；"阴性/阳性"这类文字结果、尿常规、影像和病理报告都不读。
 - "不可能出现的数值"是假设的宽范围，项目编码没有经过检验科确认，上线前都要换成医院自己的。
 - 没有请护士试用过，所以说不出能省多少时间。
@@ -158,12 +166,12 @@ python -m venv .venv
 开着 [Ollama](https://ollama.com)（在本机跑大模型的工具）和 `qwen3.5:4b` 时会用大模型，没开也能用，规则认不出的行直接交给人。加 `--fhir http://127.0.0.1:18080/fhir` 就写进那台服务器。
 
 ```bash
-.venv/Scripts/python run_all.py                    # 从存好的识别结果重算全部成绩，约 <!--n:time.rerun-->4<!--/n--> 分钟
+.venv/Scripts/python run_all.py                    # 从存好的识别结果重算全部成绩，约 <!--n:time.rerun-->2<!--/n--> 分钟
 .venv/Scripts/python -m pytest -q                  # 测试，约半分钟
-.venv/Scripts/python scripts/mutation_check.py     # 故意改坏 <!--n:planted-->62<!--/n--> 处关键代码，抓到 <!--n:planted.caught-->62<!--/n--> 处
+.venv/Scripts/python scripts/mutation_check.py     # 故意改坏 <!--n:planted-->67<!--/n--> 处关键代码，抓到 <!--n:planted.caught-->67<!--/n--> 处
 ```
 
-说明里的每个数都由程序从 `results/` 写进来，来自哪个文件哪个字段，在 [scripts/fill_docs.py](scripts/fill_docs.py) 里查得到。
+说明里的成绩都由程序从 `results/` 写进来，来自哪个文件哪个字段，在 [scripts/fill_docs.py](scripts/fill_docs.py) 里查得到。
 
 ## 文件在哪
 
@@ -181,8 +189,8 @@ python -m venv .venv
 
 ## English summary
 
-A small intake desk for paper lab reports brought in from other hospitals. A photo is straightened and read locally (RapidOCR), turned into a table by layout rules, and cross-checked: three readings, arithmetic between results, printed arrows, pen and stamp marks. The nurse only looks at the cells marked for review, a second person approves, and the result is written to a hospital system as HL7 FHIR R4 and read back for comparison. It compares numbers with the range printed on the sheet and gives no diagnosis.
+A small intake desk for paper lab reports brought in from other hospitals. A photo is straightened and read locally (RapidOCR), turned into a table by layout rules, and cross-checked: three readings, arithmetic between results, printed arrows, pen and stamp marks. The nurse only looks at the cells marked for review, a second person approves, and the result is written to an HL7 FHIR R4 server (the format hospital systems exchange) and read back for comparison. It compares numbers with the range printed on the sheet and gives no diagnosis.
 
-On 60 unseen **synthetic** sheets (<!--n:our.all.fields-->5,688<!--/n--> fields, two layouts worded by another model after the code was frozen, scored once): <!--n:our.all.right-->94.3%<!--/n--> of fields right, <!--n:our.all.look-->9.6%<!--/n--> marked for review, <!--n:our.all.silent-->0<!--/n--> silent errors, against <!--n:fix.all.silent-->23<!--/n--> for fixed column positions. On an even <!--n:llm.all.sheets-->24<!--/n-->-sheet sample a local vision model alone made <!--n:llm.all.silent-->52<!--/n-->, this project <!--n:our.same.silent-->0<!--/n-->. This was the second exam. The first one missed the pass line set in advance (<!--n:first.all.silent-->22<!--/n--> silent errors, mostly decimal points lost to camera shake). The second paper happened to be easier, so the same version also sat an extra paper of <!--n:shake.all.sheets-->45<!--/n--> shaken photos: the first version made <!--n:oldshake.all.silent-->52<!--/n--> silent errors there, the current one <!--n:shake.all.silent-->0<!--/n-->, at the price of refusing <!--n:shake.all.refused-->39<!--/n--> of them. Writing and reading back 60 sheets on a real HAPI FHIR server gave <!--n:hapi.differences-->0<!--/n--> differences.
+On 60 unseen **synthetic** sheets (<!--n:our.all.fields-->5,688<!--/n--> fields, two layouts worded by another model after the code was frozen, scored once): <!--n:our.all.right-->94.3%<!--/n--> of fields right, <!--n:our.all.look-->9.6%<!--/n--> marked for review, <!--n:our.all.silent-->0<!--/n--> silent errors, against <!--n:fix.all.silent-->23<!--/n--> for fixed column positions (<!--n:fix.refused.silent-->15<!--/n--> of them on the <!--n:our.all.refused-->3<!--/n--> blurred sheets this project refused to read). On an even <!--n:llm.all.sheets-->24<!--/n-->-sheet sample a local vision model alone made <!--n:llm.all.silent-->52<!--/n--> (<!--n:llm.all.lost_fields-->48<!--/n--> of them on one sheet where it skipped half the table), this project <!--n:our.same.silent-->0<!--/n-->. This was the second exam. The first one missed the pass line set in advance (<!--n:first.all.silent-->22<!--/n--> silent errors, mostly decimal points lost to camera shake). The second paper happened to be easier, so the same version also sat an extra paper of <!--n:shake.all.sheets-->45<!--/n--> shaken photos: the first version made <!--n:oldshake.all.silent-->52<!--/n--> silent errors there, the current one <!--n:shake.all.silent-->0<!--/n-->, at the price of refusing <!--n:shake.all.refused-->39<!--/n--> of them. Writing and reading back 60 sheets on a real HAPI FHIR server gave <!--n:hapi.differences-->0<!--/n--> differences.
 
 Main limits: no real patient sheet was used, no hospital system was connected, and no nurse has tried it. Built by Wenjie Luo ([LUOaini1213](https://github.com/LUOaini1213)) with an AI coding assistant, December 2026. MIT licence.

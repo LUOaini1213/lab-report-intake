@@ -6,6 +6,7 @@
     python -m evaluate.run exam1   第一次考试的卷子，用现在的程序再算一遍（卷子已经看过，只能叫"改后"；
                                    第一次考试当时的成绩在 results/first_exam/，不动）
 """
+import contextlib
 import datetime
 import hashlib
 import json
@@ -16,7 +17,7 @@ import numpy as np
 
 from evaluate import score
 from evaluate.read_images import out_path
-from intake import model, pipeline, privacy
+from intake import model, names, pipeline, privacy, report
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TODAY = datetime.date(2026, 12, 24)
@@ -46,11 +47,15 @@ def question_key(prompt):
 
 
 class Answers:
-    """大模型的回答，存在 results/model/{split}.json 里，断了能续。"""
+    """大模型的回答，存在 results/model/{split}.json 里，断了能续。
 
-    def __init__(self, split, live=False):
-        self.path = ROOT / 'results/model' / f'{split}.json'
-        self.known = json.loads(self.path.read_text(encoding='utf-8')) if self.path.exists() else {}
+    also：另外几份存好的回答，只读不写（第一版认得的字少，问得多，那些回答单独存一份）。"""
+
+    def __init__(self, split, live=False, also=()):
+        folder = ROOT / 'results/model'
+        kept = lambda name: json.loads((folder / f'{name}.json').read_text(encoding='utf-8')) if (folder / f'{name}.json').exists() else {}
+        self.path, self.known = folder / f'{split}.json', kept(split)
+        self.also = {k: v for name in also for k, v in kept(name).items()}
         self.live, self.missing, self.sent, self.seconds = live, 0, [], []
 
     def __call__(self, row, pii, codes):
@@ -58,6 +63,9 @@ class Answers:
         q = model.prompt(row, pii, codes)
         self.sent.append(model.row_text(row, pii))
         k = question_key(q)
+        if k in self.also and k not in self.known:
+            self.seconds.append(self.also[k]['seconds'])
+            return self.also[k]['answer']
         if k not in self.known:
             if not self.live:
                 self.missing += 1
@@ -88,14 +96,40 @@ VARIANTS = {   # 拿掉一块，看少了它会怎样
     # 分列照旧，只凭识别分低和没读到来提醒，别的检查全拿掉
     '检查全拿掉': {'drop': ['again', 'color', 'strike', 'uneven', 'thick', 'gaps', 'power'], 'use_arithmetic': False,
               'keep': ['low_score', 'missing', 'name_unknown', 'name_close', 'name_conflict', 'unit_unknown', 'date_missing', 'model']},
+    # 0 处里有多少是靠"整张不收"换来的
+    '一张都不拒读': {'without': ['refusal']},
+    # 画单子和查错用的是同一张常见范围表：拿掉它，看成绩是不是靠它
+    '不用常见范围表': {'without': ['usual_ranges']},
+    # 改后比第一版少的错，是检查拦下的，还是多拒读换来的
+    '拒读线放回第一版的': {'without': ['new_refusal']},
 }
 
 
-def outcomes_for(split, truth, ask, drop=(), use_model=True, keep=None, **switches):
+@contextlib.contextmanager
+def leaving_out(parts):
+    """临时关掉识别程序里的一块，用完复原。识别程序本身一个字不改。"""
+    limits, usual = (report.UNREADABLE, report.TOO_MANY_LOOKS), {c: i['usual'] for c, i in names.BY_CODE.items()}
+    try:
+        if 'refusal' in parts:
+            report.UNREADABLE = report.TOO_MANY_LOOKS = 9
+        if 'new_refusal' in parts:   # 第一版只看"认得勉强的字"占多少，没有"要人看的超过四成就拒读"这一条
+            report.TOO_MANY_LOOKS = 9
+        if 'usual_ranges' in parts:
+            for i in names.BY_CODE.values():
+                i['usual'] = [None, None]
+        yield
+    finally:
+        report.UNREADABLE, report.TOO_MANY_LOOKS = limits
+        for c, i in names.BY_CODE.items():
+            i['usual'] = usual[c]
+
+
+def outcomes_for(split, truth, ask, drop=(), use_model=True, keep=None, without=(), **switches):
     out, reports = [], {}
     for name, t in truth.items():
         ev = load_evidence(split, name, t['sha256'])
-        rep = pipeline.from_evidence(strip(ev, *drop), TODAY, ask if use_model else None, **switches)
+        with leaving_out(without):
+            rep = pipeline.from_evidence(strip(ev, *drop), TODAY, ask if use_model else None, **switches)
         reports[name] = rep
         if keep is not None:
             for f in [f for r in rep['rows'] for f in r['fields'].values()] + list(rep['dates'].values()):
@@ -187,11 +221,13 @@ def main(split, live=False):
             c[0 if not o['ok'] else 1] += 1
     result['reasons'] = {k: {'wrong': v[0], 'right': v[1]} for k, v in sorted(result['reasons'].items(), key=lambda kv: -sum(kv[1]))}
     result['results_compared'] = len(levels)
+    result['handwritten'] = sum('handwritten' in r for t in truth.values() for r in t['rows'])   # 手写改过的数一共几个
     result['variants'] = {}
     for label, opt in VARIANTS.items():
         opt = dict(opt)
         drop, use_model = opt.pop('drop', ()), opt.pop('model', True)
-        o, _ = outcomes_for(split, truth, Answers(split), drop, use_model, **opt)
+        asked = Answers(split, also=['first_version'])   # 不拒读时，本来拒掉的单子上也有要问的行
+        o, _ = outcomes_for(split, truth, asked, drop, use_model, **opt)
         s = score.summary(o, names)
         result['variants'][label] = {k: s[k] for k in ('silent_errors', 'silent_per_1000', 'read_right', 'need_look')}
     folder = ROOT / 'results'

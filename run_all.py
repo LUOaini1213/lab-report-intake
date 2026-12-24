@@ -50,9 +50,13 @@ if __name__ == '__main__':
         for split in SPLITS:
             (ROOT / f'results/model/{split}.json').unlink(missing_ok=True)
         (ROOT / 'results/model_only/exam2.json').unlink(missing_ok=True)
+        (ROOT / 'results/model/first_version.json').unlink(missing_ok=True)
         step('只用大模型那组对照', '-m', 'evaluate.model_only', 'ask', 'exam2', '--minutes', '999')
+        for split in SPLITS:
+            step(f'问大模型：{split}', '-m', 'evaluate.run', split, '--ask')
+        step('问大模型：第一版要多问的那些行', '-m', 'evaluate.first_version', '--ask')
     for split in SPLITS:
-        step(f'打分：{split}', '-m', 'evaluate.run', split, *(['--ask'] if a.ask else []))
+        step(f'打分：{split}', '-m', 'evaluate.run', split)
     step('对照一：OCR 加固定位置', '-m', 'evaluate.fixed_positions', 'exam2')
     step('对照二：只用大模型', '-m', 'evaluate.model_only', 'score', 'exam2')
     step('没及格的第一版：重做第一份卷子，再做后来的两份', '-m', 'evaluate.first_version')

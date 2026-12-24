@@ -1,15 +1,15 @@
 {
  "fingerprint": "259fecd80f6e85d5eb5a6209e50cd141bc5fdf18575cca08f05284e66e5f6baf",
  "changed": {
-  "numbers": 300,
-  "noticed": 274,
-  "quiet_but_right": 11,
-  "quiet_and_wrong": 15
+  "numbers": 900,
+  "noticed": 842,
+  "quiet_but_right": 35,
+  "quiet_and_wrong": 23
  },
  "untouched": {
-  "numbers": 100,
-  "noticed": 5,
-  "quiet_but_right": 95,
+  "numbers": 500,
+  "noticed": 42,
+  "quiet_but_right": 458,
   "quiet_and_wrong": 0
  }
 }
