@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# 本机运行时产生的数据：上传的图片、SQLite、操作记录的密钥，一律不进仓
+local_data/
+# 字体只在本机渲染用，不进仓
+*.ttf
+*.ttc
+*.otf
+# 临时文件
+_work/
+*.tmp
+*.log
