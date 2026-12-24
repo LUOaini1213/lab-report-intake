@@ -2,6 +2,7 @@
 
     python -m synth.make dev      调试卷 60 张
     python -m synth.make exam2    考试卷 60 张（程序冻结以后才跑，只跑一次）
+    python -m synth.make shake    加考：45 张全是手抖拍糊的（同一个冻结版本，也只跑一次）
 
 随机种子固定。需要装了中文字体的 Windows；画好的图已经放在仓里，一般不用重画。
 """
@@ -24,10 +25,11 @@ KIND = {'CBC': '血常规', 'BIO': '生化'}
 # 人名一看就是编的；考试卷用另外一组
 NAMES = {'dev': ['张样例', '李测试', '王演示', '赵虚构', '陈样张', '刘假名', '周示例', '吴模拟'],
          'exam1': ['孙虚拟', '郑试样', '何编造', '罗假想', '钱空名', '冯样本', '蒋测样', '欧阳假名'],
-         'exam2': ['许示范', '沈模型', '韩试用', '杨样品', '朱杜撰', '秦练习', '尤样板', '司徒假名']}
-SEED = {'dev': 20261101, 'exam1': 20261224, 'exam2': 20261225}
+         'exam2': ['许示范', '沈模型', '韩试用', '杨样品', '朱杜撰', '秦练习', '尤样板', '司徒假名'],
+         'shake': ['邓例子', '曹试卷', '彭样稿', '曾假设', '萧虚设', '田演练', '董模板', '诸葛试写']}
+SEED = {'dev': 20261101, 'exam1': 20261224, 'exam2': 20261225, 'shake': 20261226}
 HAND = {'dev': ['hand1', 'hand2'], 'exam1': ['hand1', 'hand2', 'hand3', 'hand4'], 'exam2': ['hand1', 'hand3', 'hand4', 'hand5']}
-FROZEN_AS = {'exam1': 'frozen', 'exam2': 'frozen2'}   # 每次考试前，识别程序冻结在哪个 git 标签
+FROZEN_AS = {'exam1': 'frozen', 'exam2': 'frozen2', 'shake': 'frozen2'}   # 每次考试前，识别程序冻结在哪个 git 标签
 
 
 def patient(rng, split, spec):
@@ -71,7 +73,7 @@ def one(spec, kind, condition, split, rng):
         im, hit = add_stamp(im, marks, rng)
     if condition == '手写改数':
         im, changed = add_handwriting(im, marks, rows, rng, HAND[split])
-    img, H, note = shoot(im, condition, rng)
+    img, H, note = shoot(im, condition, rng, blur='motion' if split == 'shake' else None)
 
     truth_rows = []
     for i, r in enumerate(rows):
@@ -96,6 +98,9 @@ def plan(split):
     kinds = ['CBC', 'BIO']
     if split == 'dev':
         return [(s, k, c) for c in CONDITIONS for s in known for k in kinds]
+    if split == 'shake':   # 用过的九种版式各五张，血常规、生化轮着来
+        every = known + [s for e in ('exam1', 'exam2') for s in json.loads((ROOT / f'data/{e}_layouts/layouts.json').read_text(encoding='utf-8'))]
+        return [(s, kinds[(i + j) % 2], '模糊') for j in range(5) for i, s in enumerate(every)]
     unseen = json.loads((ROOT / 'data' / f'{split}_layouts' / 'layouts.json').read_text(encoding='utf-8'))
     out = []
     for i, c in enumerate(CONDITIONS):

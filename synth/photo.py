@@ -108,8 +108,8 @@ def background(w, h, rng):
     return np.clip(base + grain[..., None] * 9 + rng.normal(0, 3, (h, w, 1)), 0, 255).astype(np.float32)
 
 
-def shoot(im, condition, rng):
-    """返回 (最终图 BGR, 3x3 变换, 参数说明)。"""
+def shoot(im, condition, rng, blur=None):
+    """返回 (最终图 BGR, 3x3 变换, 参数说明)。blur 指定只用哪一种模糊，不指定就随机。"""
     page = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2BGR).astype(np.float32)
     h, w = page.shape[:2]
     u = rng.uniform
@@ -150,6 +150,7 @@ def shoot(im, condition, rng):
         note['darkest'] = round(float(shade.min()), 2)
     if condition == '模糊':
         kind = rng.choice(['focus', 'motion', 'lowres'])
+        kind = blur or kind
         if kind == 'focus':
             sig = u(1.1, 2.0)
             img = cv2.GaussianBlur(img, (0, 0), float(sig))

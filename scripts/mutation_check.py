@@ -107,6 +107,8 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as tmp:
         where = pathlib.Path(tmp) / 'repo'
         shutil.copytree(ROOT, where, ignore=shutil.ignore_patterns('.git', 'img', 'local_data', '_work', '__pycache__', '.pytest_cache', '*.mp4', '*.gif'))
+        (where / 'data/dev/img').mkdir(parents=True)     # 图片太大不整个拷，只带上测试要重读的那一张
+        shutil.copy(ROOT / 'data/dev/img/dev_009.jpg', where / 'data/dev/img')
         every = sorted({t for b in BREAK for t in b[4].split()})
         code, failed = run(where, ' '.join(every))
         if code:
