@@ -40,6 +40,19 @@ def test_arithmetic_never_clears_pen_marks(build):
     assert why(rep, 'RBC') == ['ink']
 
 
+def test_pen_marks(build):
+    cell = lambda **k: why(build(sheet_tokens(change={(9, 2): k})), 'PLT')
+    assert cell(color=.015) == ['ink'] and cell(strike=.5) == ['strike'] and cell(uneven=1.25) == ['uneven']
+    assert cell(color=.001) == [] and cell(strike=.2) == [] and cell(uneven=1.1) == []
+
+
+def test_blurry_photo_does_not_fake_a_strike():
+    from conftest import TODAY, evidence
+    from intake import report
+    ev = {**evidence(sheet_tokens(change={(9, 2): {'strike': .7}})), 'sharpness': 30.0}
+    assert by_code(report.build(ev, TODAY))['PLT']['fields']['result']['why'] == []
+
+
 def test_faint_number_outside_any_sum_needs_a_look(build):
     assert why(build(sheet_tokens(change={(9, 2): {'score': .6}})), 'PLT') == ['low_score']
 

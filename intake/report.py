@@ -37,12 +37,13 @@ def base_field(piece, kind, normal):
 
 
 def pen_marks(f, piece):
+    """笔和印章留下的痕迹。界线取自调试卷：没盖章没涂改的单子上，彩色墨水是 0，清楚的数字量不出横线。"""
     t = piece.token
-    if t.get('color', 0) > .02:
+    if t.get('color', 0) > .005:
         f['why'].append('ink')
-    if t.get('strike', 0) > .55:
+    if t.get('strike', 0) > .35:
         f['why'].append('strike')
-    if t.get('uneven', 1) > 1.32 and piece.whole:
+    if t.get('uneven', 1) > 1.19 and piece.whole:
         f['why'].append('uneven')
 
 
@@ -56,9 +57,10 @@ def arrow_read_as_one(piece, f, ref):
     if not piece.whole or piece.kind != 'number' or not v or len(v) < 2:
         return
     inside = checks.level(v, ref.get('low'), ref.get('high')) == 'N'
-    if v[-1] == '1' and v[-2] != '.' and last > .3 and (v[-2] != '1' or last > .42 and not inside):
+    # 界线取自调试卷：末尾真的 1 最大 0.315、箭头最小 0.35；开头真的 1 最大 0.35、箭头最小 0.54
+    if v[-1] == '1' and v[-2] != '.' and last > .33 and (v[-2] != '1' or last > .45 and not inside):
         f['value'] = v[:-1]
-    elif v[0] == '1' and v[1] != '.' and first > .38 and (v[1] != '1' or not inside):
+    elif v[0] == '1' and v[1] != '.' and first > .45 and (v[1] != '1' or not inside):
         f['value'] = v[1:]
     else:
         return
@@ -201,7 +203,7 @@ def find_dates(tokens):
                     f['why'].append('low_score')
                 if any(a is None or a[0] != got[0] for a in again):
                     f['why'].append('reads_differ')
-                if any(q.token.get('color', 0) > .02 for q in parts):
+                if any(q.token.get('color', 0) > .005 for q in parts):
                     f['why'].append('ink')
                 out[role] = f
     for role in DATE_WORDS:
@@ -214,7 +216,9 @@ def find_dates(tokens):
 def build(evidence, today=None, use_arithmetic=True, use_second_read=True):
     """证据变成录入单。纯文字逻辑，不碰图片，不调大模型。"""
     today = today or datetime.date.today()
-    tokens = evidence['tokens'] if use_second_read else [{k: v for k, v in t.items() if k != 'again'} for t in evidence['tokens']]
+    # 糊的照片上相邻的字会连成一条，量出来的"划线"不作数
+    ignore = ({'again'} if not use_second_read else set()) | ({'strike'} if evidence.get('sharpness', 1e9) < 100 else set())
+    tokens = [{k: v for k, v in t.items() if k not in ignore} for t in evidence['tokens']] if ignore else evidence['tokens']
     raw, header_found, gaps = extract.table_rows(tokens)
     rows = []
     for n, r in enumerate(raw, 1):
