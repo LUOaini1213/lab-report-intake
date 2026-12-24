@@ -2,7 +2,7 @@
 import copy
 
 import numpy as np
-from conftest import CBC, TODAY, evidence, sheet_tokens
+from conftest import CBC, TODAY, evidence, sheet_tokens, token
 
 from evaluate import model_only, score
 from intake import report
@@ -73,6 +73,15 @@ def test_invented_row_counts():
     del key['rows'][9]
     _, s = marks(key=key)
     assert s['extra_fields'] == 4 and s['silent_errors'] == 4
+
+
+def test_a_lost_row_is_not_paired_with_a_made_up_one():
+    """漏了一行、又多出一行，是两个错，不能凑成一对。"""
+    tokens = [t for t in sheet_tokens() if not 430 < t['box'][0][1] < 470]
+    tokens += [token(s, x, 800) for s, x in (('平均血小板体积', 100), ('MPV', 480), ('9.6', 680), ('fL', 940), ('7.0-11.0', 1120))]
+    rep = report.build(evidence(tokens), TODAY)
+    s = score.summary(score.score_sheet('x', answer_key(), rep, np.eye(3)), ['x'], draws=50)
+    assert s['lost_rows'] == 1 and s['extra_fields'] == 4
 
 
 def test_value_in_the_wrong_row_is_wrong():

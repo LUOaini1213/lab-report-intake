@@ -1,0 +1,398 @@
+{
+ "planted": 56,
+ "caught": 54,
+ "list": [
+  {
+   "n": 1,
+   "file": "intake/parse.py",
+   "harm": "上下限印反了也不提醒",
+   "caught": true,
+   "by": "tests/test_parse.py::test_range[9.5-3.5-want9]"
+  },
+  {
+   "n": 2,
+   "file": "intake/parse.py",
+   "harm": "把字母 O 当 0 读，却说有把握",
+   "caught": true,
+   "by": "tests/test_parse.py::test_value[5\\xb723-want5]"
+  },
+  {
+   "n": 3,
+   "file": "intake/parse.py",
+   "harm": "小指数没认出来，悄悄当成 10^9",
+   "caught": true,
+   "by": "tests/test_parse.py::test_unit_with_lost_power_is_not_trusted"
+  },
+  {
+   "n": 4,
+   "file": "intake/names.py",
+   "harm": "嗜酸、嗜碱分不清时随便挑一个",
+   "caught": true,
+   "by": "tests/test_names.py::test_does_not_guess_between_two_items"
+  },
+  {
+   "n": 5,
+   "file": "intake/names.py",
+   "harm": "白蛋白/肌酐比值当成白蛋白",
+   "caught": true,
+   "by": "tests/test_names.py::test_a_longer_name_is_not_cut_down_to_a_known_one"
+  },
+  {
+   "n": 6,
+   "file": "intake/names.py",
+   "harm": "中文名和缩写打架也不提醒",
+   "caught": true,
+   "by": "tests/test_names.py::test_name_and_abbreviation"
+  },
+  {
+   "n": 7,
+   "file": "intake/extract.py",
+   "harm": "中间漏了一行不提醒",
+   "caught": true,
+   "by": "tests/test_extract.py::test_lost_row_is_reported"
+  },
+  {
+   "n": 8,
+   "file": "intake/extract.py",
+   "harm": "页脚的字把表格最后一行截掉",
+   "caught": true,
+   "by": "tests/test_extract.py::test_footer_text_printed_over_the_last_row"
+  },
+  {
+   "n": 9,
+   "file": "intake/extract.py",
+   "harm": "分列时见缝就切，不挑最宽的那条",
+   "caught": false,
+   "by": null
+  },
+  {
+   "n": 10,
+   "file": "intake/extract.py",
+   "harm": "把长名字拆成一个认识的短名字",
+   "caught": true,
+   "by": "tests/test_extract.py::test_glued_cells_are_pulled_apart"
+  },
+  {
+   "n": 11,
+   "file": "intake/checks.py",
+   "harm": "刚好等于上限也算偏高",
+   "caught": true,
+   "by": "tests/test_checks.py::test_level_only_compares_with_the_printed_range"
+  },
+  {
+   "n": 12,
+   "file": "intake/checks.py",
+   "harm": "账对不上也不提醒",
+   "caught": true,
+   "by": "tests/test_checks.py::test_arithmetic_catches_a_misread_digit"
+  },
+  {
+   "n": 13,
+   "file": "intake/checks.py",
+   "harm": "账目把\"压着笔迹\"的提醒也撤掉了",
+   "caught": true,
+   "by": "tests/test_checks.py::test_arithmetic_never_clears_pen_marks"
+  },
+  {
+   "n": 14,
+   "file": "intake/checks.py",
+   "harm": "箭头被认成数字 1 也不提醒",
+   "caught": true,
+   "by": "tests/test_checks.py::test_arrow_and_number_must_agree"
+  },
+  {
+   "n": 15,
+   "file": "intake/checks.py",
+   "harm": "算术核对放得太宽，形同虚设",
+   "caught": true,
+   "by": "tests/test_checks.py::test_arithmetic_catches_a_misread_digit"
+  },
+  {
+   "n": 16,
+   "file": "intake/checks.py",
+   "harm": "同一项目出现两次不提醒",
+   "caught": true,
+   "by": "tests/test_checks.py::test_same_item_twice"
+  },
+  {
+   "n": 17,
+   "file": "intake/report.py",
+   "harm": "两遍读数不一样也不提醒",
+   "caught": true,
+   "by": "tests/test_checks.py::test_second_reading_that_differs"
+  },
+  {
+   "n": 18,
+   "file": "intake/report.py",
+   "harm": "猜出来的单位不标\"要人看\"",
+   "caught": true,
+   "by": "tests/test_checks.py::test_unreadable_unit_is_filled_in_but_flagged"
+  },
+  {
+   "n": 19,
+   "file": "intake/report.py",
+   "harm": "一格里有两个数（多半是手写改过）不提醒",
+   "caught": true,
+   "by": "tests/test_extract.py::test_two_numbers_in_one_cell"
+  },
+  {
+   "n": 20,
+   "file": "intake/privacy.py",
+   "harm": "条码下面又印一遍的姓名没遮住",
+   "caught": true,
+   "by": "tests/test_privacy.py::test_name_printed_again_without_a_label"
+  },
+  {
+   "n": 21,
+   "file": "intake/privacy.py",
+   "harm": "没写字头的手机号送出去了",
+   "caught": true,
+   "by": "tests/test_privacy.py::test_scrub_before_sending"
+  },
+  {
+   "n": 22,
+   "file": "intake/privacy.py",
+   "harm": "图上的姓名没涂掉",
+   "caught": true,
+   "by": "tests/test_privacy.py::test_cover_really_paints_over"
+  },
+  {
+   "n": 23,
+   "file": "intake/model.py",
+   "harm": "大模型从 22.5 里抠出 2.5 也算找到",
+   "caught": true,
+   "by": "tests/test_model.py::test_values_must_be_copied_whole"
+  },
+  {
+   "n": 24,
+   "file": "intake/model.py",
+   "harm": "大模型张冠李戴也照收",
+   "caught": true,
+   "by": "tests/test_model.py::test_unrelated_item_is_refused"
+  },
+  {
+   "n": 25,
+   "file": "intake/model.py",
+   "harm": "姓名混在行里送给了大模型",
+   "caught": true,
+   "by": "tests/test_model.py::test_what_is_sent_has_no_personal_data"
+  },
+  {
+   "n": 26,
+   "file": "intake/fhir.py",
+   "harm": "5.10 写成 5.1，98 写成 98.0",
+   "caught": true,
+   "by": "tests/test_fhir.py::test_numbers_keep_their_printed_digits"
+  },
+  {
+   "n": 27,
+   "file": "intake/fhir.py",
+   "harm": "大于号写成小于号",
+   "caught": true,
+   "by": "tests/test_fhir.py::test_every_comparison_sign_is_kept"
+  },
+  {
+   "n": 28,
+   "file": "intake/server.py",
+   "harm": "读回来不一样也说写好了",
+   "caught": true,
+   "by": "tests/test_fhir.py::test_same_sheet_with_another_value_goes_back_to_a_person"
+  },
+  {
+   "n": 29,
+   "file": "intake/server.py",
+   "harm": "没权限说成对方不收",
+   "caught": true,
+   "by": "tests/test_fhir.py::test_failures_are_told_apart[denied-no_permission]"
+  },
+  {
+   "n": 30,
+   "file": "intake/workflow.py",
+   "harm": "没看完就能交给复核",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_cannot_hand_over_with_open_items"
+  },
+  {
+   "n": 31,
+   "file": "intake/workflow.py",
+   "harm": "自己录的自己复核",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_nobody_reviews_their_own_entry"
+  },
+  {
+   "n": 32,
+   "file": "intake/workflow.py",
+   "harm": "人敲错的数不再检查",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_a_typo_by_a_person_is_questioned_too"
+  },
+  {
+   "n": 33,
+   "file": "intake/workflow.py",
+   "harm": "病人姓名写进了操作记录",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_reveal_is_logged_without_the_secret_itself"
+  },
+  {
+   "n": 34,
+   "file": "intake/workflow.py",
+   "harm": "谁都能做所有事",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_each_role_can_only_do_its_own_things[upload]"
+  },
+  {
+   "n": 35,
+   "file": "intake/store.py",
+   "harm": "按人删除以后，磁盘文件里还找得到姓名",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_forget_leaves_nothing_on_disk"
+  },
+  {
+   "n": 36,
+   "file": "intake/store.py",
+   "harm": "改了记录内容查不出来",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_audit_notices_every_kind_of_tampering"
+  },
+  {
+   "n": 37,
+   "file": "intake/roles.py",
+   "harm": "录入的人也能删资料",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_doors_that_share_a_permission"
+  },
+  {
+   "n": 38,
+   "file": "intake/app.py",
+   "harm": "看原图的钥匙能反复用",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_picture_is_covered_until_a_reason_is_given"
+  },
+  {
+   "n": 39,
+   "file": "intake/app.py",
+   "harm": "默认就给看没遮的原图",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_picture_is_covered_until_a_reason_is_given"
+  },
+  {
+   "n": 40,
+   "file": "intake/summary.py",
+   "harm": "摘要漏掉偏低的项目",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_the_whole_way"
+  },
+  {
+   "n": 41,
+   "file": "intake/imaging.py",
+   "harm": "印章变得更黑，盖住数字",
+   "caught": true,
+   "by": "tests/test_images.py::test_stamp_fades_and_print_stays[ink0]"
+  },
+  {
+   "n": 42,
+   "file": "intake/imaging.py",
+   "harm": "拍歪的单子列对不齐",
+   "caught": true,
+   "by": "tests/test_images.py::test_tilted_and_leaning_tables_are_flattened[6-45]"
+  },
+  {
+   "n": 43,
+   "file": "intake/evidence.py",
+   "harm": "下划线当成划掉",
+   "caught": true,
+   "by": "tests/test_images.py::test_underline_is_not_a_strike"
+  },
+  {
+   "n": 44,
+   "file": "intake/report.py",
+   "harm": "糊到认不出的照片也硬给一张表",
+   "caught": true,
+   "by": "tests/test_extract.py::test_unreadable_photo_is_refused"
+  },
+  {
+   "n": 45,
+   "file": "intake/report.py",
+   "harm": "箭头糊成的 1 当成数字",
+   "caught": true,
+   "by": "tests/test_checks.py::test_arrow_glued_to_the_number_is_not_a_one"
+  },
+  {
+   "n": 46,
+   "file": "intake/report.py",
+   "harm": "照片一糊就到处误报划线",
+   "caught": true,
+   "by": "tests/test_checks.py::test_blurry_photo_does_not_fake_a_strike"
+  },
+  {
+   "n": 47,
+   "file": "intake/checks.py",
+   "harm": "丢了小数点不提醒",
+   "caught": true,
+   "by": "tests/test_checks.py::test_lost_decimal_point"
+  },
+  {
+   "n": 48,
+   "file": "intake/privacy.py",
+   "harm": "没找准姓名时也只遮一小块",
+   "caught": true,
+   "by": "tests/test_privacy.py::test_everything_outside_the_table_is_covered_when_the_name_is_unclear"
+  },
+  {
+   "n": 49,
+   "file": "intake/extract.py",
+   "harm": "拼不成一行的悄悄丢掉",
+   "caught": true,
+   "by": "tests/test_extract.py::test_nothing_is_dropped_quietly"
+  },
+  {
+   "n": 50,
+   "file": "intake/evidence.py",
+   "harm": "黑笔描改的数看不出来",
+   "caught": true,
+   "by": "tests/test_images.py::test_digit_written_over_is_thicker"
+  },
+  {
+   "n": 51,
+   "file": "intake/evidence.py",
+   "harm": "量不出箭头前面的空",
+   "caught": true,
+   "by": "tests/test_images.py::test_arrow_after_a_number_stands_apart"
+  },
+  {
+   "n": 52,
+   "file": "intake/workflow.py",
+   "harm": "没读到姓名也能一路交出去",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_missing_name_is_an_open_item_from_the_start"
+  },
+  {
+   "n": 53,
+   "file": "intake/store.py",
+   "harm": "两个没读出名字的病人并成一个人",
+   "caught": true,
+   "by": "tests/test_workflow.py::test_two_unnamed_patients_are_not_mixed_up"
+  },
+  {
+   "n": 54,
+   "file": "intake/fhir.py",
+   "harm": "同一张单子每次编号都不同，重复写入",
+   "caught": true,
+   "by": "tests/test_fhir.py::test_same_paper_same_key"
+  },
+  {
+   "n": 55,
+   "file": "evaluate/score.py",
+   "harm": "成绩单不报悄悄读错",
+   "caught": true,
+   "by": "tests/test_score.py::test_wrong_and_quiet_counts_as_silent"
+  },
+  {
+   "n": 56,
+   "file": "evaluate/score.py",
+   "harm": "数值跑到别的行也算读对",
+   "caught": false,
+   "by": null
+  }
+ ]
+}

@@ -1,0 +1,704 @@
+{
+ "all": {
+  "sheets": 60,
+  "fields": 5644,
+  "silent_errors": 865,
+  "silent_sheets": 22,
+  "silent_per_1000": {
+   "value": 153.2601,
+   "ci95": [
+    83.5051,
+    230.0647
+   ]
+  },
+  "read_right": {
+   "value": 0.613,
+   "ci95": [
+    0.5126,
+    0.7074
+   ]
+  },
+  "need_look": {
+   "value": 0.273,
+   "ci95": [
+    0.2096,
+    0.3433
+   ]
+  },
+  "looks_per_sheet": 25.7,
+  "caught_errors": 1319,
+  "extra_fields": 0,
+  "lost_rows": 201,
+  "refused_sheets": 0,
+  "by_field": {
+   "item": {
+    "fields": 1381,
+    "right": 1037,
+    "look": 207,
+    "silent": 201
+   },
+   "result": {
+    "fields": 1381,
+    "right": 735,
+    "look": 435,
+    "silent": 233
+   },
+   "unit": {
+    "fields": 1381,
+    "right": 824,
+    "look": 450,
+    "silent": 201
+   },
+   "ref": {
+    "fields": 1381,
+    "right": 753,
+    "look": 443,
+    "silent": 227
+   },
+   "date_sampled": {
+    "fields": 60,
+    "right": 56,
+    "look": 2,
+    "silent": 2
+   },
+   "date_reported": {
+    "fields": 60,
+    "right": 55,
+    "look": 4,
+    "silent": 1
+   }
+  }
+ },
+ "groups": {
+  "见过的版式": {
+   "sheets": 36,
+   "fields": 3264,
+   "silent_errors": 61,
+   "silent_sheets": 10,
+   "silent_per_1000": {
+    "value": 18.6887,
+    "ci95": [
+     2.3749,
+     44.3935
+    ]
+   },
+   "read_right": {
+    "value": 0.9118,
+    "ci95": [
+     0.8608,
+     0.9542
+    ]
+   },
+   "need_look": {
+    "value": 0.1302,
+    "ci95": [
+     0.0823,
+     0.1877
+    ]
+   },
+   "looks_per_sheet": 11.8,
+   "caught_errors": 227,
+   "extra_fields": 0,
+   "lost_rows": 0,
+   "refused_sheets": 0,
+   "by_field": {
+    "item": {
+     "fields": 798,
+     "right": 772,
+     "look": 82,
+     "silent": 0
+    },
+    "result": {
+     "fields": 798,
+     "right": 735,
+     "look": 53,
+     "silent": 32
+    },
+    "unit": {
+     "fields": 798,
+     "right": 650,
+     "look": 226,
+     "silent": 0
+    },
+    "ref": {
+     "fields": 798,
+     "right": 753,
+     "look": 61,
+     "silent": 26
+    },
+    "date_sampled": {
+     "fields": 36,
+     "right": 33,
+     "look": 1,
+     "silent": 2
+    },
+    "date_reported": {
+     "fields": 36,
+     "right": 33,
+     "look": 2,
+     "silent": 1
+    }
+   }
+  },
+  "没见过的版式": {
+   "sheets": 24,
+   "fields": 2380,
+   "silent_errors": 804,
+   "silent_sheets": 12,
+   "silent_per_1000": {
+    "value": 337.8151,
+    "ci95": [
+     195.3174,
+     486.3481
+    ]
+   },
+   "read_right": {
+    "value": 0.2034,
+    "ci95": [
+     0.1379,
+     0.269
+    ]
+   },
+   "need_look": {
+    "value": 0.4689,
+    "ci95": [
+     0.3713,
+     0.5613
+    ]
+   },
+   "looks_per_sheet": 46.5,
+   "caught_errors": 1092,
+   "extra_fields": 0,
+   "lost_rows": 201,
+   "refused_sheets": 0,
+   "by_field": {
+    "item": {
+     "fields": 583,
+     "right": 265,
+     "look": 125,
+     "silent": 201
+    },
+    "result": {
+     "fields": 583,
+     "right": 0,
+     "look": 382,
+     "silent": 201
+    },
+    "unit": {
+     "fields": 583,
+     "right": 174,
+     "look": 224,
+     "silent": 201
+    },
+    "ref": {
+     "fields": 583,
+     "right": 0,
+     "look": 382,
+     "silent": 201
+    },
+    "date_sampled": {
+     "fields": 24,
+     "right": 23,
+     "look": 1,
+     "silent": 0
+    },
+    "date_reported": {
+     "fields": 24,
+     "right": 22,
+     "look": 2,
+     "silent": 0
+    }
+   }
+  },
+  "清楚": {
+   "sheets": 10,
+   "fields": 952,
+   "silent_errors": 156,
+   "silent_sheets": 2,
+   "silent_per_1000": {
+    "value": 163.8655,
+    "ci95": [
+     0.0,
+     384.3776
+    ]
+   },
+   "read_right": {
+    "value": 0.6586,
+    "ci95": [
+     0.4075,
+     0.8896
+    ]
+   },
+   "need_look": {
+    "value": 0.1943,
+    "ci95": [
+     0.0718,
+     0.3428
+    ]
+   },
+   "looks_per_sheet": 18.5,
+   "caught_errors": 169,
+   "extra_fields": 0,
+   "lost_rows": 39,
+   "refused_sheets": 0,
+   "by_field": {
+    "item": {
+     "fields": 233,
+     "right": 176,
+     "look": 20,
+     "silent": 39
+    },
+    "result": {
+     "fields": 233,
+     "right": 138,
+     "look": 56,
+     "silent": 39
+    },
+    "unit": {
+     "fields": 233,
+     "right": 155,
+     "look": 49,
+     "silent": 39
+    },
+    "ref": {
+     "fields": 233,
+     "right": 138,
+     "look": 60,
+     "silent": 39
+    },
+    "date_sampled": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    },
+    "date_reported": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    }
+   }
+  },
+  "歪斜": {
+   "sheets": 10,
+   "fields": 948,
+   "silent_errors": 110,
+   "silent_sheets": 3,
+   "silent_per_1000": {
+    "value": 116.0338,
+    "ci95": [
+     1.9666,
+     269.8816
+    ]
+   },
+   "read_right": {
+    "value": 0.6793,
+    "ci95": [
+     0.438,
+     0.915
+    ]
+   },
+   "need_look": {
+    "value": 0.2352,
+    "ci95": [
+     0.1057,
+     0.3792
+    ]
+   },
+   "looks_per_sheet": 22.3,
+   "caught_errors": 194,
+   "extra_fields": 0,
+   "lost_rows": 27,
+   "refused_sheets": 0,
+   "by_field": {
+    "item": {
+     "fields": 232,
+     "right": 188,
+     "look": 20,
+     "silent": 27
+    },
+    "result": {
+     "fields": 232,
+     "right": 132,
+     "look": 76,
+     "silent": 29
+    },
+    "unit": {
+     "fields": 232,
+     "right": 169,
+     "look": 53,
+     "silent": 27
+    },
+    "ref": {
+     "fields": 232,
+     "right": 135,
+     "look": 74,
+     "silent": 27
+    },
+    "date_sampled": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    },
+    "date_reported": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    }
+   }
+  },
+  "模糊": {
+   "sheets": 10,
+   "fields": 940,
+   "silent_errors": 205,
+   "silent_sheets": 6,
+   "silent_per_1000": {
+    "value": 218.0851,
+    "ci95": [
+     44.8284,
+     429.6404
+    ]
+   },
+   "read_right": {
+    "value": 0.4245,
+    "ci95": [
+     0.2458,
+     0.6214
+    ]
+   },
+   "need_look": {
+    "value": 0.4894,
+    "ci95": [
+     0.3307,
+     0.6563
+    ]
+   },
+   "looks_per_sheet": 46.0,
+   "caught_errors": 336,
+   "extra_fields": 0,
+   "lost_rows": 38,
+   "refused_sheets": 0,
+   "by_field": {
+    "item": {
+     "fields": 230,
+     "right": 140,
+     "look": 105,
+     "silent": 38
+    },
+    "result": {
+     "fields": 230,
+     "right": 90,
+     "look": 89,
+     "silent": 62
+    },
+    "unit": {
+     "fields": 230,
+     "right": 66,
+     "look": 160,
+     "silent": 38
+    },
+    "ref": {
+     "fields": 230,
+     "right": 92,
+     "look": 100,
+     "silent": 64
+    },
+    "date_sampled": {
+     "fields": 10,
+     "right": 6,
+     "look": 2,
+     "silent": 2
+    },
+    "date_reported": {
+     "fields": 10,
+     "right": 5,
+     "look": 4,
+     "silent": 1
+    }
+   }
+  },
+  "阴影": {
+   "sheets": 10,
+   "fields": 932,
+   "silent_errors": 116,
+   "silent_sheets": 2,
+   "silent_per_1000": {
+    "value": 124.4635,
+    "ci95": [
+     0.0,
+     285.1327
+    ]
+   },
+   "read_right": {
+    "value": 0.6717,
+    "ci95": [
+     0.4281,
+     0.9227
+    ]
+   },
+   "need_look": {
+    "value": 0.2253,
+    "ci95": [
+     0.0899,
+     0.3846
+    ]
+   },
+   "looks_per_sheet": 21.0,
+   "caught_errors": 190,
+   "extra_fields": 0,
+   "lost_rows": 29,
+   "refused_sheets": 0,
+   "by_field": {
+    "item": {
+     "fields": 228,
+     "right": 181,
+     "look": 18,
+     "silent": 29
+    },
+    "result": {
+     "fields": 228,
+     "right": 132,
+     "look": 69,
+     "silent": 29
+    },
+    "unit": {
+     "fields": 228,
+     "right": 161,
+     "look": 54,
+     "silent": 29
+    },
+    "ref": {
+     "fields": 228,
+     "right": 132,
+     "look": 69,
+     "silent": 29
+    },
+    "date_sampled": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    },
+    "date_reported": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    }
+   }
+  },
+  "盖章遮挡": {
+   "sheets": 10,
+   "fields": 912,
+   "silent_errors": 141,
+   "silent_sheets": 3,
+   "silent_per_1000": {
+    "value": 154.6053,
+    "ci95": [
+     1.0159,
+     347.695
+    ]
+   },
+   "read_right": {
+    "value": 0.6086,
+    "ci95": [
+     0.379,
+     0.851
+    ]
+   },
+   "need_look": {
+    "value": 0.2577,
+    "ci95": [
+     0.1285,
+     0.413
+    ]
+   },
+   "looks_per_sheet": 23.5,
+   "caught_errors": 216,
+   "extra_fields": 0,
+   "lost_rows": 35,
+   "refused_sheets": 0,
+   "by_field": {
+    "item": {
+     "fields": 223,
+     "right": 167,
+     "look": 26,
+     "silent": 35
+    },
+    "result": {
+     "fields": 223,
+     "right": 117,
+     "look": 72,
+     "silent": 36
+    },
+    "unit": {
+     "fields": 223,
+     "right": 134,
+     "look": 65,
+     "silent": 35
+    },
+    "ref": {
+     "fields": 223,
+     "right": 117,
+     "look": 72,
+     "silent": 35
+    },
+    "date_sampled": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    },
+    "date_reported": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    }
+   }
+  },
+  "手写改数": {
+   "sheets": 10,
+   "fields": 960,
+   "silent_errors": 137,
+   "silent_sheets": 6,
+   "silent_per_1000": {
+    "value": 142.7083,
+    "ci95": [
+     4.8633,
+     333.6867
+    ]
+   },
+   "read_right": {
+    "value": 0.6344,
+    "ci95": [
+     0.4001,
+     0.8656
+    ]
+   },
+   "need_look": {
+    "value": 0.2375,
+    "ci95": [
+     0.1,
+     0.405
+    ]
+   },
+   "looks_per_sheet": 22.8,
+   "caught_errors": 214,
+   "extra_fields": 0,
+   "lost_rows": 33,
+   "refused_sheets": 0,
+   "by_field": {
+    "item": {
+     "fields": 235,
+     "right": 185,
+     "look": 18,
+     "silent": 33
+    },
+    "result": {
+     "fields": 235,
+     "right": 126,
+     "look": 73,
+     "silent": 38
+    },
+    "unit": {
+     "fields": 235,
+     "right": 139,
+     "look": 69,
+     "silent": 33
+    },
+    "ref": {
+     "fields": 235,
+     "right": 139,
+     "look": 68,
+     "silent": 33
+    },
+    "date_sampled": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    },
+    "date_reported": {
+     "fields": 10,
+     "right": 10,
+     "look": 0,
+     "silent": 0
+    }
+   }
+  }
+ },
+ "same_24": {
+  "sheets": 24,
+  "fields": 2392,
+  "silent_errors": 844,
+  "silent_sheets": 18,
+  "silent_per_1000": {
+   "value": 352.8428,
+   "ci95": [
+    218.2579,
+    493.7088
+   ]
+  },
+  "read_right": {
+   "value": 0.4808,
+   "ci95": [
+    0.3075,
+    0.645
+   ]
+  },
+  "need_look": {
+   "value": 0.1994,
+   "ci95": [
+    0.1402,
+    0.2633
+   ]
+  },
+  "looks_per_sheet": 19.9,
+  "caught_errors": 398,
+  "extra_fields": 0,
+  "lost_rows": 201,
+  "refused_sheets": 0,
+  "by_field": {
+   "item": {
+    "fields": 586,
+    "right": 329,
+    "look": 93,
+    "silent": 201
+   },
+   "result": {
+    "fields": 586,
+    "right": 262,
+    "look": 109,
+    "silent": 224
+   },
+   "unit": {
+    "fields": 586,
+    "right": 241,
+    "look": 170,
+    "silent": 201
+   },
+   "ref": {
+    "fields": 586,
+    "right": 274,
+    "look": 102,
+    "silent": 217
+   },
+   "date_sampled": {
+    "fields": 24,
+    "right": 22,
+    "look": 1,
+    "silent": 1
+   },
+   "date_reported": {
+    "fields": 24,
+    "right": 22,
+    "look": 2,
+    "silent": 0
+   }
+  }
+ }
+}

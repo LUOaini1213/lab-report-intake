@@ -154,5 +154,12 @@ def test_two_numbers_in_one_cell(build):
     assert by_code(build(sheet_tokens(change={(4, 2): '130 118'})))['HGB']['fields']['result']['why']   # 粘成一串也要看
 
 
+def test_columns_are_cut_at_the_widest_gap():
+    piece = lambda a, b: extract.Piece('text', 'x', {'box': [[a, 0], [b, 0], [b, 20], [a, 20]], 'text': 'x'})
+    some = [piece(0, 100), piece(110, 160), piece(300, 400)]        # 110 前面只是字和字之间的小空
+    assert 200 < extract.gutter(50, 350, some) < 260
+    assert 200 < extract.gutter(50, 350, some + [piece(150, 310)], tolerance=1) < 260       # 一块零星的字横在缝里，允许
+
+
 def test_xs_is_what_the_other_tests_think():
     assert len(HEAD) == len(XS) == len(CBC[0])
