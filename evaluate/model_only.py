@@ -22,6 +22,7 @@ from intake import imaging, model, names, parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SIDE = 1600
+SHEETS = 24   # 一张要两三分钟，只问均匀的 24 张（见 docs/scoring.md 的改动记录）
 ASK = """这是一张化验单的照片。把表格里每一行检验项目按顺序抄下来，每行四样：项目名、结果、单位、参考范围。
 规则：照抄，不改写，不计算，不补全。结果只写数字，带 < 或 > 的保留，箭头和 H、L 不要写。有人用笔改过的，写改后的数。看不清的写空字符串，不要猜。
 再抄采样时间和报告时间，写成 2026-01-02 03:04 的样子。"""
@@ -62,7 +63,7 @@ def balanced(truth):
 def ask(split, minutes, only=None):
     t0, done = time.time(), known(split)
     truth = score.truth(split)
-    for name in balanced(truth):
+    for name in balanced(truth)[:SHEETS]:
         t = truth[name]
         if name in done or (only and name not in only):
             continue

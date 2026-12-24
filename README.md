@@ -1,7 +1,7 @@
 # 外院检验单录入台
 
 病人带来外院的纸质检验单，拍一张照片，程序在本机把它读成表格，护士只对着原图看没把握的几处，第二个人复核后才写进系统。
-在 60 张没见过的**合成**单子上，字段读对 <!--n:our.all.right-->0%<!--/n-->，要人看的占 <!--n:our.all.look-->0%<!--/n-->；读错了却没提醒的有 <!--n:our.all.silent-->0<!--/n--> 处（一共 <!--n:our.all.fields-->0<!--/n--> 个字段），同样的考题，两种简单做法分别有 <!--n:fix.all.silent-->0<!--/n--> 处和 <!--n:llm.all.silent-->0<!--/n--> 处。
+在 60 张没见过的**合成**单子上，字段读对 <!--n:our.all.right-->0%<!--/n-->，要人看的占 <!--n:our.all.look-->0%<!--/n-->；读错了却没提醒的有 <!--n:our.all.silent-->0<!--/n--> 处（一共 <!--n:our.all.fields-->0<!--/n--> 个字段），同样的考题，用"OCR 加固定位置"这种常见做法有 <!--n:fix.all.silent-->0<!--/n--> 处。
 最大的局限：单子全是程序画的，没有用过真实病人的单子，也没接过任何医院的系统。真实单子更杂，上线前必须先和手工录入并行试一段时间。
 
 **不提供诊断。** 程序只把结果和单子上印的参考范围比高低。
@@ -23,11 +23,17 @@
 
 最怕的不是读错，是**读错了还不吭声**。所以头号指标是"悄悄读错"：读错或漏读，而且没有标"要人看"。评分办法在写程序之前就定好并提交了（[docs/scoring.md](docs/scoring.md)）；考试卷在程序冻结之后才画，只测了一次。
 
-| 考试卷 60 张，<!--n:our.all.fields-->0<!--/n--> 个字段 | 悄悄读错 | 每千个字段 | 字段读对 | 要人看 |
+| | 悄悄读错 | 每千个字段 | 字段读对 | 要人看 |
 |---|--:|--:|--:|--:|
+| *考试卷全部 <!--n:our.all.sheets-->60<!--/n--> 张，<!--n:our.all.fields-->0<!--/n--> 个字段* | | | | |
 | **本项目** | **<!--n:our.all.silent-->0<!--/n--> 处** | <!--n:our.all.per1000-->0<!--/n--> | <!--n:our.all.right-->0%<!--/n--> | <!--n:our.all.look-->0%<!--/n--> |
 | 对照一：OCR 加固定位置 | <!--n:fix.all.silent-->0<!--/n--> 处 | <!--n:fix.all.per1000-->0<!--/n--> | <!--n:fix.all.right-->0%<!--/n--> | <!--n:fix.all.look-->0%<!--/n--> |
+| *其中均匀抽出的 <!--n:llm.all.sheets-->24<!--/n--> 张，<!--n:llm.all.fields-->0<!--/n--> 个字段* | | | | |
+| **本项目** | **<!--n:our.same.silent-->0<!--/n--> 处** | <!--n:our.same.per1000-->0<!--/n--> | <!--n:our.same.right-->0%<!--/n--> | <!--n:our.same.look-->0%<!--/n--> |
+| 对照一：OCR 加固定位置 | <!--n:fix.same.silent-->0<!--/n--> 处 | <!--n:fix.same.per1000-->0<!--/n--> | <!--n:fix.same.right-->0%<!--/n--> | <!--n:fix.same.look-->0%<!--/n--> |
 | 对照二：整张图交给本机大模型 | <!--n:llm.all.silent-->0<!--/n--> 处 | <!--n:llm.all.per1000-->0<!--/n--> | <!--n:llm.all.right-->0%<!--/n--> | <!--n:llm.all.look-->0%<!--/n--> |
+
+对照二一张要 <!--n:llm.seconds-->0<!--/n--> 秒左右，所以只考了 24 张（六种拍照情况、见过和没见过的版式各占一样多，提问的先后事先排好）。
 
 同一批考题分开看：
 
@@ -144,6 +150,6 @@ python -m venv .venv
 
 A small intake desk for paper lab reports brought in from other hospitals. A photo is straightened and read locally (RapidOCR), turned into a table by layout rules, and cross-checked: three readings, arithmetic between results, printed arrows, pen and stamp marks. The nurse only looks at the cells marked for review, a second person approves, and the result is written to a hospital system as HL7 FHIR R4 and read back for comparison. It compares numbers with the range printed on the sheet and gives no diagnosis.
 
-On 60 unseen **synthetic** sheets (<!--n:our.all.fields-->0<!--/n--> fields, two layouts designed by another model after the code was frozen, scored once): <!--n:our.all.right-->0%<!--/n--> of fields right, <!--n:our.all.look-->0%<!--/n--> marked for review, <!--n:our.all.silent-->0<!--/n--> silent errors, against <!--n:fix.all.silent-->0<!--/n--> for fixed column positions and <!--n:llm.all.silent-->0<!--/n--> for a local vision model alone. Writing and reading back 60 sheets on a real HAPI FHIR server gave <!--n:hapi.differences-->0<!--/n--> differences.
+On 60 unseen **synthetic** sheets (<!--n:our.all.fields-->0<!--/n--> fields, two layouts designed by another model after the code was frozen, scored once): <!--n:our.all.right-->0%<!--/n--> of fields right, <!--n:our.all.look-->0%<!--/n--> marked for review, <!--n:our.all.silent-->0<!--/n--> silent errors, against <!--n:fix.all.silent-->0<!--/n--> for fixed column positions. On an even 24-sheet sample a local vision model alone made <!--n:llm.all.silent-->0<!--/n-->, this project <!--n:our.same.silent-->0<!--/n-->. Writing and reading back 60 sheets on a real HAPI FHIR server gave <!--n:hapi.differences-->0<!--/n--> differences.
 
 Main limits: no real patient sheet was used, no hospital system was connected, and no nurse has tried it. Built by Wenjie Luo ([LUOaini1213](https://github.com/LUOaini1213)) with an AI coding assistant, December 2026. MIT licence.

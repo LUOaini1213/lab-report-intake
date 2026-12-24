@@ -147,6 +147,12 @@ def split_scores(truth, outcomes):
     return {k: score.summary([o for o in outcomes if o['image'] in set(v)], v) for k, v in groups.items()}
 
 
+def same_sheets(truth, outcomes):
+    from evaluate.model_only import SHEETS, balanced
+    names = balanced(truth)[:SHEETS]
+    return score.summary([o for o in outcomes if o['image'] in set(names)], names)
+
+
 def main(split, live=False):
     truth = {n: t for n, t in score.truth(split).items() if load_evidence(split, n, t['sha256'])}
     answers = Answers(split, live)
@@ -155,6 +161,8 @@ def main(split, live=False):
     result = {'split': split, 'today': str(TODAY), 'fingerprint': fingerprint(), 'all': score.summary(outcomes, names), 'groups': split_scores(truth, outcomes)}
     if split == 'test':
         result['frozen_commit'] = json.loads((ROOT / 'data/test/exam.json').read_text(encoding='utf-8'))['frozen_commit']
+    if split == 'test':   # 和"只用大模型"比时，只取它答过的那 24 张
+        result['same_24'] = same_sheets(truth, outcomes)
     result['model'] = {'asked': len(answers.sent), 'answered': len(answers.seconds), 'seconds_median': float(np.median(answers.seconds)) if answers.seconds else None,
                        'fields_filled': sum('model' in o['why'] for o in outcomes), 'fields_filled_right': sum('model' in o['why'] and o['ok'] for o in outcomes)}
     who = [score.patient_fields(truth[n], reports[n]) for n in names]

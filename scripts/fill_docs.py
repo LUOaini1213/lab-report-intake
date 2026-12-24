@@ -30,7 +30,7 @@ def numbers():
     pct = lambda x, d=1: f'{x * 100:.{d}f}%'
     span = lambda r, f: f'{f(r["ci95"][0])} 到 {f(r["ci95"][1])}'
     for who, data, file in (('our', test, 'score_test.json'), ('dev', dev, 'score_dev.json'), ('fix', fixed, 'baseline_fixed_test.json'), ('llm', only, 'baseline_model_test.json')):
-        for part, s, path in [('all', data['all'], 'all')] + [(k, data['groups'][g], f'groups.{g}') for k, g in
+        for part, s, path in [('all', data['all'], 'all')] + ([('same', data['same_24'], 'same_24')] if 'same_24' in data else []) + [(k, data['groups'][g], f'groups.{g}') for k, g in
                                                              (('seen', '见过的版式'), ('new', '没见过的版式'), ('clear', '清楚'), ('skew', '歪斜'), ('blur', '模糊'), ('shade', '阴影'), ('stamp', '盖章遮挡'), ('pen', '手写改数')) if g in data['groups']]:
             p = f'{who}.{part}'
             put(p + '.sheets', str(s['sheets']), file, path + '.sheets')
