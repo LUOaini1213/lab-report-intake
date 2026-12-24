@@ -81,7 +81,14 @@ BREAK = [
 def run(where, tests):
     files = [str(pathlib.Path('tests') / f'test_{t}.py') for t in tests.split()]
     env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'OMP_NUM_THREADS': '2'}
-    r = subprocess.run([sys.executable, '-m', 'pytest', '-x', '-q', '-p', 'no:cacheprovider', *files], cwd=where, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    for _ in range(3):   # 卡住不算抓到：重来
+        try:
+            r = subprocess.run([sys.executable, '-m', 'pytest', '-x', '-q', '-p', 'no:cacheprovider', *files], cwd=where, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
+            break
+        except subprocess.TimeoutExpired:
+            print('超时，重来一次', tests, flush=True)
+    else:
+        raise SystemExit('测试连着卡住三次：' + tests)
     failed = [line.split(' ')[1] for line in r.stdout.splitlines() if line.startswith('FAILED')]
     return r.returncode, failed[:1]
 

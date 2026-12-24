@@ -33,8 +33,15 @@ def create_app(folder, fhir_server=None, use_model=True, reader=None, today=None
     def worker():
         while True:
             rid = todo.get()
-            flow.read(rid)
-            todo.task_done()
+            try:
+                flow.read(rid)
+            except Exception as e:  # noqa: BLE001 磁盘一时写不进去之类：这张转人工，后面的照常读，不能让整条线停下来
+                try:
+                    store.save(rid, status='读不了', data={'error': type(e).__name__, 'advice': ['程序出了错，这张请重传或者手工录。']})
+                except Exception:  # noqa: BLE001
+                    pass
+            finally:
+                todo.task_done()
 
     threading.Thread(target=worker, daemon=True).start()
 

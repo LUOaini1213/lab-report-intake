@@ -37,10 +37,10 @@ class Store:
             keyfile.write_text(secrets.token_hex(32))
         self.secret = keyfile.read_text().strip().encode()
         self.lock = threading.RLock()
-        self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
+        self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None, timeout=30)
         self.db.row_factory = sqlite3.Row
         self.db.execute('PRAGMA secure_delete=ON')
-        self.db.execute('PRAGMA journal_mode=DELETE')
+        self.db.execute('PRAGMA journal_mode=TRUNCATE')   # 日志文件用完清空，不留内容
         self.db.executescript(SCHEMA)
 
     # ---- 检验单 ----
@@ -131,5 +131,6 @@ class Store:
         return True, f'共 {n} 条，前后都对得上'
 
     def last_mark(self):
-        r = self.db.execute('SELECT seq, mark FROM audit ORDER BY seq DESC LIMIT 1').fetchone()
+        with self.lock:
+            r = self.db.execute('SELECT seq, mark FROM audit ORDER BY seq DESC LIMIT 1').fetchone()
         return (r['seq'], r['mark']) if r else (0, 'start')

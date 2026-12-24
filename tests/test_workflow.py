@@ -296,6 +296,24 @@ def test_a_bad_picture_does_not_block_the_queue(tmp_path):
     assert c.post('/api/reports', files={'file': ('a.txt', b'hello', 'text/plain')}).status_code == 415
 
 
+def test_an_unexpected_failure_does_not_stop_the_line(tmp_path, fake_reader):
+    """识别之后存盘时出错：这一张转人工，下一张照常。"""
+    app = create_app(tmp_path, None, use_model=False, reader=fake_reader, today=lambda: TODAY, wait=True)
+    flow, good, broken = app.state.flow, app.state.flow.store.set_patient, []
+
+    def fail_once(*a):
+        if not broken:
+            broken.append(1)
+            raise OSError('disk')
+        return good(*a)
+    flow.store.set_patient = fail_once
+    c = TestClient(app)
+    c.post('/api/login', json={'who': 'entry'})
+    send = lambda shade: c.post('/api/reports', files={'file': ('a.jpg', picture(shade), 'image/jpeg')}).json()['id']
+    a, b = send(200), send(100)
+    assert c.get(f'/api/reports/{a}').json()['status'] == '读不了' and c.get(f'/api/reports/{b}').json()['status'] == '待录入核对'
+
+
 def test_unreadable_photo_goes_straight_to_a_person(tmp_path):
     from conftest import evidence, sheet_tokens
 
