@@ -566,10 +566,10 @@
  },
  "model": {
   "asked": 35,
-  "answered": 33,
+  "answered": 35,
   "seconds_median": 4.59,
-  "fields_filled": 29,
-  "fields_filled_right": 29
+  "fields_filled": 31,
+  "fields_filled_right": 31
  },
  "patient": {
   "name": {
@@ -636,7 +636,7 @@
   },
   "model": {
    "wrong": 0,
-   "right": 29
+   "right": 31
   },
   "far": {
    "wrong": 3,
@@ -689,10 +689,6 @@
   "unit_unknown": {
    "wrong": 2,
    "right": 0
-  },
-  "name_close": {
-   "wrong": 0,
-   "right": 2
   },
   "date_missing": {
    "wrong": 1,
@@ -846,6 +842,30 @@
     "ci95": [
      0.044,
      0.0845
+    ]
+   }
+  },
+  "检查全拿掉": {
+   "silent_errors": 33,
+   "silent_per_1000": {
+    "value": 6.1567,
+    "ci95": [
+     2.0552,
+     11.8708
+    ]
+   },
+   "read_right": {
+    "value": 0.9882,
+    "ci95": [
+     0.9804,
+     0.9941
+    ]
+   },
+   "need_look": {
+    "value": 0.0282,
+    "ci95": [
+     0.0181,
+     0.0396
     ]
    }
   }

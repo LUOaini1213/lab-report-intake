@@ -354,6 +354,23 @@ def test_sheet_without_a_name_cannot_slip_through(desk):
     assert ['patient', 'name'] not in s['open']
 
 
+def test_missing_name_is_an_open_item_from_the_start(tmp_path):
+    from conftest import evidence, sheet_tokens
+
+    from intake import pipeline
+
+    def read(data, today, use_model):
+        rep = pipeline.from_evidence(evidence([t for t in sheet_tokens() if '姓名' not in t['text']]), TODAY)
+        rep['advice'] = []
+        pipeline.place(rep, np.eye(3), 1400, 1200)
+        return rep, None, None
+    app = create_app(tmp_path, None, reader=read, today=lambda: TODAY, wait=True)
+    c = TestClient(app)
+    c.post('/api/login', json={'who': 'entry'})
+    rid = c.post('/api/reports', files={'file': ('a.jpg', picture(), 'image/jpeg')}).json()['id']
+    assert ['patient', 'name'] in c.get(f'/api/reports/{rid}').json()['open']
+
+
 def test_two_unnamed_patients_are_not_mixed_up(desk):
     """两张单子都没读出是谁，不能并成一个人；改了一张的姓名，另一张不能跟着变。"""
     a, b = desk.upload(), desk.upload(shade=90)

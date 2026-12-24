@@ -46,6 +46,13 @@ def test_codes_units_and_ranges():
     assert wbc['effectiveDateTime'] == '2026-12-01T08:05:00+08:00'
 
 
+def test_every_comparison_sign_is_kept():
+    for printed, code in (('<', '<'), ('>', '>'), ('≤', '<='), ('≥', '>=')):
+        s = {**SHEET, 'rows': [{**SHEET['rows'][2], 'op': printed}]}
+        assert parts(fhir.bundle(s), 'Observation')[0]['valueQuantity']['comparator'] == code
+        assert fhir.problems(fhir.bundle(s)) == []
+
+
 def test_nothing_is_made_up_and_nothing_is_diagnosed():
     b = fhir.bundle(SHEET)
     assert 'birthDate' not in parts(b, 'Patient')[0]

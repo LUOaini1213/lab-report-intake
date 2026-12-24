@@ -5,6 +5,7 @@
 它的原话存在 data/test_layouts/raw.json；人只核对"叫法对不对"，改动记在 data/test_layouts/review.json。
 
     python -m synth.ask_layouts ask      问（要开着 Ollama；识别程序冻结之后才跑）
+    python -m synth.ask_layouts again    版式重问一次（为什么重问，见 again 的说明）
     python -m synth.ask_layouts build    按核对过的结果拼成 data/test_layouts/layouts.json
 """
 import json
@@ -12,6 +13,7 @@ import pathlib
 import sys
 
 import httpx
+import numpy as np
 
 from .values import BIO, CBC
 
@@ -79,6 +81,81 @@ def ask():
     (FOLDER / 'raw.json').write_text(json.dumps(raw, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
+AGAIN = """你在帮忙做一批假的化验单，用来测试软件。请给{which}医院的化验单定用词和写法：像真的，但和最常见的写法不一样。
+这家医院的特点：{hint}
+1. headers：表格从左到右的列已经排好：{order}。请给每一列写表头用词，用医院里真的见得到、但不是最常见的说法。
+2. labels：单子上印在内容前面的字头，不是内容本身。例如姓名前面印的是"姓名"，不是某个人的名字；采样时间前面印的是"采样时间"，不是一个日期。
+3. flag：偏高偏低怎么标。{flags}
+4. ref_style：参考范围怎么印，必须同时含 {{lo}} 和 {{hi}}，例如 {{lo}}~{{hi}}。upper_only：只有上限时怎么印，必须含 {{hi}}。lower_only：只有下限时怎么印，必须含 {{lo}}。"""
+WITH_FLAG = '选一种：arrow（↑↓）、HL（H/L）、word（偏高/偏低）、gaodi（高/低）。'
+NO_FLAG = '没有单独的提示列，选 arrow_after（↑↓跟在结果后面）或 HL_after（H/L 跟在结果后面）。'
+KEY_NAME = dict(seq='序号', name='项目名', abbr='英文缩写', result='结果', flag='高低提示', unit='单位', ref='参考范围')
+
+
+def known_orders():
+    specs = json.loads((ROOT / 'synth/layouts.json').read_text(encoding='utf-8'))
+    return {tuple(c[0] for c in s['columns']) for s in specs} | {('seq', 'name', 'abbr', 'result', 'unit', 'ref')}
+
+
+def draw_order(rng, taken):
+    """列的先后由随机数定：序号要有就在最左，项目名在结果前面，不能和已有的版式一样。"""
+    while True:
+        keys = ['name', 'result', 'unit', 'ref'] + [k for k, p in (('abbr', .5), ('flag', .6)) if rng.random() < p]
+        keys = [keys[i] for i in rng.permutation(len(keys))]
+        if rng.random() < .5:
+            keys = ['seq'] + keys
+        plain = lambda o: tuple(k for k in o if k not in ('flag', 'seq'))
+        if keys.index('name') < keys.index('result') and plain(keys) not in {plain(o) for o in taken}:
+            return keys
+
+
+def faults(style, keys):
+    """一份回答合不合格，全由程序判断，不看识别程序读不读得出来。"""
+    out = []
+    heads = [style['headers'][k] for k in keys]
+    if len(set(heads)) < len(heads) or any(not 1 <= len(h.strip()) <= 8 or any(ch.isdigit() for ch in h) for h in heads):
+        out.append('表头有重复或者不像表头')
+    labels = list(style['labels'].values())
+    if len(set(labels)) < len(labels) or any(any(ch.isdigit() for ch in v) or not 2 <= len(v.strip('：: ')) <= 8 for v in labels):
+        out.append('字头填成了内容，或者有重复')
+    if '{lo}' not in style['ref_style'] or '{hi}' not in style['ref_style'] or '{hi}' not in style['upper_only'] or '{lo}' not in style['lower_only']:
+        out.append('参考范围的写法里少了 {lo} 或 {hi}')
+    if ('flag' in keys) == style['flag'].endswith('_after'):
+        out.append('高低提示的写法和有没有这一列对不上')
+    return out
+
+
+def again():
+    """第一次的回答把字头填成了示例值，两家又几乎一样、和调试卷的 A 版式雷同，等于没出新题；
+    再问六次，它排出来的列都是同一个最常见的先后。那时一张考试图都还没画。
+    所以改成：列的先后由随机数定，用词和写法由它定；按种子一个个试，取第一份合格的，每次的原话都留着。"""
+    raw = json.loads((FOLDER / 'raw.json').read_text(encoding='utf-8'))
+    taken = known_orders()
+    rng = np.random.default_rng(20261224)
+    for n, lid in enumerate(('F', 'G')):
+        if 'style_first' in raw[lid]:
+            raise SystemExit('已经重问过了')
+        keys = draw_order(rng, taken)
+        taken.add(tuple(keys))
+        raw[lid]['style_first'], raw[lid]['order'], raw[lid]['tries'] = raw[lid].pop('style'), keys, []
+        schema = json.loads(json.dumps(STYLE_SCHEMA))
+        schema['properties'].pop('columns')
+        schema['properties']['headers'] = {'type': 'object', 'required': keys, 'properties': {k: text() for k in keys}}
+        schema['required'] = ['headers' if r == 'columns' else r for r in schema['required']]
+        ask_for = AGAIN.format(which='第一家' if n == 0 else '第二家', hint=HINTS[lid], order='、'.join(f'{KEY_NAME[k]}（{k}）' for k in keys), flags=WITH_FLAG if 'flag' in keys else NO_FLAG)
+        for seed in range(300 + 50 * n, 330 + 50 * n):
+            style = chat(ask_for, schema, seed)
+            bad = faults(style, keys)
+            raw[lid]['tries'].append({'seed': seed, 'faults': bad, 'style': style})
+            print(lid, seed, bad or '合格', json.dumps(style, ensure_ascii=False), flush=True)
+            if not bad:
+                raw[lid]['style'] = {**style, 'columns': [{'key': k, 'header': style['headers'][k].strip()} for k in keys]}
+                break
+        else:
+            raise SystemExit(f'{lid} 试了 30 次都不合格')
+    (FOLDER / 'raw.json').write_text(json.dumps(raw, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+
+
 WIDTH = {'seq': .07, 'name': .30, 'abbr': .13, 'result': .13, 'flag': .09, 'unit': .14, 'ref': .19}
 PAPER = {'F': {'page': [1240, 1754], 'body_font': 'fang', 'title_font': 'kai', 'size': 24, 'row_h': 46, 'margin': 75, 'hospital': '仿真县虚构第二人民医院'},
          'G': {'page': [1240, 1754], 'body_font': 'notosans', 'title_font': 'notoserif', 'size': 22, 'row_h': 47, 'margin': 85, 'hospital': '假想城虚构仁和医院'}}
@@ -112,4 +189,4 @@ def build():
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    {'ask': ask, 'build': build}[sys.argv[1]]()
+    {'ask': ask, 'again': again, 'build': build}[sys.argv[1]]()

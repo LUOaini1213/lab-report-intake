@@ -72,6 +72,12 @@ def numbers():
     put('hapi.errors', str(hapi['validated_against_r4']['error'] + hapi['validated_against_r4']['fatal']), 'hapi.json', 'validated_against_r4.error')
     put('fhir.resources', f"{checked['resources']:,}", 'fhir_check.json', 'resources')
     put('fhir.problems', str(checked['problems']), 'fhir_check.json', 'problems')
+    over, timing = load('overwrite.json')['changed'], load('timing.json')
+    put('over.numbers', str(over['numbers']), 'overwrite.json', 'changed.numbers')
+    put('over.noticed', str(over['noticed']), 'overwrite.json', 'changed.noticed')
+    put('over.quiet_wrong', str(over['quiet_and_wrong']), 'overwrite.json', 'changed.quiet_and_wrong')
+    put('time.one', f"{timing['wall_median']:.0f}", 'timing.json', 'wall_median')
+    put('time.rerun', f"{timing['rerun_minutes']:.0f}", 'timing.json', 'rerun_minutes')
     put('planted', str(planted['planted']), 'mutation_check.json', 'planted')
     put('planted.caught', str(planted['caught']), 'mutation_check.json', 'caught')
     return out

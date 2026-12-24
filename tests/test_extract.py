@@ -86,6 +86,12 @@ def test_lines_under_the_table_are_not_results(build):
     assert len(rep['rows']) == len(CBC)
 
 
+def test_footer_text_printed_over_the_last_row(build):
+    """行太多时，页脚的小字会压到最后一行上：不能因为看到"仅供测试"就把这一行截掉。"""
+    rep = build(sheet_tokens() + [token('合成样张 仅供测试', 560, 752, h=14)])
+    assert got(rep, 'PLT')[0] == '98' and len(rep['rows']) == len(CBC)
+
+
 def test_without_a_header_every_result_needs_a_look(build):
     rep = build([t for t in sheet_tokens() if t['text'] not in HEAD])
     assert not rep['header_found'] and len(rep['rows']) == len(CBC)
@@ -143,8 +149,9 @@ def test_stray_words_do_not_move_the_columns(build):
 
 
 def test_two_numbers_in_one_cell(build):
-    rep = build(sheet_tokens(change={(4, 2): '130 118'}))
-    assert by_code(rep)['HGB']['fields']['result']['why']
+    rep = build(sheet_tokens() + [token('118', 750, 500)])      # 旁边又用笔写了一个
+    assert 'two_numbers' in by_code(rep)['HGB']['fields']['result']['why']
+    assert by_code(build(sheet_tokens(change={(4, 2): '130 118'})))['HGB']['fields']['result']['why']   # 粘成一串也要看
 
 
 def test_xs_is_what_the_other_tests_think():

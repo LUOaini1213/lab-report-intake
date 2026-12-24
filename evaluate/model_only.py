@@ -17,7 +17,7 @@ import httpx
 import numpy as np
 
 from evaluate import score
-from evaluate.run import load_evidence, split_scores
+from evaluate.run import CONDITIONS, load_evidence, split_scores
 from intake import imaging, model, names, parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -48,9 +48,22 @@ def flat_picture(split, name, ev):
     return base64.b64encode(cv2.imencode('.jpg', flat, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()).decode()
 
 
+def balanced(truth):
+    """提问的先后：六种拍照情况、见过和没见过的版式轮着来，中途停下也是均匀的一批。"""
+    order = []
+    for c in CONDITIONS:
+        seen = [n for n, t in truth.items() if t['condition'] == c and t['layout'] in 'ABCDE']
+        new = [n for n, t in truth.items() if t['condition'] == c and t['layout'] not in 'ABCDE']
+        mixed = [n for pair in zip(seen, new) for n in pair] + seen[len(new):] + new[len(seen):]
+        order += [(i, CONDITIONS.index(c), n) for i, n in enumerate(mixed)]
+    return [n for _, _, n in sorted(order)]
+
+
 def ask(split, minutes, only=None):
     t0, done = time.time(), known(split)
-    for name, t in score.truth(split).items():
+    truth = score.truth(split)
+    for name in balanced(truth):
+        t = truth[name]
         if name in done or (only and name not in only):
             continue
         ev = load_evidence(split, name, t['sha256'])

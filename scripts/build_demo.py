@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from evaluate import score  # noqa: E402
 from evaluate.run import TODAY, Answers, load_evidence  # noqa: E402
-from intake import imaging, pipeline, roles  # noqa: E402
+from intake import imaging, pipeline, privacy, roles  # noqa: E402
 from intake.app import create_app  # noqa: E402
 
 
@@ -89,7 +89,11 @@ def record(split, picks):
             sent = review.post(f'/api/reports/{rid}/submit').json()
             assert sent['how'] == 'written', sent
             text = review.get(f'/api/reports/{rid}/summary').json()
-            done[name] = {'compared': sent['compared'], 'summary': {'zh': text['zh'], 'en': text['en']}, 'fhir': review.get(f'/api/reports/{rid}/fhir').text, 'values': {r['code']: r['result'] for r in t['rows']}}
+            fhir = review.get(f'/api/reports/{rid}/fhir').text
+            for k in ('name', 'id', 'phone'):   # 网页是要公开放的：导出的文件里也换成打过码的
+                if t['patient'].get(k):
+                    fhir = fhir.replace(t['patient'][k], privacy.mask(k, t['patient'][k]))
+            done[name] = {'compared': sent['compared'], 'summary': {'zh': text['zh'], 'en': text['en']}, 'fhir': fhir, 'values': {r['code']: r['result'] for r in t['rows']}}
         words = entry.get('/api/words').json()
         app.state.store.db.close()
     return {'sheets': sheets, 'images': images, 'recorded': done, 'words': words, 'can': {r: [a for a in roles.ACTIONS if roles.allowed(r, a)] for r in roles.ROLES}, 'mark': '0' * 16}

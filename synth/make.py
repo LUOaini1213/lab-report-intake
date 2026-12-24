@@ -119,6 +119,13 @@ def main(split):
         print(name, spec['id'], kind, condition, f'{len(data) // 1024} KB', t['photo'])
     text = '[' + ',\n'.join(json.dumps(t, ensure_ascii=False) for t in truth) + ']\n'
     (folder / 'truth.json').write_text(text, encoding='utf-8', newline='\n')
+    if split == 'test':   # 记下出题时识别程序冻结在哪个版本、指纹是什么
+        import subprocess
+
+        from evaluate.run import fingerprint
+        commit = subprocess.run(['git', 'rev-parse', 'frozen^{commit}'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        exam = {'frozen_commit': commit, 'fingerprint_when_drawn': fingerprint(), 'drawn_at': datetime.datetime.now().astimezone().isoformat(timespec='seconds')}
+        (folder / 'exam.json').write_text(json.dumps(exam, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

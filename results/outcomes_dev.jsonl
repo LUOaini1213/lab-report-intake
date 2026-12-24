@@ -5160,7 +5160,7 @@
 {"image": "dev_058", "row": 1, "field": "result", "want": "37", "ok": true, "look": true, "got": "37", "why": ["low_score"]}
 {"image": "dev_058", "row": 1, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "dev_058", "row": 1, "field": "ref", "want": ["13", "35"], "ok": true, "look": true, "got": ["13", "35"], "why": ["low_score"]}
-{"image": "dev_058", "row": 2, "field": "item", "want": "GGT", "ok": true, "look": true, "got": "GGT", "why": ["name_close"]}
+{"image": "dev_058", "row": 2, "field": "item", "want": "GGT", "ok": true, "look": true, "got": "GGT", "why": ["model"]}
 {"image": "dev_058", "row": 2, "field": "result", "want": "26", "ok": true, "look": false, "got": "26", "why": []}
 {"image": "dev_058", "row": 2, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "dev_058", "row": 2, "field": "ref", "want": ["7", "45"], "ok": true, "look": true, "got": ["7", "45"], "why": ["low_score"]}
@@ -5304,7 +5304,7 @@
 {"image": "dev_060", "row": 0, "field": "result", "want": "25", "ok": true, "look": false, "got": "25", "why": []}
 {"image": "dev_060", "row": 0, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "dev_060", "row": 0, "field": "ref", "want": ["15", "40"], "ok": true, "look": false, "got": ["15", "40"], "why": []}
-{"image": "dev_060", "row": 1, "field": "item", "want": "GGT", "ok": true, "look": true, "got": "GGT", "why": ["name_close"]}
+{"image": "dev_060", "row": 1, "field": "item", "want": "GGT", "ok": true, "look": true, "got": "GGT", "why": ["model"]}
 {"image": "dev_060", "row": 1, "field": "result", "want": "28", "ok": true, "look": false, "got": "28", "why": []}
 {"image": "dev_060", "row": 1, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "dev_060", "row": 1, "field": "ref", "want": ["10", "60"], "ok": true, "look": false, "got": ["10", "60"], "why": []}

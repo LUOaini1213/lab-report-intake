@@ -82,15 +82,21 @@ VARIANTS = {   # 拿掉一块，看少了它会怎样
     '不看笔迹和印章': {'drop': ['color', 'strike', 'uneven', 'thick']},
     '不放大小指数': {'drop': ['power']},
     '不用大模型': {'model': False},
+    # 分列照旧，只凭识别分低和没读到来提醒，别的检查全拿掉
+    '检查全拿掉': {'drop': ['again', 'color', 'strike', 'uneven', 'thick', 'gaps', 'power'], 'use_arithmetic': False,
+              'keep': ['low_score', 'missing', 'name_unknown', 'name_close', 'name_conflict', 'unit_unknown', 'date_missing', 'model']},
 }
 
 
-def outcomes_for(split, truth, ask, drop=(), use_model=True, **switches):
+def outcomes_for(split, truth, ask, drop=(), use_model=True, keep=None, **switches):
     out, reports = [], {}
     for name, t in truth.items():
         ev = load_evidence(split, name, t['sha256'])
         rep = pipeline.from_evidence(strip(ev, *drop), TODAY, ask if use_model else None, **switches)
         reports[name] = rep
+        if keep is not None:
+            for f in [f for r in rep['rows'] for f in r['fields'].values()] + list(rep['dates'].values()):
+                f['why'] = [w for w in f['why'] if w in keep]
         out += score.score_sheet(name, t, rep, ev['H'])
     return out, reports
 
@@ -147,6 +153,8 @@ def main(split, live=False):
     outcomes, reports = outcomes_for(split, truth, answers)
     names = list(truth)
     result = {'split': split, 'today': str(TODAY), 'fingerprint': fingerprint(), 'all': score.summary(outcomes, names), 'groups': split_scores(truth, outcomes)}
+    if split == 'test':
+        result['frozen_commit'] = json.loads((ROOT / 'data/test/exam.json').read_text(encoding='utf-8'))['frozen_commit']
     result['model'] = {'asked': len(answers.sent), 'answered': len(answers.seconds), 'seconds_median': float(np.median(answers.seconds)) if answers.seconds else None,
                        'fields_filled': sum('model' in o['why'] for o in outcomes), 'fields_filled_right': sum('model' in o['why'] and o['ok'] for o in outcomes)}
     who = [score.patient_fields(truth[n], reports[n]) for n in names]

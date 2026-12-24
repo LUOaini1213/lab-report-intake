@@ -78,7 +78,8 @@ class Gate(http.server.BaseHTTPRequestHandler):
 
 
 def totals(base):
-    get = lambda kind: httpx.get(f'{base}/{kind}', params={'_summary': 'count', '_security': f"{fhir.TEST_DATA['system']}|HTEST"}, timeout=60, trust_env=False).json()['total']
+    # HAPI 会把同样的查询缓存一分钟，数个数时要它现查
+    get = lambda kind: httpx.get(f'{base}/{kind}', params={'_summary': 'count', '_security': f"{fhir.TEST_DATA['system']}|HTEST"}, headers={'Cache-Control': 'no-cache'}, timeout=60, trust_env=False).json()['total']
     return {k: get(k) for k in ('Patient', 'Observation', 'DiagnosticReport')}
 
 

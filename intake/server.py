@@ -58,7 +58,8 @@ class Server:
         """按编号把这张报告、病人和全部结果读回来。"""
         sent = {e['resource']['resourceType']: e['resource'] for e in bundle['entry']}
         rid = sent['DiagnosticReport']['identifier'][0]
-        found = self._call('GET', '/DiagnosticReport', params=[('identifier', f"{rid['system']}|{rid['value']}"), ('_include', 'DiagnosticReport:result'),
+        # 有的服务器会缓存同样的查询（HAPI 缓存一分钟），刚写完就查要现查的
+        found = self._call('GET', '/DiagnosticReport', headers={'Cache-Control': 'no-cache'}, params=[('identifier', f"{rid['system']}|{rid['value']}"), ('_include', 'DiagnosticReport:result'),
                                                               ('_include', 'DiagnosticReport:subject'), ('_count', '100')])
         return [e['resource'] for e in found.get('entry', [])]
 
