@@ -20,7 +20,8 @@ def load(name):
 
 def numbers():
     """名字 -> (写出来的样子, 文件, 字段)。"""
-    test, dev, fixed, only = load('score_test.json'), load('score_dev.json'), load('baseline_fixed_test.json'), load('baseline_model_test.json')
+    test, dev, fixed, only = load('score_exam2.json'), load('score_dev.json'), load('baseline_fixed_exam2.json'), load('baseline_model_exam2.json')
+    first, first_fixed, after = load('first_exam/score.json'), load('first_exam/baseline_fixed.json'), load('score_exam1.json')
     hapi, planted, checked = load('hapi.json'), load('mutation_check.json'), load('fhir_check.json')
     out = {}
 
@@ -29,7 +30,8 @@ def numbers():
 
     pct = lambda x, d=1: f'{x * 100:.{d}f}%'
     span = lambda r, f: f'{f(r["ci95"][0])} 到 {f(r["ci95"][1])}'
-    for who, data, file in (('our', test, 'score_test.json'), ('dev', dev, 'score_dev.json'), ('fix', fixed, 'baseline_fixed_test.json'), ('llm', only, 'baseline_model_test.json')):
+    for who, data, file in (('our', test, 'score_exam2.json'), ('dev', dev, 'score_dev.json'), ('fix', fixed, 'baseline_fixed_exam2.json'), ('llm', only, 'baseline_model_exam2.json'),
+                            ('first', first, 'first_exam/score.json'), ('firstfix', first_fixed, 'first_exam/baseline_fixed.json'), ('after', after, 'score_exam1.json')):
         for part, s, path in [('all', data['all'], 'all')] + ([('same', data['same_24'], 'same_24')] if 'same_24' in data else []) + [(k, data['groups'][g], f'groups.{g}') for k, g in
                                                              (('seen', '见过的版式'), ('new', '没见过的版式'), ('clear', '清楚'), ('skew', '歪斜'), ('blur', '模糊'), ('shade', '阴影'), ('stamp', '盖章遮挡'), ('pen', '手写改数')) if g in data['groups']]:
             p = f'{who}.{part}'
@@ -45,21 +47,23 @@ def numbers():
             put(p + '.look_ci', span(s['need_look'], pct), file, path + '.need_look.ci95')
             put(p + '.looks_per_sheet', str(s['looks_per_sheet']), file, path + '.looks_per_sheet')
             put(p + '.caught', str(s['caught_errors']), file, path + '.caught_errors')
+            put(p + '.refused', str(s.get('refused_sheets', 0)), file, path + '.refused_sheets')
     for i, (label, v) in enumerate(test['variants'].items()):
         for k, f in (('silent_errors', str), ('read_right', None), ('need_look', None)):
             x = v[k]
-            put(f'cut{i}.{ {"silent_errors": "silent", "read_right": "right", "need_look": "look"}[k] }', str(x) if f else pct(x['value']), 'score_test.json', f'variants.{label}.{k}')
+            put(f'cut{i}.{ {"silent_errors": "silent", "read_right": "right", "need_look": "look"}[k] }', str(x) if f else pct(x['value']), 'score_exam2.json', f'variants.{label}.{k}')
+    put('first.leaks', str(first['privacy']['leaks_in_picture']), 'first_exam/score.json', 'privacy.leaks_in_picture')
     pv = test['privacy']
     for k in ('places_printed', 'sent_to_model', 'leaks_sent_to_model', 'rows_if_all_were_sent', 'leaks_if_all_rows_were_sent', 'leaks_in_shown_text', 'leaks_in_picture'):
-        put('privacy.' + k, f'{pv[k]:,}', 'score_test.json', 'privacy.' + k)
+        put('privacy.' + k, f'{pv[k]:,}', 'score_exam2.json', 'privacy.' + k)
     for k in ('wall_median', 'wall_p95', 'cpu_median'):
-        put('time.' + k, str(test['time'][k]), 'score_test.json', 'time.' + k)
+        put('time.' + k, str(test['time'][k]), 'score_exam2.json', 'time.' + k)
     for k in ('asked', 'fields_filled', 'fields_filled_right'):
-        put('model.' + k, str(test['model'][k]), 'score_test.json', 'model.' + k)
-    put('model.seconds', f"{test['model']['seconds_median'] or 0:.0f}", 'score_test.json', 'model.seconds_median')
-    put('llm.seconds', f"{only['time']['median']:.0f}", 'baseline_model_test.json', 'time.median')
+        put('model.' + k, str(test['model'][k]), 'score_exam2.json', 'model.' + k)
+    put('model.seconds', f"{test['model']['seconds_median'] or 0:.0f}", 'score_exam2.json', 'model.seconds_median')
+    put('llm.seconds', f"{only['time']['median']:.0f}", 'baseline_model_exam2.json', 'time.median')
     for k in ('name', 'id', 'phone'):
-        put(f'patient.{k}', f"{test['patient'][k]['right']}/{test['patient'][k]['printed']}", 'score_test.json', f'patient.{k}')
+        put(f'patient.{k}', f"{test['patient'][k]['right']}/{test['patient'][k]['printed']}", 'score_exam2.json', f'patient.{k}')
     first = hapi['first_time']
     put('hapi.server', hapi['server'], 'hapi.json', 'server')
     put('hapi.version', hapi['fhir_version'], 'hapi.json', 'fhir_version')

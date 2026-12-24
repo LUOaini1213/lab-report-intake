@@ -18,6 +18,7 @@ checks.WHY['human'] = '人工补的一行'
 checks.WHY['who_missing'] = '没读到姓名，请看原图补上'
 checks.WHY['hospital'] = '院名没认准，请对着原图看一眼'
 PATIENT = ('name', 'sex', 'age', 'id', 'phone')
+FIELD_NAME = {'item': '项目', 'result': '结果', 'unit': '单位', 'ref': '参考范围', 'sampled': '采样时间', 'reported': '报告时间', 'hospital': '医院名'}
 
 
 class No(Exception):
@@ -118,7 +119,7 @@ class Workflow:
             r = self._row(d, what['row'])
             d['rows'].remove(r)
             d['edits'].append({'row': r['id'], 'field': 'row', 'spot': False, 'warned': True})
-            self.store.log(me, user['role'], '删掉一行', rid, r['id'])
+            self.store.log(me, user['role'], '删掉一行', rid, f"第 {r['id'][1:]} 行")
         else:
             box = d['dates'] if what['row'] == 'date' else self._row(d, what['row'])['fields']
             if what['field'] == 'hospital':
@@ -133,7 +134,8 @@ class Workflow:
                 self._set(d, what, f)
                 if shown(what['field'], f) != before:
                     d['edits'].append({'row': what['row'], 'field': what['field'], 'spot': 'spot' in f['why'], 'warned': bool([w for w in f['why'] if w != 'spot'])})
-                    self.store.log(me, user['role'], '改字段', rid, f"{what['row']}.{what['field']}")
+                    place = '' if what['row'] == 'date' else f"第 {what['row'][1:]} 行的"
+                    self.store.log(me, user['role'], '改字段', rid, place + FIELD_NAME[what['field']])
                 f['edited'], f['why'], f['seen'] = True, [], None
                 self._recheck(d)
                 if not f['why']:

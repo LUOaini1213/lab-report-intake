@@ -30,7 +30,7 @@
     } else if (b.field === 'unit') f.value = text === '（无）' ? '' : text;
     else { text || no('请从列表里选一个项目'); f.value = r.code = text; }
     Object.assign(f, { text, why: f.why.length ? f.why : ['human'], seen: me.name, edited: true });
-    level(r); note('改字段', s.id, `${b.row}.${b.field}`);
+    level(r); note('改字段', s.id, `第 ${b.row.slice(1)} 行的${{ item: '项目', result: '结果', unit: '单位', ref: '参考范围' }[b.field]}`);
   }
 
   const routes = {

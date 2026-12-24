@@ -66,6 +66,7 @@ async function enter(who) {
   S.words = S.words || await api('GET', '/api/words');
   S.image = null;
   drawWho();
+  scrollTo(0, 0);
   if (S.me.role === '管理员') return drawAdmin();
   await refresh();
   const pick = S.list.find(x => x.id === S.id) || S.list.find(x => (S.me.role === '复核' ? ['待复核', '写入没成功'] : ['待录入核对', '复核退回']).includes(x.status)) || S.list[0];
@@ -251,7 +252,10 @@ function drawFocus() {
   if (!f) { box.innerHTML = q.length ? '' : canEdit() ? '<p class="said good" style="margin-top:12px">要看的都看完了。核对好病人身份，就可以交给复核。</p>' : ''; return; }
   const [rid, k] = S.at, r = ['date', 'gap', 'patient'].includes(rid) ? null : row(rid), open = isOpen(rid, k);
   const hidden = rid === 'patient' && ['name', 'id', 'phone'].includes(k) && !(k in S.clear);   // 要先写原因看到明文，才能核对
-  const why = (f.why || []).map(w => S.words.why[w] || w).join('；');
+  // 理由最多说三条，最要紧的在前
+  const first = ['ink', 'strike', 'uneven', 'two_numbers', 'tail_arrow', 'impossible', 'decimal', 'range_odd', 'sum', 'arrow_mismatch', 'no_arrow', 'far'];
+  const rank = w => (first.indexOf(w) + 99) % 99, list = [...(f.why || [])].sort((a, b) => rank(a) - rank(b));
+  const why = list.slice(0, 3).map(w => S.words.why[w] || w).join('；');
   const i = q.findIndex(o => o[0] === rid && String(o[1]) === String(k));
   const title = rid === 'gap' ? '这里可能漏了一行' : rid === 'date' || rid === 'patient' ? FIELD_NAME[k] : `${valueText('item', r.fields.item)} 的${FIELD_NAME[k]}`;
   let input = '';
