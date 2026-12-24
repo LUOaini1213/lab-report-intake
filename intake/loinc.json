@@ -1,0 +1,348 @@
+{
+ "source": "https://tx.fhir.org/r4/CodeSystem/$lookup",
+ "checked_on": "2026-12-24",
+ "codes": {
+  "6690-2": {
+   "item": "WBC",
+   "display": "Leukocytes [#/volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "789-8": {
+   "item": "RBC",
+   "display": "Erythrocytes [#/volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "718-7": {
+   "item": "HGB",
+   "display": "Hemoglobin [Mass/volume] in Blood",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "4544-3": {
+   "item": "HCT",
+   "display": "Hematocrit [Volume Fraction] of Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "787-2": {
+   "item": "MCV",
+   "display": "MCV [Entitic mean volume] in Red Blood Cells by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "785-6": {
+   "item": "MCH",
+   "display": "MCH [Entitic mass] by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "786-4": {
+   "item": "MCHC",
+   "display": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "115741-1": {
+   "item": "RDW-CV",
+   "display": "Erythrocytes [DistWidth] in Red Blood Cells by Coefficient of variation",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "115742-9": {
+   "item": "RDW-SD",
+   "display": "Erythrocytes [DistWidth] in Red Blood Cells by Standard deviation",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "777-3": {
+   "item": "PLT",
+   "display": "Platelets [#/volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "32623-1": {
+   "item": "MPV",
+   "display": "Platelet [Entitic mean volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "32207-3": {
+   "item": "PDW",
+   "display": "Platelet distribution width [Entitic volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "51637-7": {
+   "item": "PCT",
+   "display": "Plateletcrit [Volume Fraction] in Blood",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "48386-7": {
+   "item": "P-LCR",
+   "display": "Platelets Large/Platelets in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "770-8": {
+   "item": "NEUT%",
+   "display": "Neutrophils/Leukocytes in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "751-8": {
+   "item": "NEUT#",
+   "display": "Neutrophils [#/volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "736-9": {
+   "item": "LYMPH%",
+   "display": "Lymphocytes/Leukocytes in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "731-0": {
+   "item": "LYMPH#",
+   "display": "Lymphocytes [#/volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "5905-5": {
+   "item": "MONO%",
+   "display": "Monocytes/Leukocytes in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "742-7": {
+   "item": "MONO#",
+   "display": "Monocytes [#/volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "713-8": {
+   "item": "EO%",
+   "display": "Eosinophils/Leukocytes in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "711-2": {
+   "item": "EO#",
+   "display": "Eosinophils [#/volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "706-2": {
+   "item": "BASO%",
+   "display": "Basophils/Leukocytes in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "704-7": {
+   "item": "BASO#",
+   "display": "Basophils [#/volume] in Blood by Automated count",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "1988-5": {
+   "item": "CRP",
+   "display": "C reactive protein [Mass/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "30522-7": {
+   "item": "HSCRP",
+   "display": "C reactive protein [Mass/volume] in Serum or Plasma by High sensitivity method",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "1742-6": {
+   "item": "ALT",
+   "display": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "1920-8": {
+   "item": "AST",
+   "display": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2324-2": {
+   "item": "GGT",
+   "display": "Gamma glutamyl transferase [Enzymatic activity/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "6768-6": {
+   "item": "ALP",
+   "display": "Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14631-6": {
+   "item": "TBIL",
+   "display": "Bilirubin.total [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14629-0": {
+   "item": "DBIL",
+   "display": "Bilirubin.direct [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14630-8": {
+   "item": "IBIL",
+   "display": "Bilirubin.indirect [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2885-2": {
+   "item": "TP",
+   "display": "Protein [Mass/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "1751-7": {
+   "item": "ALB",
+   "display": "Albumin [Mass/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "10834-0": {
+   "item": "GLB",
+   "display": "Globulin [Mass/volume] in Serum by calculation",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "1759-0": {
+   "item": "A/G",
+   "display": "Albumin/Globulin [Mass Ratio] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "22664-7": {
+   "item": "UREA",
+   "display": "Urea [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14937-7": {
+   "item": "BUN",
+   "display": "Urea nitrogen [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14682-9": {
+   "item": "CREA",
+   "display": "Creatinine [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14933-6": {
+   "item": "UA",
+   "display": "Urate [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14749-6": {
+   "item": "GLU",
+   "display": "Glucose [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14771-0": {
+   "item": "FPG",
+   "display": "Fasting glucose [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14647-2": {
+   "item": "TC",
+   "display": "Cholesterol [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14927-8": {
+   "item": "TG",
+   "display": "Triglyceride [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14646-4": {
+   "item": "HDL-C",
+   "display": "Cholesterol in HDL [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "22748-8": {
+   "item": "LDL-C",
+   "display": "Cholesterol in LDL [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2823-3": {
+   "item": "K",
+   "display": "Potassium [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2951-2": {
+   "item": "NA",
+   "display": "Sodium [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2075-0": {
+   "item": "CL",
+   "display": "Chloride [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2000-8": {
+   "item": "CA",
+   "display": "Calcium [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "14879-1": {
+   "item": "P",
+   "display": "Phosphate [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2601-3": {
+   "item": "MG",
+   "display": "Magnesium [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2157-6": {
+   "item": "CK",
+   "display": "Creatine kinase [Enzymatic activity/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "2532-0": {
+   "item": "LDH",
+   "display": "Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "DISCOURAGED"
+  },
+  "2028-9": {
+   "item": "CO2",
+   "display": "Carbon dioxide, total [Moles/volume] in Serum or Plasma",
+   "version": "2.83",
+   "status": "ACTIVE"
+  },
+  "11502-2": {
+   "item": "（整张报告）",
+   "display": "Laboratory report",
+   "version": "2.83",
+   "status": "ACTIVE"
+  }
+ }
+}
