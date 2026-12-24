@@ -48,6 +48,9 @@ def numbers():
             put(p + '.looks_per_sheet', str(s['looks_per_sheet']), file, path + '.looks_per_sheet')
             put(p + '.caught', str(s['caught_errors']), file, path + '.caught_errors')
             put(p + '.refused', str(s.get('refused_sheets', 0)), file, path + '.refused_sheets')
+            if s.get('right_when_given') is not None:
+                put(p + '.given_right', pct(s['right_when_given']), file, path + '.right_when_given')
+                put(p + '.given_look', pct(s['look_when_given']), file, path + '.look_when_given')
     for i, (label, v) in enumerate(test['variants'].items()):
         for k, f in (('silent_errors', str), ('read_right', None), ('need_look', None)):
             x = v[k]

@@ -21,7 +21,9 @@
 
 ## 成绩
 
-最怕的不是读错，是**读错了还不吭声**。所以头号指标是"悄悄读错"：读错或漏读，而且没有标"要人看"。评分办法在写程序之前就定好并提交了（[docs/scoring.md](docs/scoring.md)）；考试卷在程序冻结之后才画，只测了一次。
+最怕的不是读错，是**读错了还不吭声**。所以头号指标是"悄悄读错"：读错或漏读，而且没有标"要人看"。评分办法在写程序之前就定好并提交了（[docs/scoring.md](docs/scoring.md)）；考试卷在程序冻结之后才画，每份只测一次。
+
+**一共考了两次，第一次没及格。** 事先定的及格线是每千个字段悄悄读错不超过 2 处。第一次考了 <!--n:first.all.per1000-->0<!--/n--> 处（<!--n:first.all.fields-->0<!--/n--> 个字段里 <!--n:first.all.silent-->0<!--/n--> 处），其中 <!--n:first.blur.silent-->0<!--/n--> 处出在模糊照片上：手抖把小数点抹掉了，"137.0-147.0"读成"1370-1470"。另外有 <!--n:first.leaks-->0<!--/n--> 张图上的"医保号"没遮住，因为词表里没有这个字头。照着改完，重新冻结，另出一份新卷再考。下面是第二次的成绩；第一次的记录原样留在 [results/first_exam](results/first_exam)。
 
 | | 悄悄读错 | 每千个字段 | 字段读对 | 要人看 |
 |---|--:|--:|--:|--:|
@@ -35,7 +37,7 @@
 
 对照二一张要 <!--n:llm.seconds-->0<!--/n--> 秒左右，所以只考了 24 张（六种拍照情况、见过和没见过的版式各占一样多，提问的先后事先排好）。
 
-同一批考题分开看：
+上面的数里，整张拒读的 <!--n:our.all.refused-->0<!--/n--> 张全部字段都算没读对、都算要人看。只看没拒读的单子，字段读对 <!--n:our.all.given_right-->0%<!--/n-->，要人看 <!--n:our.all.given_look-->0%<!--/n-->。同一批考题分开看：
 
 | | 张数 | 悄悄读错 | 字段读对 | 要人看 |
 |---|--:|--:|--:|--:|
@@ -43,7 +45,7 @@
 | 没见过的 2 种版式 | <!--n:our.new.sheets-->0<!--/n--> | <!--n:our.new.silent-->0<!--/n--> | <!--n:our.new.right-->0%<!--/n--> | <!--n:our.new.look-->0%<!--/n--> |
 | 清楚 | <!--n:our.clear.sheets-->0<!--/n--> | <!--n:our.clear.silent-->0<!--/n--> | <!--n:our.clear.right-->0%<!--/n--> | <!--n:our.clear.look-->0%<!--/n--> |
 | 歪斜 | <!--n:our.skew.sheets-->0<!--/n--> | <!--n:our.skew.silent-->0<!--/n--> | <!--n:our.skew.right-->0%<!--/n--> | <!--n:our.skew.look-->0%<!--/n--> |
-| 模糊 | <!--n:our.blur.sheets-->0<!--/n--> | <!--n:our.blur.silent-->0<!--/n--> | <!--n:our.blur.right-->0%<!--/n--> | <!--n:our.blur.look-->0%<!--/n--> |
+| 模糊（其中 <!--n:our.blur.refused-->0<!--/n--> 张整张拒读，请人重拍） | <!--n:our.blur.sheets-->0<!--/n--> | <!--n:our.blur.silent-->0<!--/n--> | <!--n:our.blur.right-->0%<!--/n--> | <!--n:our.blur.look-->0%<!--/n--> |
 | 阴影 | <!--n:our.shade.sheets-->0<!--/n--> | <!--n:our.shade.silent-->0<!--/n--> | <!--n:our.shade.right-->0%<!--/n--> | <!--n:our.shade.look-->0%<!--/n--> |
 | 盖章遮挡 | <!--n:our.stamp.sheets-->0<!--/n--> | <!--n:our.stamp.silent-->0<!--/n--> | <!--n:our.stamp.right-->0%<!--/n--> | <!--n:our.stamp.look-->0%<!--/n--> |
 | 手写改数 | <!--n:our.pen.sheets-->0<!--/n--> | <!--n:our.pen.silent-->0<!--/n--> | <!--n:our.pen.right-->0%<!--/n--> | <!--n:our.pen.look-->0%<!--/n--> |
@@ -67,7 +69,7 @@
 - **对账。** 血常规和生化里有些项目是互相算出来的：红细胞压积 = 红细胞 × 平均体积，总蛋白 = 白蛋白 + 球蛋白，五种白细胞的百分比加起来是 100。读错一个数，账就对不上。
 - **对箭头。** 单子上自己印了 ↑↓，数值算出来的高低要和箭头一致。
 - **看笔迹。** 有彩色墨水、有划线、有一位数字特别粗或特别高，就提醒。
-- **该拒就拒。** 照片糊到大半的字认不准时，一个数也不给，请人重拍。半对半错的表比没有更危险。
+- **该拒就拒。** 要人看的格子超过四成，一个数也不给，请人重拍。半对半错的表比没有更危险。试过把照片锐化再读，反而更差。
 - **每张随机抽两处**"机器觉得没问题"的也让人看一眼。上线以后，靠这个数估计悄悄读错有多少。
 
 大模型（qwen3.5:4b，本机运行）只管一件小事：规则认不出项目名时，让它在这一行的文字里认。考试卷里一共问了 <!--n:model.asked-->0<!--/n--> 行。它给的每个值都要能在原文里完整找到，而且一律标"要人看"。
@@ -77,7 +79,8 @@
 - **98 倒过来是 86。** 识别软件自带的方向判断会把"↓98"看成倒着的"86↑"，把握还很高。改成整张图投票决定方向，不再逐行判断。
 - **箭头会变成 1。** 照片一糊，"21.3↓"就被读成"21.31"，读三遍都一样，把握 0.98。最后靠量间距分开：真的 1 挨着前一位，箭头前面有个空。
 - **小数点一起丢，账还是平的。** 11.8 = 4.3 + 7.5 三个小数点全丢，118 = 43 + 75 照样对得上。所以另外规定：总带小数的项目读成整数，一定要人看。
-- **表头换个词就不认得。** 冻结之前自己另编了 5 种版式练手，才发现这个毛病，还发现没有表头时会悄悄丢行。两处都改了，改完才冻结。
+- **表头换个词就不认得。** 第一次冻结之前自己另编了 5 种版式练手，才发现这个毛病，还发现没有表头时会悄悄丢行。两处都改了才冻结。
+- **调试卷里没有的，考试才会考到。** 调试用的模糊照片多是没对准焦，考试卷里七张是手抖拍糊的，小数点整排消失，第一次就栽在这里。
 
 ## 写进医院系统
 
@@ -108,6 +111,7 @@
 
 - **没有真实单子的成绩。** 合成单子比真实的干净：没有折痕、没有反光、没有热敏纸褪色，手写只是字体模拟的。
 - **黑笔直接在数字上描改**，专门考了 <!--n:over.numbers-->0<!--/n--> 个：<!--n:over.noticed-->0<!--/n--> 个有提醒，<!--n:over.quiet_wrong-->0<!--/n--> 个没提醒而且读错了。
+- 两次考试的新版式是同一个本机模型写的用词，项目叫法大半相同，真正新的是列的先后、字体、人名和数值。
 - 只认血常规和常见生化 56 个项目，只读数值结果；"阴性/阳性"这类文字结果、尿常规、影像和病理报告都不读。
 - "不可能出现的数值"是假设的宽范围，项目编码没有经过检验科确认，上线前都要换成医院自己的。
 - 没有请护士试用过，所以说不出能省多少时间。
@@ -139,8 +143,8 @@ python -m venv .venv
 | `intake/` | 录入台：校正、识别、分列、检查、流程、接口、网页 |
 | `synth/` | 画合成单子的程序 |
 | `evaluate/` | 打分和两个对照 |
-| `data/dev`、`data/test` | 调试卷、考试卷各 60 张，带标准答案 |
-| `data/test_layouts` | 没见过的版式：另一个模型的原话，和人核对时改了什么 |
+| `data/dev`、`data/exam1`、`data/exam2` | 调试卷、第一次和第二次考试卷，各 60 张，带标准答案 |
+| `data/exam1_layouts`、`data/exam2_layouts` | 没见过的版式：另一个模型的原话，和人核对时改了什么 |
 | `results/` | 全部结果，包括每张图识别出的原始文字 |
 | [docs/design.md](docs/design.md) | 一页设计，动手前写的 |
 | [docs/rollout.md](docs/rollout.md) | 落地说明：流程、谁做什么、问什么、怎么培训、什么时候停 |
@@ -150,6 +154,6 @@ python -m venv .venv
 
 A small intake desk for paper lab reports brought in from other hospitals. A photo is straightened and read locally (RapidOCR), turned into a table by layout rules, and cross-checked: three readings, arithmetic between results, printed arrows, pen and stamp marks. The nurse only looks at the cells marked for review, a second person approves, and the result is written to a hospital system as HL7 FHIR R4 and read back for comparison. It compares numbers with the range printed on the sheet and gives no diagnosis.
 
-On 60 unseen **synthetic** sheets (<!--n:our.all.fields-->0<!--/n--> fields, two layouts designed by another model after the code was frozen, scored once): <!--n:our.all.right-->0%<!--/n--> of fields right, <!--n:our.all.look-->0%<!--/n--> marked for review, <!--n:our.all.silent-->0<!--/n--> silent errors, against <!--n:fix.all.silent-->0<!--/n--> for fixed column positions. On an even 24-sheet sample a local vision model alone made <!--n:llm.all.silent-->0<!--/n-->, this project <!--n:our.same.silent-->0<!--/n-->. Writing and reading back 60 sheets on a real HAPI FHIR server gave <!--n:hapi.differences-->0<!--/n--> differences.
+On 60 unseen **synthetic** sheets (<!--n:our.all.fields-->0<!--/n--> fields, two layouts worded by another model after the code was frozen, scored once): <!--n:our.all.right-->0%<!--/n--> of fields right, <!--n:our.all.look-->0%<!--/n--> marked for review, <!--n:our.all.silent-->0<!--/n--> silent errors, against <!--n:fix.all.silent-->0<!--/n--> for fixed column positions. On an even 24-sheet sample a local vision model alone made <!--n:llm.all.silent-->0<!--/n-->, this project <!--n:our.same.silent-->0<!--/n-->. This was the second exam: the first one missed the pass line set in advance (<!--n:first.all.silent-->0<!--/n--> silent errors, mostly decimal points lost to camera shake) and its record is kept unchanged. Writing and reading back 60 sheets on a real HAPI FHIR server gave <!--n:hapi.differences-->0<!--/n--> differences.
 
 Main limits: no real patient sheet was used, no hospital system was connected, and no nurse has tried it. Built by Wenjie Luo ([LUOaini1213](https://github.com/LUOaini1213)) with an AI coding assistant, December 2026. MIT licence.

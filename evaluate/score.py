@@ -137,8 +137,11 @@ def summary(outcomes, sheets, rng_seed=7, draws=2000):
         q = np.percentile(tot[:, col] / tot[:, 0] * scale, [2.5, 97.5])
         return {'value': round(a[:, col].sum() / n * scale, 4), 'ci95': [round(float(q[0]), 4), round(float(q[1]), 4)]}
 
+    given = [o for o in real if o['why'] != ['拒读']]   # 没拒读的单子上的字段
     return {
-        'sheets': len(sheets), 'fields': len(real), 'silent_errors': len(silent),
+        'sheets': len(sheets), 'fields': len(real), 'silent_errors': len(silent), 'fields_given': len(given),
+        'right_when_given': round(sum(o['ok'] for o in given) / len(given), 4) if given else None,
+        'look_when_given': round(sum(o['look'] for o in given) / len(given), 4) if given else None,
         'silent_sheets': len({o['image'] for o in silent}),
         'silent_per_1000': ratio(3, 1000), 'read_right': ratio(1), 'need_look': ratio(2),
         'looks_per_sheet': round(sum(o['look'] for o in real) / len(sheets), 1),
