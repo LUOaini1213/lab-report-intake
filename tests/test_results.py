@@ -20,7 +20,7 @@ def load(name):
     return json.loads((RES / name).read_text(encoding='utf-8'))
 
 
-@pytest.mark.parametrize('lines,summary', [('outcomes_exam2.jsonl', 'score_exam2.json'), ('outcomes_exam1.jsonl', 'score_exam1.json'), ('outcomes_dev.jsonl', 'score_dev.json'), ('outcomes_exam2_fixed.jsonl', 'baseline_fixed_exam2.json'),
+@pytest.mark.parametrize('lines,summary', [('outcomes_exam2.jsonl', 'score_exam2.json'), ('outcomes_shake.jsonl', 'score_shake.json'), ('outcomes_exam1.jsonl', 'score_exam1.json'), ('outcomes_dev.jsonl', 'score_dev.json'), ('outcomes_exam2_fixed.jsonl', 'baseline_fixed_exam2.json'),
                                            ('outcomes_exam2_model.jsonl', 'baseline_model_exam2.json'), ('first_exam/outcomes.jsonl', 'first_exam/score.json'), ('first_exam/outcomes_fixed.jsonl', 'first_exam/baseline_fixed.json')])
 def test_totals_can_be_counted_again_from_single_fields(lines, summary):
     """不用打分程序的汇总函数，另写几行从头数一遍。"""
@@ -42,8 +42,16 @@ def test_first_exam_is_kept_as_it_was():
     assert '改后' in after['note']
 
 
-def test_recogniser_has_not_changed_since_the_exam():
-    exam, result = json.loads((ROOT / 'data/exam2/exam.json').read_text(encoding='utf-8')), load('score_exam2.json')
+def test_old_version_sat_the_same_papers():
+    old, first = load('first_version.json'), load('first_exam/score.json')
+    for paper in ('exam2', 'shake'):
+        assert old[paper]['fingerprint'] == first['fingerprint'], '不是第一次考试那一版'
+        assert old[paper]['all']['fields'] == load(f'score_{paper}.json')['all']['fields']
+
+
+@pytest.mark.parametrize('paper', ['exam2', 'shake'])
+def test_recogniser_has_not_changed_since_the_exam(paper):
+    exam, result = json.loads((ROOT / 'data' / paper / 'exam.json').read_text(encoding='utf-8')), load(f'score_{paper}.json')
     assert exam['fingerprint_when_drawn'] == result['fingerprint'] == fingerprint(), '识别程序改过了：成绩要标"改后"，不能替换原成绩'
     old = subprocess.run(['git', 'show', f"{exam['frozen_commit']}:intake/{FROZEN[0]}.py"], cwd=ROOT, capture_output=True)
     if old.returncode:
@@ -54,10 +62,10 @@ def test_recogniser_has_not_changed_since_the_exam():
     assert h.hexdigest() == fingerprint()
 
 
-@pytest.mark.parametrize('split', ['dev', 'exam1', 'exam2'])
+@pytest.mark.parametrize('split', ['dev', 'exam1', 'exam2', 'shake'])
 def test_pictures_answers_and_readings_belong_together(split):
     truth = score.truth(split)
-    assert len(truth) == 60
+    assert len(truth) == (45 if split == 'shake' else 60)
     for name, t in truth.items():
         sha = hashlib.sha256((ROOT / 'data' / split / 'img' / t['image']).read_bytes()).hexdigest()
         ev = json.loads((RES / 'ocr' / split / f'{name}.json').read_text(encoding='utf-8'))
@@ -74,10 +82,13 @@ def test_exam_is_what_the_scoring_page_promised():
         assert not {t['patient']['name'] for t in truth} & seen_names
         seen_names |= {t['patient']['name'] for t in truth}
         seen_layouts |= {t['layout'] for t in new}
+    shake = score.truth('shake').values()
+    assert all('motion_blur' in t['photo'] for t in shake) and all(sum(t['layout'] == k for t in shake) == 5 for k in seen_layouts) and len(seen_layouts) == 9
+    assert not {t['patient']['name'] for t in shake} & seen_names
 
 
 def test_questions_sent_to_the_model_hold_no_personal_data():
-    for split in ('dev', 'exam1', 'exam2'):
+    for split in ('dev', 'exam1', 'exam2', 'shake'):
         secrets = {p['text'] for t in score.truth(split).values() for p in t['pii']}
         text = (RES / 'model' / f'{split}.json').read_text(encoding='utf-8')
         assert not [s for s in secrets if s in text]

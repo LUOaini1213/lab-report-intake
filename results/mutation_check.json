@@ -1,6 +1,6 @@
 {
- "planted": 56,
- "caught": 54,
+ "planted": 60,
+ "caught": 60,
  "list": [
   {
    "n": 1,
@@ -62,8 +62,8 @@
    "n": 9,
    "file": "intake/extract.py",
    "harm": "分列时见缝就切，不挑最宽的那条",
-   "caught": false,
-   "by": null
+   "caught": true,
+   "by": "tests/test_extract.py::test_columns_are_cut_at_the_widest_gap"
   },
   {
    "n": 10,
@@ -382,17 +382,45 @@
   },
   {
    "n": 55,
+   "file": "intake/checks.py",
+   "harm": "范围的上下限一起丢了小数点，不提醒",
+   "caught": true,
+   "by": "tests/test_checks.py::test_range_that_lost_both_decimal_points"
+  },
+  {
+   "n": 56,
+   "file": "intake/report.py",
+   "harm": "大半要人看的单子也不拒读",
+   "caught": true,
+   "by": "tests/test_extract.py::test_sheet_is_refused_when_too_much_needs_a_look"
+  },
+  {
+   "n": 57,
+   "file": "intake/privacy.py",
+   "harm": "没见过的字头后面，号码露在外面",
+   "caught": true,
+   "by": "tests/test_privacy.py::test_unknown_label_is_covered_too"
+  },
+  {
+   "n": 58,
+   "file": "intake/ocr.py",
+   "harm": "倒着拍的照片转不回来",
+   "caught": true,
+   "by": "tests/test_ocr.py::test_sideways_and_upside_down_photos_are_turned_back"
+  },
+  {
+   "n": 59,
    "file": "evaluate/score.py",
    "harm": "成绩单不报悄悄读错",
    "caught": true,
    "by": "tests/test_score.py::test_wrong_and_quiet_counts_as_silent"
   },
   {
-   "n": 56,
+   "n": 60,
    "file": "evaluate/score.py",
    "harm": "数值跑到别的行也算读对",
-   "caught": false,
-   "by": null
+   "caught": true,
+   "by": "tests/test_score.py::test_a_lost_row_is_not_paired_with_a_made_up_one"
   }
  ]
 }

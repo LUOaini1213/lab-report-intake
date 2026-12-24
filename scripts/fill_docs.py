@@ -22,6 +22,7 @@ def numbers():
     """名字 -> (写出来的样子, 文件, 字段)。"""
     test, dev, fixed, only = load('score_exam2.json'), load('score_dev.json'), load('baseline_fixed_exam2.json'), load('baseline_model_exam2.json')
     first, first_fixed, after = load('first_exam/score.json'), load('first_exam/baseline_fixed.json'), load('score_exam1.json')
+    shake, old = load('score_shake.json'), load('first_version.json')
     hapi, planted, checked = load('hapi.json'), load('mutation_check.json'), load('fhir_check.json')
     out = {}
 
@@ -31,10 +32,11 @@ def numbers():
     pct = lambda x, d=1: f'{x * 100:.{d}f}%'
     span = lambda r, f: f'{f(r["ci95"][0])} 到 {f(r["ci95"][1])}'
     for who, data, file in (('our', test, 'score_exam2.json'), ('dev', dev, 'score_dev.json'), ('fix', fixed, 'baseline_fixed_exam2.json'), ('llm', only, 'baseline_model_exam2.json'),
-                            ('first', first, 'first_exam/score.json'), ('firstfix', first_fixed, 'first_exam/baseline_fixed.json'), ('after', after, 'score_exam1.json')):
+                            ('first', first, 'first_exam/score.json'), ('firstfix', first_fixed, 'first_exam/baseline_fixed.json'), ('after', after, 'score_exam1.json'),
+                            ('shake', shake, 'score_shake.json'), ('old2', {**old['exam2'], 'groups': {}}, 'first_version.json'), ('oldshake', {**old['shake'], 'groups': {}}, 'first_version.json')):
         for part, s, path in [('all', data['all'], 'all')] + ([('same', data['same_sheets'], 'same_sheets')] if 'same_sheets' in data else []) + [(k, data['groups'][g], f'groups.{g}') for k, g in
                                                              (('seen', '见过的版式'), ('new', '没见过的版式'), ('clear', '清楚'), ('skew', '歪斜'), ('blur', '模糊'), ('shade', '阴影'), ('stamp', '盖章遮挡'), ('pen', '手写改数')) if g in data['groups']]:
-            p = f'{who}.{part}'
+            p, path = f'{who}.{part}', {'old2': 'exam2.', 'oldshake': 'shake.'}.get(who, '') + path
             put(p + '.sheets', str(s['sheets']), file, path + '.sheets')
             put(p + '.fields', f"{s['fields']:,}", file, path + '.fields')
             put(p + '.silent', str(s['silent_errors']), file, path + '.silent_errors')
@@ -48,6 +50,7 @@ def numbers():
             put(p + '.looks_per_sheet', str(s['looks_per_sheet']), file, path + '.looks_per_sheet')
             put(p + '.caught', str(s['caught_errors']), file, path + '.caught_errors')
             put(p + '.refused', str(s.get('refused_sheets', 0)), file, path + '.refused_sheets')
+            put(p + '.given', str(s['sheets'] - s.get('refused_sheets', 0)), file, path + '.refused_sheets')
             if s.get('silent_sheets_upper95'):
                 put(p + '.upper', pct(s['silent_sheets_upper95'], 0), file, path + '.silent_sheets_upper95')
             if s.get('right_when_given') is not None:

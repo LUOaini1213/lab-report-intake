@@ -7,11 +7,13 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       OMP_NUM_THREADS: "2"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # 要用旧标签里的第一版程序
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
