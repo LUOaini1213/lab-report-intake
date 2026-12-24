@@ -9,8 +9,8 @@ FONT_DIR = pathlib.Path('C:/Windows/Fonts')
 FONTS = {'song': ('simsun.ttc', 0), 'nsong': ('simsun.ttc', 1), 'hei': ('simhei.ttf', 0), 'yahei': ('msyh.ttc', 0),
          'deng': ('Deng.ttf', 0), 'fang': ('simfang.ttf', 0), 'kai': ('simkai.ttf', 0), 'notosans': ('NotoSansSC-VF.ttf', 0),
          'notoserif': ('NotoSerifSC-VF.ttf', 0),
-         # 手写：前两种给调试卷，后两种只给考试卷
-         'hand1': ('Inkfree.ttf', 0), 'hand2': ('segoeprb.ttf', 0), 'hand3': ('MISTRAL.TTF', 0), 'hand4': ('STXINGKA.TTF', 0)}
+         # 手写：前两种给调试卷，后几种只给考试卷
+         'hand1': ('Inkfree.ttf', 0), 'hand2': ('segoeprb.ttf', 0), 'hand3': ('MISTRAL.TTF', 0), 'hand4': ('STXINGKA.TTF', 0), 'hand5': ('LHANDW.TTF', 0)}
 SUP = {'10^9/L': ('×10', '9', '/L'), '10^12/L': ('×10', '12', '/L')}
 _cache = {}
 

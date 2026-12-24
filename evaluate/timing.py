@@ -18,15 +18,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    truth = score.truth('test')
+    truth = score.truth('exam2')
     picks = [n for c in CONDITIONS for n in [k for k, t in truth.items() if t['condition'] == c][:2]]
-    first = (ROOT / 'data/test/img' / f'{picks[0]}.jpg').read_bytes()
+    first = (ROOT / 'data/exam2/img' / f'{picks[0]}.jpg').read_bytes()
     t = time.perf_counter()
     pipeline.read_sheet(first, TODAY, use_model=False)
     warm = time.perf_counter() - t
     wall, cpu = [], []
     for n in picks:
-        data = (ROOT / 'data/test/img' / f'{n}.jpg').read_bytes()
+        data = (ROOT / 'data/exam2/img' / f'{n}.jpg').read_bytes()
         t, c = time.perf_counter(), time.process_time()
         pipeline.read_sheet(data, TODAY, use_model=False)
         wall.append(time.perf_counter() - t)

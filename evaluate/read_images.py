@@ -25,7 +25,7 @@ def dump(ev):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('split', choices=['dev', 'test'])
+    ap.add_argument('split', choices=['dev', 'exam1', 'exam2'])
     ap.add_argument('--limit', type=int, default=999)
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--force', action='store_true')

@@ -2,8 +2,8 @@
 
 给它的是和正式做法同一张校正过的图（转正、拉平、去影子之前的彩图），缩到最长边 1600 点。
 
-    python -m evaluate.model_only ask test --minutes 9     分批问，存一张算一张，断了能续（要开着 Ollama）
-    python -m evaluate.model_only score test               打分
+    python -m evaluate.model_only ask exam2 --minutes 9     分批问，存一张算一张，断了能续（要开着 Ollama）
+    python -m evaluate.model_only score exam2               打分
 """
 import argparse
 import base64
@@ -173,7 +173,7 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser()
     ap.add_argument('do', choices=['ask', 'score'])
-    ap.add_argument('split', choices=['dev', 'test'])
+    ap.add_argument('split', choices=['dev', 'exam1', 'exam2'])
     ap.add_argument('--minutes', type=float, default=9)
     ap.add_argument('--only', nargs='*')
     ap.add_argument('-v', action='store_true')

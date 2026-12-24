@@ -1,7 +1,7 @@
 """画一批合成单子，连同标准答案一起存盘。
 
     python -m synth.make dev      调试卷 60 张
-    python -m synth.make test     考试卷 60 张（程序冻结以后才跑，只跑一次）
+    python -m synth.make exam2    考试卷 60 张（程序冻结以后才跑，只跑一次）
 
 随机种子固定。需要装了中文字体的 Windows；画好的图已经放在仓里，一般不用重画。
 """
@@ -23,9 +23,11 @@ ITEMS = {i['code']: i for i in json.loads((ROOT / 'intake/items.json').read_text
 KIND = {'CBC': '血常规', 'BIO': '生化'}
 # 人名一看就是编的；考试卷用另外一组
 NAMES = {'dev': ['张样例', '李测试', '王演示', '赵虚构', '陈样张', '刘假名', '周示例', '吴模拟'],
-         'test': ['孙虚拟', '郑试样', '何编造', '罗假想', '钱空名', '冯样本', '蒋测样', '欧阳假名']}
-SEED = {'dev': 20261101, 'test': 20261224}
-HAND = {'dev': ['hand1', 'hand2'], 'test': ['hand1', 'hand2', 'hand3', 'hand4']}
+         'exam1': ['孙虚拟', '郑试样', '何编造', '罗假想', '钱空名', '冯样本', '蒋测样', '欧阳假名'],
+         'exam2': ['许示范', '沈模型', '韩试用', '杨样品', '朱杜撰', '秦练习', '尤样板', '司徒假名']}
+SEED = {'dev': 20261101, 'exam1': 20261224, 'exam2': 20261225}
+HAND = {'dev': ['hand1', 'hand2'], 'exam1': ['hand1', 'hand2', 'hand3', 'hand4'], 'exam2': ['hand1', 'hand3', 'hand4', 'hand5']}
+FROZEN_AS = {'exam1': 'frozen', 'exam2': 'frozen2'}   # 每次考试前，识别程序冻结在哪个 git 标签
 
 
 def patient(rng, split, spec):
@@ -94,7 +96,7 @@ def plan(split):
     kinds = ['CBC', 'BIO']
     if split == 'dev':
         return [(s, k, c) for c in CONDITIONS for s in known for k in kinds]
-    unseen = json.loads((ROOT / 'data/test_layouts/layouts.json').read_text(encoding='utf-8'))
+    unseen = json.loads((ROOT / 'data' / f'{split}_layouts' / 'layouts.json').read_text(encoding='utf-8'))
     out = []
     for i, c in enumerate(CONDITIONS):
         picks = known + [known[i % len(known)]]  # 每种情况 6 张见过的版式，血常规、生化各 3 张
@@ -105,7 +107,7 @@ def plan(split):
 
 def main(split):
     folder = ROOT / 'data' / split
-    if split == 'test' and (folder / 'truth.json').exists():
+    if split != 'dev' and (folder / 'truth.json').exists():
         raise SystemExit('考试卷已经生成过。按评分办法，它只生成一次、只测一次。')
     (folder / 'img').mkdir(parents=True, exist_ok=True)
     truth = []
@@ -119,11 +121,11 @@ def main(split):
         print(name, spec['id'], kind, condition, f'{len(data) // 1024} KB', t['photo'])
     text = '[' + ',\n'.join(json.dumps(t, ensure_ascii=False) for t in truth) + ']\n'
     (folder / 'truth.json').write_text(text, encoding='utf-8', newline='\n')
-    if split == 'test':   # 记下出题时识别程序冻结在哪个版本、指纹是什么
+    if split != 'dev':   # 记下出题时识别程序冻结在哪个版本、指纹是什么
         import subprocess
 
         from evaluate.run import fingerprint
-        commit = subprocess.run(['git', 'rev-parse', 'frozen^{commit}'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        commit = subprocess.run(['git', 'rev-parse', FROZEN_AS[split] + '^{commit}'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
         exam = {'frozen_commit': commit, 'fingerprint_when_drawn': fingerprint(), 'drawn_at': datetime.datetime.now().astimezone().isoformat(timespec='seconds')}
         (folder / 'exam.json').write_text(json.dumps(exam, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 

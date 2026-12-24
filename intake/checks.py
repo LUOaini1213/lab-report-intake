@@ -29,8 +29,10 @@ WHY = {
     'unit_guess': '单位没读清，先按这个项目常用的填',
     'unit_not_usual': '这个项目一般不用这个单位',
     'range_bad': '参考范围的上下限不对劲',
+    'range_odd': '参考范围和这个项目常见的差了好几倍，可能丢了小数点',
+    'unit_unchecked': '项目没认准，单位没法核对',
     'impossible': '这个数不可能出现，多半读错了',
-    'far': '离参考范围很远，请对一眼原图',
+    'far': '结果离参考范围很远，请对一眼原图',
     'decimal': '可能丢了小数点',
     'arrow_mismatch': '单子上的箭头和数值对不上',
     'no_arrow': '按数值算不在范围内，但没看到箭头',
@@ -145,6 +147,13 @@ def check_row(r, prints_arrows):
     result, unit, ref = f['result'], f['unit'], f['ref']
     v, low, high = result.get('value'), ref.get('low'), ref.get('high')
     point = BY_CODE[code]['point'] if code else ''
+    if code:   # 印的范围和这个项目常见的差三倍以上：多半是小数点丢了（137.0-147.0 读成 1370-1470）
+        scale = .01 if unit.get('value') == 'L/L' else 1
+        for printed, usual in zip((low, high), BY_CODE[code]['usual']):
+            if printed and usual and Decimal(printed) > 0 and not 1 / 3 <= float(printed) / (usual * scale) <= 3:
+                ref['why'].append('range_odd')
+    elif unit.get('value'):
+        unit['why'].append('unit_unchecked')
     if low and high:
         if Decimal(low) >= Decimal(high) or (_decimals(low) != _decimals(high) and Decimal(low) != 0):
             ref['why'].append('range_bad')
@@ -163,6 +172,7 @@ def check_row(r, prints_arrows):
         result['why'].append('impossible')
     elif high and Decimal(high) > 0 and x > 3 * Decimal(high) or low and x < Decimal(low) / 3:
         result['why'].append('far')
+        ref['why'].append('far')       # 错的也可能是范围，两格都看
     if '.' not in v and (point or '.' in (low or '') + (high or '')) or len(v) > 1 and v[0] == '0' and v[1] != '.':
         result['why'].append('decimal')     # 该带小数的没带，或者读成 096 这样
     if prints_arrows and r['level']:

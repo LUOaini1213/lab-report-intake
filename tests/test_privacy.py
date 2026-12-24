@@ -29,6 +29,18 @@ def test_labels_with_gaps_and_other_wordings():
     assert pii == {('name', '李测试'), ('id', '0000777225')}
 
 
+def test_unknown_label_is_covered_too():
+    """考试时栽过的跟头："医保号"这个字头词表里没有，号码就露在图上。现在不认字头，表格外的长数字一律遮。"""
+    from conftest import TODAY, evidence
+
+    from intake import report
+    tokens = [{**t, 'text': '参合证编码：0000123456'} if '门诊号' in t['text'] else t for t in sheet_tokens()]
+    r = report.build(evidence(tokens), TODAY)
+    assert ('id', '0000123456') in {(p['type'], p['text']) for p in r['pii']}
+    assert not any('2026' in p['text'] for p in r['pii']), '日期不是号码'
+    assert not any(300 <= p['box'][0][1] < 790 for p in r['pii']), '表格里的数不遮'
+
+
 def test_label_and_value_apart():
     pii, _ = found([token('姓名', 0, 0), token('王演示', 100, 0), token('证件号：', 300, 0), token('000000199001010012', 420, 0)])
     assert pii == {('name', '王演示'), ('id', '000000199001010012')}

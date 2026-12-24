@@ -103,15 +103,22 @@ def date(text):
     s = unicodedata.normalize('NFKC', text)
     s = re.sub(rf'[{DASH}]', '-', s)
     s = re.sub(r'\s+', ' ', s)
-    m = DATE_TIGHT.search(s.replace(' ', '')) or DATE_RE.search(re.sub(r'\s*([-/.年月:：])\s*', r'\1', s))
+    s = re.sub(r'\s*([-/.年月:：])\s*', r'\1', s)
+    m = DATE_TIGHT.search(s.replace(' ', '')) or DATE_RE.search(s)
     if not m:
         return None
+    if m.re is DATE_RE and m[4] is None:   # 只读到日期：后面要是还跟着四个数，就是丢了冒号的时分
+        t = re.match(r'\D{0,2}([01]\d|2[0-3])([0-5]\d)(?!\d)', s[m.end():])
+        if t:
+            return f'{int(m[1])}-{int(m[2]):02d}-{int(m[3]):02d} {t[1]}:{t[2]}', False
     g = [int(x) if x else None for x in m.groups()[:5]] + [None] * (5 - len(m.groups()[:5]))
     try:
         d = datetime.datetime(g[0], g[1], g[2], g[3] or 0, g[4] or 0)
     except ValueError:
         return None
-    return (d.strftime('%Y-%m-%d %H:%M'), True) if g[3] is not None else (d.strftime('%Y-%m-%d'), True)
+    if g[3] is not None:
+        return d.strftime('%Y-%m-%d %H:%M'), True
+    return d.strftime('%Y-%m-%d'), not re.search(r'\d', s[m.end():])   # 后面还有认不成时分的数：没把握
 
 
 def width(ch):

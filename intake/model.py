@@ -48,7 +48,7 @@ def schema(codes):
             'properties': {'item': {'type': 'string', 'enum': [*codes, 'NONE']}, 'result': text, 'unit': text, 'ref': text}}
 
 
-def ask(row, pii, codes, client=None, timeout=60):
+def ask(row, pii, codes, client=None, timeout=180):
     """返回模型的回答（dict）。模型没开、超时、答非所问都返回 None，流程照常走人工。"""
     body = {'model': MODEL, 'stream': False, 'think': False, 'format': schema(codes), 'options': {'temperature': 0, 'num_ctx': 4096, 'num_predict': 200},
             'messages': [{'role': 'user', 'content': prompt(row, pii, codes)}]}

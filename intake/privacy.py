@@ -12,7 +12,7 @@ LABEL = {
     'name': ['患者姓名', '病人姓名', '受检者姓名', '姓名', '受检者', '受检人', '就诊人', '患者', '病人'],
     'sex': ['性别'], 'age': ['年龄'],
     'id': ['门诊号', '住院号', '病历号', '就诊卡号', '就诊号', '证件号码', '证件号', '身份证号码', '身份证号', '身份证', '病案号', '登记号', '患者编号', '患者号', '健康卡号', '医保卡号', '诊疗卡号', '卡号',
-           '患者ID', '病人ID', '就诊ID', '病人编号', '就诊编号', '档案号', '编号', 'ID'],
+           '患者ID', '病人ID', '就诊ID', '病人编号', '就诊编号', '档案号', '编号', 'ID', '医保号', '医保编号', '社保号', '社保卡号', '医疗证号', '工号', '学号', '护照号'],
     'phone': ['联系电话', '电话号码', '家庭电话', '手机号码', '手机号', '联系方式', '手机', '电话'],
 }
 OTHER = ['科别', '科室', '申请科室', '送检科室', '标本种类', '标本类型', '标本', '样本类型', '床号', '送检医生', '申请医生', '申请医师', '送检医师', '医生', '诊断', '病区', '样本号', '条码号',
@@ -25,6 +25,7 @@ _role = lambda m: _ROLE.get(re.sub(r'\s', '', m[1]))
 NAME = re.compile(r'[一-鿿]{2,4}(?:·[一-鿿]{1,6})?')
 NAME_SEX_AGE = re.compile(r'([一-鿿]{2,4})\s*(?:男|女)\s*\d{1,3}\s*(?:岁|Y|y)')
 LONG_NUMBER = re.compile(r'\d{17}[\dXx]|(?<!\d)1\d{10}(?!\d)')
+ANY_NUMBER = re.compile(r'(?<![\d.\-/年月])[A-Za-z]{0,3}\d{6,}[Xx]?(?![\d.\-/:年月])')
 HIDDEN = {'name': '[姓名]', 'id': '[证件号]', 'phone': '[电话]'}
 
 
@@ -138,8 +139,18 @@ def find(tokens, table=None):
             if p['type'] in ('id', 'phone') and p['token'] != i and p['text'] in text.replace(' ', '') and (i, p['type']) not in known:
                 pii.append({'type': p['type'], 'text': p['text'], 'box': _part(tokens[i], text, 0, len(text)), 'token': i})
                 known.add((i, p['type']))
+    # 字头没见过也不要紧：表格以外的地方，六位以上的数除了日期，一律当成号码遮住
+    for i, text in enumerate(texts):
+        if table is not None and table[0] - .8 * height[i] < cy[i] < table[1] + .8 * height[i]:
+            continue
+        for m in ANY_NUMBER.finditer(text):
+            if any(p['token'] == i and p['type'] in ('id', 'phone') for p in pii):
+                continue
+            pii.append({'type': 'id', 'text': m[0], 'box': _part(tokens[i], text, m.start(), m.end()), 'token': i})
+            if 'id' not in patient and re.search(r'号|ID|编', text[:m.start()]):
+                patient['id'] = {'text': m[0], 'value': m[0], 'box': pii[-1]['box'], 'score': tokens[i]['score'], 'why': ['low_score']}
     for p in pii:
-        p.pop('token')
+        p.pop('token', None)
     labels = {_role(m) for text in texts for m in list(LABELS.finditer(text)) + ([BARE.match(text)] if BARE.match(text) else [])} - {None}
     unsure = not name or patient['name']['why'] or (labels & set(HIDDEN)) - set(patient)
     if unsure:

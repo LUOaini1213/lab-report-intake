@@ -6,7 +6,7 @@ from . import checks, extract, names, parse, privacy
 
 SCORE_MIN = {'result': .93, 'ref': .90, 'unit': .75, 'item': .80, 'date': .90}
 # 按先后算：同时印了报告时间和审核时间的，用报告时间
-DATE_WORDS = {'sampled': ['采样', '采集', '采血', '抽血', '取样', '留样'], 'reported': ['报告', '出具', '签发', '发布', '发放', '审核']}
+DATE_WORDS = {'sampled': ['采样', '采集', '采血', '抽血', '取样', '抽样', '留样'], 'reported': ['报告', '出具', '签发', '发布', '发放', '出单', '结果时间', '审核']}
 
 
 def blank():
@@ -44,7 +44,7 @@ def pen_marks(f, piece):
         f['why'].append('ink')
     if t.get('strike', 0) > .35:
         f['why'].append('strike')
-    if t.get('uneven', 1) > 1.19 and piece.whole or t.get('thick', 1) > 1.34:
+    if t.get('uneven', 1) > 1.19 and piece.whole or t.get('thick', 1) > 1.335:
         f['why'].append('uneven')
 
 
@@ -200,7 +200,7 @@ def find_dates(tokens):
                 again = [parse.date(joined(k)) for k in (1, 2)]
                 src = parts[-1] if not parse.date(text) else p
                 f = {'text': joined(0), 'value': got[0], 'box': src.token['box'], 'score': min(q.token['score'] for q in parts), 'why': []}
-                if f['score'] < SCORE_MIN['date']:
+                if f['score'] < SCORE_MIN['date'] or not got[1]:
                     f['why'].append('low_score')
                 if any(a is None or a[0] != got[0] for a in again):
                     f['why'].append('reads_differ')
@@ -214,7 +214,8 @@ def find_dates(tokens):
     return out
 
 
-UNREADABLE = .35   # 调试卷里最难认的一张是 0.10，拍糊到人也认不出的是 0.90
+UNREADABLE = .35       # 认得勉强的字占到这么多，就整张拒读
+TOO_MANY_LOOKS = .4    # 要人看的格子超过四成，也整张拒读：逐格核对比重拍一张还慢，剩下没标的也不敢信
 
 
 def unclear_share(tokens):
@@ -226,7 +227,7 @@ def unclear_share(tokens):
 def build(evidence, today=None, use_arithmetic=True, use_second_read=True):
     """证据变成录入单。纯文字逻辑，不碰图片，不调大模型。
 
-    照片糊到大半认不清时，整张拒读，一个数也不给：半对半错的表比没有更危险。
+    照片糊到大半认不清、或者四成以上的格子都要人看时，整张拒读，一个数也不给。
     """
     today = today or datetime.date.today()
     # 糊的照片上笔画会连成一片，量出来的"划线""粗细"不作数
@@ -255,13 +256,20 @@ def build(evidence, today=None, use_arithmetic=True, use_second_read=True):
     out = {'rows': rows, 'dates': find_dates(tokens), 'patient': who['patient'], 'pii': who['pii'], 'gaps': gaps, 'header_found': header_found,
            'prints_arrows': any(r['flag'] for r in rows), 'unclear': unclear_share(tokens), 'refused': False}
     if out['unclear'] > UNREADABLE:
-        nothing = {role: {'text': '', 'value': None, 'box': None, 'score': 0.0, 'why': ['date_missing']} for role in DATE_WORDS}
-        return {**out, 'rows': [], 'gaps': [], 'dates': nothing, 'refused': True}
+        return refuse(out)
     checks.check_all(out, today, use_arithmetic)
-    for r in rows:
-        for f in r['fields'].values():
-            f['why'] = list(dict.fromkeys(f['why']))
+    every = [f for r in rows for f in r['fields'].values()]
+    for f in every:
+        f['why'] = list(dict.fromkeys(f['why']))
+    if len(rows) >= 5 and sum(bool(f['why']) for f in every) > TOO_MANY_LOOKS * len(every):
+        return refuse(out)
     return out
+
+
+def refuse(out):
+    """整张拒读：一个数也不给。半对半错的表比没有更危险。"""
+    nothing = {role: {'text': '', 'value': None, 'box': None, 'score': 0.0, 'why': ['date_missing']} for role in DATE_WORDS}
+    return {**out, 'rows': [], 'gaps': [], 'dates': nothing, 'refused': True}
 
 
 def needs_look(field):

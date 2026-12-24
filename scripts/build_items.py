@@ -31,9 +31,9 @@ def diff(zh, code, en, loinc_pct, loinc_abs, abbrs, hi_abs):
 ROWS = [
     # 血常规
     ['WBC', '白细胞计数', 'White blood cell count', '6690-2',
-     ['白细胞', '白细胞数', '白细胞总数', '白细胞数目'], ['WBC'], {G9: [0.05, 400]}],
+     ['白细胞', '白细胞数', '白细胞总数', '白细胞数目', '白血球', '白血球计数', '白血球数'], ['WBC'], {G9: [0.05, 400]}],
     ['RBC', '红细胞计数', 'Red blood cell count', '789-8',
-     ['红细胞', '红细胞数', '红细胞总数', '红细胞数目'], ['RBC'], {G12: [0.5, 10]}],
+     ['红细胞', '红细胞数', '红细胞总数', '红细胞数目', '红血球', '红血球计数', '红血球数'], ['RBC'], {G12: [0.5, 10]}],
     ['HGB', '血红蛋白', 'Hemoglobin', '718-7',
      ['血红蛋白浓度', '血红蛋白量', '血红蛋白测定', '血色素'], ['HGB', 'Hb'], {'g/L': [15, 260]}],
     ['HCT', '红细胞压积', 'Hematocrit', '4544-3',
@@ -57,7 +57,7 @@ ROWS = [
     ['PCT', '血小板压积', 'Plateletcrit', '51637-7',
      ['血小板比容', '血小板比积'], ['PCT'], {'%': [0.01, 2]}],
     ['P-LCR', '大型血小板比率', 'Large platelet ratio', '48386-7',
-     ['大血小板比率', '大血小板比例', '大型血小板比例', '大血小板百分比'], ['P-LCR', 'PLCR'], {'%': [1, 80]}],
+     ['大血小板比率', '大血小板比例', '大型血小板比例', '大血小板百分比', '大型血小板', '大型血小板百分比'], ['P-LCR', 'PLCR'], {'%': [1, 80]}],
     *diff('中性粒细胞', 'NEUT', 'Neutrophil', '770-8', '751-8', ['NEUT', 'NE', 'NEU', 'GRAN'], 380),
     *diff('淋巴细胞', 'LYMPH', 'Lymphocyte', '736-9', '731-0', ['LYMPH', 'LYM', 'LY'], 380),
     *diff('单核细胞', 'MONO', 'Monocyte', '5905-5', '742-7', ['MONO', 'MON', 'MO'], 100),
@@ -117,12 +117,26 @@ ROWS = [
 RANGE_HAS_POINT = {'WBC', 'RBC', 'NEUT#', 'LYMPH#', 'MONO#', 'EO#', 'BASO#', 'PCT', 'A/G', 'UREA', 'BUN', 'GLU', 'FPG', 'TC', 'TG', 'HDL-C', 'LDL-C', 'K', 'CA', 'P', 'MG'}
 RESULT_HAS_POINT = RANGE_HAS_POINT | {'HCT', 'MPV', 'PDW', 'RDW-CV', 'TBIL', 'DBIL', 'IBIL', 'CRP', 'HSCRP', 'NEUT%', 'LYMPH%', 'MONO%', 'EO%', 'BASO%'}
 
+
+
+def usual_ranges():
+    """每个项目在单子上常见的参考范围，男女合起来取最宽。只用来发现"范围读错了好几倍"（多半是小数点丢了），
+    不用来判断高低：高低只和单子上印的比。来源同 synth/ref_ranges.json。"""
+    ref = json.loads((pathlib.Path(__file__).resolve().parents[1] / 'synth/ref_ranges.json').read_text(encoding='utf-8'))['items']
+    out = {}
+    for code, r in ref.items():
+        lows, highs = [r[s][0] for s in 'MF'], [r[s][1] for s in 'MF']
+        out[code] = [min(map(float, lows)) if all(lows) else None, max(map(float, highs)) if all(highs) else None]
+    out['BUN'], out['FPG'] = out['UREA'], out['GLU']
+    return out
+
+
 if __name__ == '__main__':
-    items = []
+    items, usual = [], usual_ranges()
     for code, zh, en, loinc, aliases, abbrs, units in ROWS:
         items.append({'code': code, 'zh': zh, 'en': en, 'loinc': loinc,
                       'aliases': list(dict.fromkeys([zh] + aliases)), 'abbrs': abbrs, 'units': units,
-                      'point': 'both' if code in RANGE_HAS_POINT else 'result' if code in RESULT_HAS_POINT else ''})
+                      'point': 'both' if code in RANGE_HAS_POINT else 'result' if code in RESULT_HAS_POINT else '', 'usual': usual[code]})
     seen = {}
     for it in items:
         for a in it['aliases'] + it['abbrs']:

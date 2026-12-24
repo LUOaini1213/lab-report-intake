@@ -119,12 +119,33 @@ def test_lost_decimal_points_that_still_add_up(build):
             ['钾', 'K', '41', '', 'mmol/L', '35-53'], ['钠', 'Na', '141', '', 'mmol/L', '137-147']]
     rep = build(sheet_tokens(rows))
     assert all('decimal' in why(rep, c) for c in ('TBIL', 'DBIL', 'IBIL', 'K')) and not why(rep, 'NA')
-    assert why(rep, 'K', 'ref') == ['range_bad'] and not why(rep, 'NA', 'ref')
+    assert 'range_bad' in why(rep, 'K', 'ref') and not why(rep, 'NA', 'ref')
+
+
+def test_range_that_lost_both_decimal_points(build):
+    """137.0-147.0 读成 1370-1470：上下限一起丢了小数点，自己看着还挺像样，要和这个项目常见的范围比才露馅。"""
+    assert why(build(sheet_tokens(change={(5, 5): '350-450'})), 'HCT', 'ref') == ['range_odd', 'far']
+    rows = [['总蛋白', 'TP', '72.0', '', 'g/L', '650-850'], ['总胆红素', 'TBIL', '13.2', '', 'μmol/L', '0-210'], ['胆固醇', 'TC', '4.10', '', 'mmol/L', '<52'], ['白蛋白', 'ALB', '45.0', '', 'g/L', '40.0-55.0'],
+            ['高密度脂蛋白胆固醇', 'HDL-C', '1.20', '', 'mmol/L', '>1.0'], ['肌酐', 'CREA', '60', '', 'μmol/L', '41-81']]
+    rep = build(sheet_tokens(rows))
+    assert [c for c in ('TP', 'TBIL', 'TC', 'ALB', 'HDL-C', 'CREA') if 'range_odd' in why(rep, c, 'ref')] == ['TP', 'TBIL', 'TC']
+
+
+def test_usual_range_never_decides_high_or_low(build):
+    """单子上印的范围和常见的不一样时，照单子上的比。"""
+    r = by_code(build(sheet_tokens(change={(9, 2): '98', (9, 3): ' ', (9, 5): '80-300'})))['PLT']
+    assert r['level'] == 'N' and not r['fields']['ref']['why']
+
+
+def test_unit_beside_an_unknown_item_is_not_taken_on_trust(build):
+    rep = build(sheet_tokens(change={(9, 0): '神秘指标', (9, 1): ' '}))
+    assert by_code(rep)[None]['fields']['unit']['why'] == ['unit_unchecked']
 
 
 def test_impossible_and_far(build):
     assert 'impossible' in why(build(sheet_tokens(change={(3, 2): '45.0'})), 'RBC')
-    assert 'far' in why(build(sheet_tokens(change={(9, 2): '12'})), 'PLT')
+    rep = build(sheet_tokens(change={(9, 2): '12'}))
+    assert 'far' in why(rep, 'PLT') and 'far' in why(rep, 'PLT', 'ref')     # 错的也可能是范围，两格都看
 
 
 def test_unit_must_fit_the_item(build):
@@ -174,6 +195,12 @@ def test_report_time_wins_over_review_time(build):
     tokens = [t for t in sheet_tokens() if '报告时间' not in t['text']] + [token('审核时间：2026-12-01 10:20', 100, 830), token('报告时间：2026-12-01 10:30', 700, 880)]
     d = build(tokens)['dates']
     assert d['reported']['value'] == '2026-12-01 10:30' and d['sampled']['value'] == '2026-12-01 08:05'
+
+
+def test_time_without_its_colon_is_kept_but_flagged(build):
+    tokens = [t for t in sheet_tokens() if '报告时间' not in t['text']] + [token('报告时间：2026年12月01日1030', 700, 860)]
+    f = build(tokens)['dates']['reported']
+    assert f['value'] == '2026-12-01 10:30' and f['why'] == ['low_score']
 
 
 def test_date_and_time_read_as_two_pieces(build):

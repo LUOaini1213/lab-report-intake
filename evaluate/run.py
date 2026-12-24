@@ -1,7 +1,9 @@
 """把一批单子从证据算到成绩。不碰图片、不调大模型：识别结果和大模型的回答都读存好的。
 
     python -m evaluate.run dev     调试卷
-    python -m evaluate.run test    考试卷（正式成绩）
+    python -m evaluate.run exam2   第二次考试（正式成绩）
+    python -m evaluate.run exam1   第一次考试的卷子，用现在的程序再算一遍（卷子已经看过，只能叫"改后"；
+                                   第一次考试当时的成绩在 results/first_exam/，不动）
 """
 import datetime
 import hashlib
@@ -159,9 +161,11 @@ def main(split, live=False):
     outcomes, reports = outcomes_for(split, truth, answers)
     names = list(truth)
     result = {'split': split, 'today': str(TODAY), 'fingerprint': fingerprint(), 'all': score.summary(outcomes, names), 'groups': split_scores(truth, outcomes)}
-    if split == 'test':
-        result['frozen_commit'] = json.loads((ROOT / 'data/test/exam.json').read_text(encoding='utf-8'))['frozen_commit']
-    if split == 'test':   # 和"只用大模型"比时，只取它答过的那 24 张
+    if split == 'exam2':
+        result['frozen_commit'] = json.loads((ROOT / 'data/exam2/exam.json').read_text(encoding='utf-8'))['frozen_commit']
+    if split == 'exam1':
+        result['note'] = '卷子已经看过，程序照着它改过，这是"改后"的成绩，不是考试成绩'
+    if split.startswith('exam'):   # 和"只用大模型"比时，只取它答过的那 24 张
         result['same_24'] = same_sheets(truth, outcomes)
     result['model'] = {'asked': len(answers.sent), 'answered': len(answers.seconds), 'seconds_median': float(np.median(answers.seconds)) if answers.seconds else None,
                        'fields_filled': sum('model' in o['why'] for o in outcomes), 'fields_filled_right': sum('model' in o['why'] and o['ok'] for o in outcomes)}

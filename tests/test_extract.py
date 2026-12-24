@@ -142,6 +142,14 @@ def test_unreadable_photo_is_refused(build):
     assert not build([{**t, 'score': .55} if i % 5 == 0 else t for i, t in enumerate(sheet_tokens())])['refused']
 
 
+def test_sheet_is_refused_when_too_much_needs_a_look(build):
+    """要人看的格子超过四成：逐格核对比重拍一张还慢，没标的也不敢信，整张拒读。"""
+    odd = lambda n: {**{(i, 2): {'color': .2} for i in range(n)}, **{(i, 5): {'score': .6} for i in range(n)}}
+    assert not build(sheet_tokens(change=odd(7)))['refused']      # 14 / 40
+    rep = build(sheet_tokens(change=odd(9)))                      # 18 / 40
+    assert rep['refused'] and rep['rows'] == []
+
+
 def test_stray_words_do_not_move_the_columns(build):
     """印章上的字落在结果和单位之间，不能把整列的边界带偏。"""
     rep = build(sheet_tokens() + [token(c, 760 + 22 * i, 395 + 48 * i, score=.7) for i, c in enumerate('专用章')])

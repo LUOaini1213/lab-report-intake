@@ -61,7 +61,7 @@ def from_evidence(ev, today=None, ask=None, **switches):
     return rep
 
 
-FROM_CHECKS = {'range_bad', 'unit_not_usual', 'impossible', 'far', 'decimal', 'arrow_mismatch', 'no_arrow', 'sum', 'dup', 'date_order', 'date_future', 'date_old', 'date_missing'}
+FROM_CHECKS = {'range_bad', 'range_odd', 'unit_unchecked', 'unit_not_usual', 'impossible', 'far', 'decimal', 'arrow_mismatch', 'no_arrow', 'sum', 'dup', 'date_order', 'date_future', 'date_old', 'date_missing'}
 
 
 def clear_checks(rep):
@@ -89,7 +89,7 @@ def read_sheet(data, today=None, use_model=True):
 def advice(rep):
     """整张单子该怎么办。"""
     if rep['refused']:
-        return ['这张照片太糊，大半的字认不准，所以一个数也没给。请重拍一张；实在没有清楚的，就手工录。']
+        return ['这张照片太糊，要人看的地方太多，所以一个数也没给。请重拍一张；实在没有清楚的，就手工录。']
     if not rep['rows']:
         return ['没认出表格。可能不是检验单，请重拍或者手工录。']
     out = ['照片偏糊，能重拍最好重拍一张。'] if rep['unclear'] > A_BIT_BLURRY else []

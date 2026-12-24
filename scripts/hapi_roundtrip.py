@@ -164,6 +164,6 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://127.0.0.1:18080/fhir')
-    ap.add_argument('--split', default='test')
+    ap.add_argument('--split', default='exam2')
     a = ap.parse_args()
     main(a.base.rstrip('/'), a.split)

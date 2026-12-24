@@ -5,7 +5,7 @@
 它用的是同一张校正过的图、同一批识别文字、同一张项目词表，差别只在怎么分列、怎么检查。
 
     python -m evaluate.fixed_positions measure     在调试卷上量边界
-    python -m evaluate.fixed_positions test        打分
+    python -m evaluate.fixed_positions exam2       打分
 """
 import json
 import pathlib
@@ -133,7 +133,7 @@ def main(split):
         ev = load_evidence(split, n)
         out += score.score_sheet(n, t, read(ev, templates.get(t['layout'], templates['A'])), ev['H'])
     result = {'all': score.summary(out, list(truth)), 'groups': split_scores(truth, out)}
-    if split == 'test':
+    if split.startswith('exam'):
         result['same_24'] = same_sheets(truth, out)
     (ROOT / f'results/baseline_fixed_{split}.json').write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     (ROOT / f'results/outcomes_{split}_fixed.jsonl').write_text(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in out), encoding='utf-8', newline='\n')
