@@ -53,7 +53,7 @@ def create_app(folder, fhir_server=None, use_model=True, reader=None, today=None
         r = await call_next(request)
         r.headers['Cache-Control'] = 'no-store'
         r.headers['X-Content-Type-Options'] = 'nosniff'
-        r.headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+        r.headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'"
         return r
 
     @app.get('/')
@@ -114,7 +114,7 @@ def create_app(folder, fhir_server=None, use_model=True, reader=None, today=None
         r = store.get(rid)
         if not r:
             raise No('没有这张单子', 404)
-        return view(r, store.who(r['person'] or ''))
+        return view(r, store.who(rid))
 
     @app.get('/api/reports/{rid}/image')
     def image(rid: str, request: Request, once_key: str = ''):
@@ -137,7 +137,7 @@ def create_app(folder, fhir_server=None, use_model=True, reader=None, today=None
     def touch(rid: str, request: Request, body: dict = Body(...)):
         flow.touch(me(request), rid, body)
         r = store.get(rid)
-        return view(r, store.who(r['person'] or ''))
+        return view(r, store.who(rid))
 
     @app.post('/api/reports/{rid}/hand_over')
     def hand_over(rid: str, request: Request, body: dict = Body(...)):

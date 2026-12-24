@@ -3,8 +3,8 @@
 const $ = (q, el = document) => el.querySelector(q);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FIELDS = ['item', 'result', 'unit', 'ref'];
-const FIELD_NAME = { item: '项目', result: '结果', unit: '单位', ref: '参考范围', sampled: '采样时间', reported: '报告时间' };
-const S = { me: null, words: null, list: [], id: null, sheet: null, at: null, zoom: 1, image: null, plain: false, waiting: null };
+const FIELD_NAME = { item: '项目', result: '结果', unit: '单位', ref: '参考范围', sampled: '采样时间', reported: '报告时间', hospital: '医院名', name: '姓名', sex: '性别', age: '年龄', id: '号码', phone: '电话' };
+const S = { me: null, words: null, list: [], id: null, sheet: null, at: null, zoom: 1, image: null, plain: false, clear: {}, waiting: null };
 
 async function api(method, path, body) {
   if (window.DEMO_API) return window.DEMO_API(method, path, body);
@@ -40,7 +40,7 @@ function ask(title, hint, okText, opts = {}) {
 
 const can = a => S.me && S.me.can.includes(a);
 const row = id => S.sheet.rows.find(r => r.id === id);
-const fieldOf = at => !at ? null : at[0] === 'date' ? S.sheet.dates[at[1]] : at[0] === 'gap' ? S.sheet.gaps[at[1]] : row(at[0])?.fields[at[1]];
+const fieldOf = at => !at ? null : at[0] === 'date' ? S.sheet.dates[at[1]] || { value: S.sheet.hospital, why: [], text: '' } : at[0] === 'patient' ? S.sheet.patient_fields[at[1]] || { why: [] } : at[0] === 'gap' ? S.sheet.gaps[at[1]] : row(at[0])?.fields[at[1]];
 const isOpen = (r, f) => S.sheet.open.some(o => o[0] === r && String(o[1]) === String(f));
 const unitText = u => u == null ? '' : u === '' ? '（无）' : S.words.show[u] || u;
 const refText = f => f.low != null && f.high != null ? `${f.low}–${f.high}` : f.high != null ? `不高于 ${f.high}` : f.low != null ? `不低于 ${f.low}` : '';
@@ -87,14 +87,14 @@ async function refresh() {
 async function open(id) {
   S.id = id;
   S.sheet = await api('GET', '/api/reports/' + id);
-  S.image = null; S.plain = false; S.zoom = 1;
+  S.image = null; S.plain = false; S.clear = {}; S.zoom = 1;
   S.at = queue()[0] || null;
   draw();
 }
 
 function queue() {
   if (!S.sheet?.rows) return [];
-  const rank = o => o[0] === 'date' ? -1 : o[0] === 'gap' ? 9998 : S.sheet.order.indexOf(o[0]);
+  const rank = o => o[0] === 'patient' ? -2 : o[0] === 'date' ? -1 : o[0] === 'gap' ? 9998 : S.sheet.order.indexOf(o[0]);
   return S.sheet.open.map((o, i) => [o, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 
@@ -143,13 +143,18 @@ function draw() {
   img.onload = () => { S.image = img; drawBoxes(); drawCrop(); };
   img.src = S.plain || `${window.DEMO_IMAGE ? window.DEMO_IMAGE(S.id) : `/api/reports/${encodeURIComponent(S.id)}/image`}`;
   $('#in').onclick = () => zoom(1.4); $('#out').onclick = () => zoom(1 / 1.4);
-  if ($('#plain')) $('#plain').onclick = tryDo(async () => {
-    const why = await ask('看没遮的原图', '姓名、证件号、电话会显示出来。请写明原因，这一次会记进操作记录。', '看', { placeholder: '例如：核对病人身份' });
-    if (why === null) return;
-    S.plain = (await api('POST', `/api/reports/${S.id}/reveal`, { what: 'image', reason: why })).image;
-    draw();
-  });
+  if ($('#plain')) $('#plain').onclick = tryDo(async () => { if (await reveal('没遮的原图', ['image'])) draw(); });
   drawSide();
+}
+// 看明文：写一次原因，要看的几样各记一条
+async function reveal(title, what) {
+  const why = await ask(`看${title}`, '姓名、号码、电话会显示出来。请写明原因，这一次会记进操作记录。', '看', { placeholder: '例如：核对病人身份' });
+  if (why === null) return false;
+  for (const w of what) {
+    const r = await api('POST', `/api/reports/${S.id}/reveal`, { what: w, reason: why });
+    if (w === 'image') { S.plain = r.image; S.image = null; } else S.clear[w] = r.text || '';
+  }
+  return true;
 }
 function zoom(k) { S.zoom = Math.min(5, Math.max(1, S.zoom * k)); $('.photo .in').style.width = S.zoom * 100 + '%'; showOnPhoto(); }
 
@@ -169,6 +174,7 @@ function drawBoxes() {
   };
   s.rows.forEach(r => FIELDS.forEach(k => add([r.id, k], r.fields[k])));
   Object.keys(s.dates).forEach(k => add(['date', k], s.dates[k]));
+  Object.keys(s.patient_fields || {}).forEach(k => add(['patient', k], s.patient_fields[k]));
   s.gaps.forEach((g, i) => add(['gap', i], g));
   out.sort((a, b) => a[0] - b[0]);
   $('.photo svg').innerHTML = out.map(x => x[1]).join('');
@@ -208,13 +214,15 @@ function drawSide() {
   const names = ['先看这些：机器没把握，或者不合理', '偏高、偏低的，也顺手对一眼', '其余：机器有把握'];
   const groups = [[], [], []];
   s.order.map(row).filter(Boolean).forEach(r => groups[groupOf(r)].push(r));
-  const secret = (k, label) => p[k] ? `<span><span class="k">${label}</span><b id="p-${k}">${esc(p[k])}</b>${can('reveal') ? ` <button class="plain" data-reveal="${k}">看明文</button>` : ''}</span>` : `<span><span class="k">${label}</span><b>没读到</b></span>`;
+  const secret = (k, label) => `<span><span class="k">${label}</span><b class="${isOpen('patient', k) ? 'todo' : ''}">${esc(S.clear[k] ?? (p[k] || '没读到'))}</b>${k in S.clear ? (edit ? ` <button class="plain" data-at="patient|${k}">改</button>` : '')
+    : p[k] && can('reveal') ? ` <button class="plain" data-reveal="${k}">看明文</button>` : edit ? ` <button class="plain" data-at="patient|${k}">补上</button>` : ''}</span>`;
+  const open1 = k => `<button class="plain" data-at="patient|${k}">${esc(p[k] || '没读到')}</button>`;
   const date = k => `<span><span class="k">${FIELD_NAME[k]}</span><button class="cell plain ${isOpen('date', k) ? 'look' : ''}" data-at="date|${k}">${esc(s.dates[k].value || '没读到')}</button></span>`;
   $('#side').innerHTML = `
     ${s.note ? `<p class="said ${s.status === '已写入' || s.status === '已存成文件' ? 'good' : s.status === '待复核' ? '' : 'bad'}">${esc(s.status)}：${esc(s.note)}</p>` : ''}
     ${(s.advice || []).map(a => `<p class="said warn">${esc(a)}</p>`).join('')}
-    <div class="who-line">${secret('name', '姓名')}<span><span class="k">性别年龄</span><b>${esc(p.sex || '')} ${esc(p.age || '')}</b></span>${secret('id', '号码')}${secret('phone', '电话')}</div>
-    <div class="who-line" style="margin-top:4px"><span><span class="k">来自</span><b>${esc(s.hospital || '没认出院名')}</b></span>${date('sampled')}${date('reported')}</div>
+    <div class="who-line">${secret('name', '姓名')}<span><span class="k">性别年龄</span>${edit ? open1('sex') + open1('age') : `<b>${esc(p.sex || '')} ${esc(p.age || '')}</b>`}</span>${secret('id', '号码')}${secret('phone', '电话')}</div>
+    <div class="who-line" style="margin-top:4px"><span><span class="k">来自</span>${edit ? `<button class="cell plain ${isOpen('date', 'hospital') ? 'look' : ''}" data-at="date|hospital">${esc(s.hospital || '没认出院名')}</button>` : `<b>${esc(s.hospital || '没认出院名')}</b>`}</span>${date('sampled')}${date('reported')}</div>
     <div id="focus"></div>
     <table><thead><tr><th style="width:36%">项目</th><th>结果</th><th>单位</th><th>参考范围</th><th>比范围</th></tr></thead><tbody>
     ${groups.map((g, i) => g.length ? `<tr class="group"><td colspan="5">${names[i]}（${g.length} 行）</td></tr>` + g.map(r => `<tr>${FIELDS.map(k => cell(r, k)).join('')}<td><span class="${(LEVEL[r.level] || [''])[0]}">${(LEVEL[r.level] || ['', '—'])[1]}</span></td></tr>`).join('') : '').join('')}
@@ -223,12 +231,7 @@ function drawSide() {
     <p class="muted">「比范围」只是把结果和单子上印的参考范围比高低，不是诊断。识别用了 ${esc(s.seconds)} 秒${s.asked_model ? `，有 ${s.asked_model} 行问过本机大模型` : ''}。</p>
     <div id="summary"></div>`;
   $('#side').querySelectorAll('[data-at]').forEach(b => { b.onclick = () => select(b.dataset.at.split('|')); });
-  $('#side').querySelectorAll('[data-reveal]').forEach(b => { b.onclick = tryDo(async () => {
-    const why = await ask(`看${{ name: '姓名', id: '号码', phone: '电话' }[b.dataset.reveal]}明文`, '请写明原因，这一次会记进操作记录。', '看', { placeholder: '例如：核对病人身份' });
-    if (why === null) return;
-    const r = await api('POST', `/api/reports/${S.id}/reveal`, { what: b.dataset.reveal, reason: why });
-    $('#p-' + b.dataset.reveal).textContent = r.text; b.remove();
-  }); });
+  $('#side').querySelectorAll('[data-reveal]').forEach(b => { b.onclick = tryDo(async () => { if (await reveal(FIELD_NAME[b.dataset.reveal], [b.dataset.reveal])) drawSide(); }); });
   if ($('#add')) $('#add').onclick = tryDo(async () => { await touch({ do: 'add_row' }); select([S.sheet.rows.at(-1).id, 'item']); });
   drawFocus();
   if (['已写入', '已存成文件'].includes(s.status) && can('summary')) drawSummary();
@@ -246,13 +249,15 @@ function drawFocus() {
   const box = $('#focus'), f = fieldOf(S.at), q = queue();
   if (!box) return;
   if (!f) { box.innerHTML = q.length ? '' : canEdit() ? '<p class="said good" style="margin-top:12px">要看的都看完了。核对好病人身份，就可以交给复核。</p>' : ''; return; }
-  const [rid, k] = S.at, r = rid === 'date' || rid === 'gap' ? null : row(rid), open = isOpen(rid, k);
+  const [rid, k] = S.at, r = ['date', 'gap', 'patient'].includes(rid) ? null : row(rid), open = isOpen(rid, k);
+  const hidden = rid === 'patient' && ['name', 'id', 'phone'].includes(k) && !(k in S.clear);   // 要先写原因看到明文，才能核对
   const why = (f.why || []).map(w => S.words.why[w] || w).join('；');
   const i = q.findIndex(o => o[0] === rid && String(o[1]) === String(k));
-  const title = rid === 'gap' ? '这里可能漏了一行' : rid === 'date' ? FIELD_NAME[k] : `${valueText('item', r.fields.item)} 的${FIELD_NAME[k]}`;
+  const title = rid === 'gap' ? '这里可能漏了一行' : rid === 'date' || rid === 'patient' ? FIELD_NAME[k] : `${valueText('item', r.fields.item)} 的${FIELD_NAME[k]}`;
   let input = '';
-  if (canEdit() && rid !== 'gap') {
-    if (k === 'item') input = `<select id="val" aria-label="项目"><option value="">请选择项目</option>${S.words.items.map(it => `<option value="${esc(it.code)}" ${it.code === f.value ? 'selected' : ''}>${esc(it.zh)}（${esc(it.code)}）</option>`).join('')}</select>`;
+  if (canEdit() && rid !== 'gap' && !hidden) {
+    if (rid === 'patient') input = `<input type="text" id="val" aria-label="${FIELD_NAME[k]}" autocomplete="off" value="${esc(S.clear[k] ?? S.sheet.patient[k] ?? '')}">`;
+    else if (k === 'item') input = `<select id="val" aria-label="项目"><option value="">请选择项目</option>${S.words.items.map(it => `<option value="${esc(it.code)}" ${it.code === f.value ? 'selected' : ''}>${esc(it.zh)}（${esc(it.code)}）</option>`).join('')}</select>`;
     else if (k === 'unit') {
       const first = S.words.items.find(it => it.code === r.code)?.units || [], all = [...first, ...S.words.units.filter(u => !first.includes(u))];
       input = `<select id="val" aria-label="单位">${f.value == null ? '<option value="?">请选择单位</option>' : ''}${all.map(u => `<option value="${esc(u || '（无）')}" ${u === f.value ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>`;
@@ -262,12 +267,14 @@ function drawFocus() {
     <canvas id="crop" aria-label="原图这一格放大"></canvas>
     ${why ? `<p class="why">${esc(why)}</p>` : rid === 'gap' ? '<p class="why">行距忽然变大，中间可能有一行没认出来。没有漏就点"没错"，漏了就在下面加一行。</p>' : ''}
     ${f.text && rid !== 'gap' ? `<p class="muted">机器读到的原文：${esc(f.text)}</p>` : ''}
-    ${canEdit() ? `<div class="fix">${input}<button class="main" id="ok">${open ? '没错，下一处' : '确定'}</button>${r ? '<button id="drop-row">这一行不是检验项目，删掉</button>' : ''}</div><p class="muted">改了数再按回车，就按改后的存；没改直接回车，表示原来的没错。</p>` : ''}</div>`;
+    ${canEdit() && hidden ? `<div class="fix"><button class="main" id="show">写原因，看明文再核对</button></div>` : canEdit() ? `<div class="fix">${input}<button class="main" id="ok">${open ? '没错，下一处' : '确定'}</button>${r ? '<button id="drop-row">这一行不是检验项目，删掉</button>' : ''}</div><p class="muted">改了数再按回车，就按改后的存；没改直接回车，表示原来的没错。</p>` : ''}</div>`;
   drawCrop();
   if (!canEdit()) return;
+  if (hidden) { $('#show').onclick = tryDo(async () => { const at = S.at; if (await reveal(FIELD_NAME[k], [k, 'image'])) { draw(); select(at); } }); return; }
   const val = $('#val'), was = val?.value;
   const go = tryDo(async () => {
     const changed = val && val.value !== was;
+    if (rid === 'patient' && changed && k in S.clear) S.clear[k] = val.value.trim();
     await touch(rid === 'gap' ? { gap: k, do: 'ok' } : { row: rid, field: k, do: changed ? 'edit' : 'ok', value: val?.value });
     if (changed && isOpen(rid, k)) { toast('改后的数还有疑问，请再看一眼'); return select(S.at); }
     const next = queue()[0];

@@ -7,6 +7,7 @@
 """
 import datetime
 import random
+import re
 import uuid
 
 from . import checks, fhir, names, parse, pipeline, privacy, report, roles, server, summary
@@ -14,6 +15,9 @@ from . import checks, fhir, names, parse, pipeline, privacy, report, roles, serv
 SPOT_CHECKS = 2   # 每张随机抽两处"没提醒"的结果也让人看，用来估计悄悄读错有多少
 checks.WHY['spot'] = '随机抽查：机器觉得没问题，请也对一眼'
 checks.WHY['human'] = '人工补的一行'
+checks.WHY['who_missing'] = '没读到姓名，请看原图补上'
+checks.WHY['hospital'] = '院名没认准，请对着原图看一眼'
+PATIENT = ('name', 'sex', 'age', 'id', 'phone')
 
 
 class No(Exception):
@@ -57,7 +61,8 @@ class Workflow:
         data = {
             'rows': rep['rows'], 'dates': rep['dates'], 'gaps': [{'poly': g['poly'], 'seen': None} for g in rep['gaps']],
             'pii': [{'type': p['type'], 'poly': p['poly']} for p in rep['pii']],
-            'patient_box': {k: f['poly'] for k, f in rep['patient'].items()}, 'patient_look': [k for k, f in rep['patient'].items() if f['why']],
+            # 病人信息只存"要不要看、在图上哪里"，内容在另一张表里
+            'patient': {k: {'why': list(f['why']), 'poly': f['poly'], 'seen': None} for k, f in rep['patient'].items()},
             'prints_arrows': rep['prints_arrows'], 'hospital': rep['hospital'], 'kind': rep['kind'], 'advice': rep['advice'],
             'seconds': rep.get('seconds'), 'asked_model': rep['asked'], 'edits': [], 'spots': []}
         for r in data['rows']:
@@ -70,8 +75,12 @@ class Workflow:
         for r in self.rng.sample(quiet, min(SPOT_CHECKS, len(quiet))):
             r['fields']['result']['why'].append('spot')
             data['spots'].append(r['id'])
-        key = self.store.person(rep['hospital'], who)
-        self.store.save(rid, status='待录入核对', data=data, person=key)
+        if not who.get('name'):
+            data['patient']['name'] = {'why': ['who_missing'], 'poly': None, 'seen': None}
+        if not rep['hospital']:
+            data['dates']['hospital'] = {'text': '', 'value': None, 'why': ['hospital'], 'poly': None}
+        self.store.set_patient(rid, rep['hospital'], who)
+        self.store.save(rid, status='待录入核对', data=data)
         self.store.log('程序', '-', '识别完成', rid, f"{len(data['rows'])} 行，{len(open_items(data))} 处要人看，{rep.get('seconds')} 秒")
 
     # ---- 录入：改和确认 ----
@@ -85,10 +94,17 @@ class Workflow:
         return row
 
     def touch(self, user, rid, what):
-        """处理一处：{'row','field','do':'ok'|'edit','value'}，或漏行提醒 {'gap':0,'do':'ok'}，或 {'do':'add_row'|'drop_row'}。"""
+        """处理一处：{'row','field','do':'ok'|'edit','value'}，或漏行提醒 {'gap':0,'do':'ok'}，或 {'do':'add_row'|'drop_row'}。
+        row 是行号；日期和院名用 'date'，病人信息用 'patient'。"""
+        with self.store.lock:   # 读出来、改、存回去，中间不让别的请求插进来
+            return self._touch(user, rid, what)
+
+    def _touch(self, user, rid, what):
         row = self._open(user, rid, 'edit', '待录入核对', '复核退回')
         d, do, me = row['data'], what.get('do'), user['name']
-        if 'gap' in what:
+        if what.get('row') == 'patient':
+            self._touch_patient(user, rid, d, what)
+        elif 'gap' in what:
             d['gaps'][int(what['gap'])]['seen'] = me
         elif do == 'add_row':
             n = 1 + max([int(r['id'][1:]) for r in d['rows']] or [0])
@@ -101,6 +117,8 @@ class Workflow:
             self.store.log(me, user['role'], '删掉一行', rid, r['id'])
         else:
             box = d['dates'] if what['row'] == 'date' else self._row(d, what['row'])['fields']
+            if what['field'] == 'hospital':
+                box.setdefault('hospital', {'text': d['hospital'] or '', 'value': d['hospital'] or None, 'why': [], 'poly': None})
             f = box[what['field']]
             if do == 'ok':
                 if f['value'] is None and what['field'] != 'ref':
@@ -121,6 +139,25 @@ class Workflow:
         self.store.save(rid, data=d)
         return d
 
+    def _touch_patient(self, user, rid, d, what):
+        """改病人信息。明文只进病人表，操作记录里只写改了哪一项。"""
+        k, who = what.get('field'), self.store.who(rid)
+        if k not in PATIENT:
+            raise No('不认识的内容')
+        f = d['patient'].setdefault(k, {'why': [], 'poly': None, 'seen': None})
+        if what.get('do') == 'edit':
+            text = str(what.get('value', '')).strip()
+            good = {'name': r'[\w·.\- ]{2,30}', 'sex': '[男女]', 'age': r'\d{1,3}(岁|月|天)?', 'id': r'[0-9A-Za-z\-]{4,24}', 'phone': r'[\d\-]{7,15}'}[k]
+            if not re.fullmatch(good, text):
+                raise No({'name': '请写病人的姓名', 'sex': '性别请写男或女', 'age': '年龄请写成 45岁', 'id': '号码请写数字或字母', 'phone': '电话请写数字'}[k])
+            if text != who.get(k):
+                self.store.set_patient(rid, d.get('hospital'), {**who, k: text})
+                self.store.log(user['name'], user['role'], '改病人信息', rid, {'name': '姓名', 'sex': '性别', 'age': '年龄', 'id': '号码', 'phone': '电话'}[k])
+                f['edited'] = True
+        elif not who.get(k):
+            raise No('这一项还是空的，请填上再确认')
+        f['seen'] = user['name']
+
     @staticmethod
     def _row(d, rid):
         for r in d['rows']:
@@ -130,7 +167,11 @@ class Workflow:
 
     def _set(self, d, what, f):
         text, field = str(what.get('value', '')).strip(), what['field']
-        if what['row'] == 'date':
+        if field == 'hospital':
+            if len(text) < 3:
+                raise No('请写出单子上的医院名')
+            f['value'] = d['hospital'] = text
+        elif what['row'] == 'date':
             got = parse.date(text)
             if not got:
                 raise No('日期请写成 2026-11-04 07:34 这样')
@@ -164,14 +205,17 @@ class Workflow:
 
     def _recheck(self, d):
         """人改过以后，把检查重做一遍：人也会敲错。已经确认过、又没有新问题的不再打扰。"""
-        old = {(r['id'], k): list(f['why']) for r in d['rows'] for k, f in r['fields'].items()}
+        every = [f for r in d['rows'] for f in r['fields'].values()] + list(d['dates'].values())
+        old = [set(f['why']) for f in every]
+        hospital = d['dates'].pop('hospital', None)
         pipeline.clear_checks(d)
         checks.check_all(d, self.today())
-        for r in d['rows']:
-            for k, f in r['fields'].items():
-                f['why'] = list(dict.fromkeys(f['why']))
-                if set(f['why']) - set(old[(r['id'], k)]):
-                    f['seen'] = None
+        if hospital:
+            d['dates']['hospital'] = hospital
+        for f, before in zip(every, old):
+            f['why'] = list(dict.fromkeys(f['why']))
+            if set(f['why']) - before:
+                f['seen'] = None
 
     def hand_over(self, user, rid, same_person):
         row = self._open(user, rid, 'hand_over', '待录入核对', '复核退回')
@@ -234,8 +278,8 @@ class Workflow:
         d = row['data']
         rows = [{'code': r['code'], 'op': r['fields']['result'].get('op', ''), 'value': r['fields']['result']['value'], 'unit': r['fields']['unit']['value'],
                  'low': r['fields']['ref'].get('low'), 'high': r['fields']['ref'].get('high'), 'level': r.get('level'), 'name': names.BY_CODE[r['code']]['zh']} for r in d['rows']]
-        return {'hospital': d['hospital'] or '外院（单子上没认出院名）', 'kind': d['kind'], 'patient': self.store.who(row['person']),
-                'dates': {k: f['value'] for k, f in d['dates'].items()}, 'rows': rows}
+        return {'hospital': d['hospital'] or '外院（单子上没认出院名）', 'kind': d['kind'], 'patient': self.store.who(rid),
+                'dates': {k: d['dates'][k]['value'] for k in ('sampled', 'reported')}, 'rows': rows}
 
     def summary(self, user, rid, confirm=False):
         """中英文摘要：固定句式，数字都来自确认过的录入单。确认后只在本机记一笔，不真的发消息。"""
@@ -250,7 +294,7 @@ class Workflow:
 
     # ---- 个人信息 ----
     def _pii(self, rid):
-        who = self.store.who(self.store.get(rid)['person'] or '')
+        who = self.store.who(rid)
         return [{'type': k, 'text': who[k]} for k in ('name', 'id', 'phone') if who.get(k)]
 
     def reveal(self, user, rid, what, reason):
@@ -261,7 +305,7 @@ class Workflow:
         if len(reason) < 4:
             raise No('请写明为什么要看，至少四个字')
         self.store.log(user['name'], user['role'], '看明文', rid, f"{ {'name': '姓名', 'id': '证件号', 'phone': '电话', 'image': '原图'}[what] }；原因：{reason}")
-        return None if what == 'image' else self.store.who(self.store.get(rid)['person']).get(what)
+        return None if what == 'image' else self.store.who(rid).get(what)
 
     def forget(self, user, key, reason):
         need(user, 'delete')
@@ -301,6 +345,7 @@ def open_items(d):
     """还没处理的地方。"""
     out = [[r['id'], k] for r in d.get('rows', []) for k, f in r['fields'].items() if f['why'] and not f.get('seen')]
     out += [['date', k] for k, f in d.get('dates', {}).items() if f['why'] and not f.get('seen')]
+    out += [['patient', k] for k, f in d.get('patient', {}).items() if f['why'] and not f.get('seen')]
     out += [['gap', i] for i, g in enumerate(d.get('gaps', [])) if not g['seen']]
     return out
 
@@ -313,5 +358,5 @@ def view(store_row, who):
         return {'id': store_row['id'], 'status': store_row['status'], 'advice': d['advice'], 'rows': [], 'patient': {}}
     order = [r['id'] for r in report.in_reading_order(d)] if d.get('rows') else []
     return {'id': store_row['id'], 'status': store_row['status'], 'created_by': store_row['created_by'], 'entered_by': store_row['entered_by'], 'reviewed_by': store_row['reviewed_by'],
-            'note': store_row['note'], 'patient': masked, 'patient_box': d.get('patient_box', {}), 'patient_look': d.get('patient_look', []), 'hospital': d.get('hospital'), 'kind': d.get('kind'), 'advice': d.get('advice', []),
+            'note': store_row['note'], 'patient': masked, 'patient_fields': d.get('patient', {}), 'hospital': d.get('hospital'), 'kind': d.get('kind'), 'advice': d.get('advice', []),
             'rows': d.get('rows', []), 'dates': d.get('dates', {}), 'gaps': d.get('gaps', []), 'order': order, 'open': open_items(d), 'seconds': d.get('seconds'), 'asked_model': d.get('asked_model', 0)}

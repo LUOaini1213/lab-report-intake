@@ -62,17 +62,27 @@ def test_no_arrow_warning_when_the_sheet_prints_none(build):
 
 def test_arrow_glued_to_the_number_is_not_a_one(build):
     """98↓ 读成 981，三遍都一样、把握很高，只有末尾那个空露了馅。"""
-    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '981', 'last_gap': .5}, (9, 3): ' '})))['PLT']
+    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '981', 'gaps': [.1, .5]}, (9, 3): ' '})))['PLT']
     assert f['fields']['result']['value'] == '98' and f['fields']['result']['why'] == ['tail_arrow'] and f['flag'] == '?'
-    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '181', 'last_gap': .15}, (9, 3): ' '})))['PLT']
+    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '181', 'gaps': [.1, .15]}, (9, 3): ' '})))['PLT']
     assert f['fields']['result']['value'] == '181' and not f['fields']['result']['why']
-    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '211', 'last_gap': .35}, (9, 3): ' '})))['PLT']   # 两个 1 本来就隔得开些
+    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '211', 'gaps': [.1, .35]}, (9, 3): ' '})))['PLT']   # 两个 1 本来就隔得开些
     assert f['fields']['result']['value'] == '211' and not f['fields']['result']['why']
+
+
+def test_arrow_in_front_of_the_number_is_not_a_one(build):
+    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '198', 'gaps': [.6, .1]}, (9, 3): ' '})))['PLT']['fields']['result']
+    assert f['value'] == '98' and f['why'] == ['tail_arrow']
+    f = by_code(build(sheet_tokens(change={(9, 2): {'text': '198', 'gaps': [.2, .1]}, (9, 3): ' '})))['PLT']['fields']['result']
+    assert f['value'] == '198' and not f['why']
+    # 11 开头的数本来就空得开：在范围里就不动它，不在范围里才怀疑
+    f = by_code(build(sheet_tokens(change={(4, 2): {'text': '119', 'gaps': [.6, .1]}}), use_arithmetic=False))['HGB']['fields']['result']
+    assert f['value'] == '119' and not f['why']
 
 
 def test_one_smudged_arrow_means_the_sheet_prints_arrows(build):
     """有一个箭头糊成了 1，说明这张单子是印箭头的；别的偏高偏低却没看到箭头，也要看。"""
-    rep = build(sheet_tokens(change={(9, 2): {'text': '981', 'last_gap': .5}, (9, 3): ' ', (0, 2): '16.00'}))
+    rep = build(sheet_tokens(change={(9, 2): {'text': '981', 'gaps': [.1, .5]}, (9, 3): ' ', (0, 2): '16.00'}))
     assert 'no_arrow' in why(rep, 'WBC')
 
 

@@ -308,6 +308,53 @@ def test_missing_row_can_be_added(desk):
     assert len(desk.sheet(rid)['rows']) == 10
 
 
+def test_patient_details_can_be_corrected(desk, fake):
+    """姓名读错了要能改；改的内容不进操作记录；写进系统的是改后的。"""
+    rid = desk.upload()
+    touch = lambda **b: desk.entry.post(f'/api/reports/{rid}/touch', json={'row': 'patient', 'do': 'edit', **b})
+    assert touch(field='name', value='张').status_code == 400
+    assert touch(field='sex', value='不详').status_code == 400
+    s = touch(field='name', value='章样例').json()
+    assert s['patient']['name'] == '章**' and '章样例' not in json.dumps(s, ensure_ascii=False)
+    log = json.dumps(desk.store.audit(), ensure_ascii=False)
+    assert '改病人信息' in log and '章样例' not in log
+    desk.look_all(rid)
+    desk.entry.post(f'/api/reports/{rid}/hand_over', json={'same_person': True})
+    desk.review.post(f'/api/reports/{rid}/submit')
+    assert [r['name'][0]['text'] for r in fake.store.values() if r['resourceType'] == 'Patient'] == ['章样例']
+
+
+def test_sheet_without_a_name_cannot_slip_through(desk):
+    rid = desk.upload()
+    d = desk.store.get(rid)['data']
+    d['patient']['name'] = {'why': ['who_missing'], 'poly': None, 'seen': None}
+    desk.store.save(rid, data=d)
+    desk.store.set_patient(rid, '某医院', {})
+    assert ['patient', 'name'] in desk.sheet(rid)['open']
+    assert desk.entry.post(f'/api/reports/{rid}/touch', json={'row': 'patient', 'field': 'name', 'do': 'ok'}).status_code == 400
+    s = desk.entry.post(f'/api/reports/{rid}/touch', json={'row': 'patient', 'field': 'name', 'do': 'edit', 'value': '王演示'}).json()
+    assert ['patient', 'name'] not in s['open']
+
+
+def test_two_unnamed_patients_are_not_mixed_up(desk):
+    """两张单子都没读出是谁，不能并成一个人；改了一张的姓名，另一张不能跟着变。"""
+    a, b = desk.upload(), desk.upload(shade=90)
+    for rid in (a, b):
+        desk.store.set_patient(rid, '示例市虚构第一人民医院', {})
+    assert len(desk.store.people()) == 2
+    for rid in (a, b):
+        desk.store.set_patient(rid, '示例市虚构第一人民医院', {'name': '张样例', 'id': '0000123456'})
+    assert len(desk.store.people()) == 1            # 同一家医院同一个号码，才算同一个人
+    desk.store.set_patient(b, '示例市虚构第一人民医院', {'name': '李测试', 'id': '0000123456'})
+    assert desk.store.who(a)['name'] == '张样例'
+
+
+def test_hospital_name_can_be_corrected(desk, fake):
+    rid = desk.upload()
+    s = desk.entry.post(f'/api/reports/{rid}/touch', json={'row': 'date', 'field': 'hospital', 'do': 'edit', 'value': '样张市虚构中心医院'})
+    assert s.status_code == 200 and s.json()['hospital'] == '样张市虚构中心医院'
+
+
 def test_timestamps_have_a_zone(desk):
     desk.upload()
     assert datetime.datetime.fromisoformat(desk.store.audit()[0]['at']).tzinfo

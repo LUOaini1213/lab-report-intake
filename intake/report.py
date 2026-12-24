@@ -46,12 +46,23 @@ def pen_marks(f, piece):
         f['why'].append('uneven')
 
 
-def arrow_read_as_one(p):
-    """末尾的 1 其实是箭头吗：看它和前一位隔开多远（见 evidence.last_gap）。"""
-    gap = p.token.get('last_gap')
-    if gap is None or p.kind != 'number' or not p.whole or len(p.text) < 2 or p.text[-2] == '.':
-        return False
-    return gap > (.42 if p.text.endswith('11') else .3)   # 两个 1 连着时，本来就隔得开一些
+def arrow_read_as_one(piece, f, ref):
+    """数字头上或末尾的 1 其实是箭头吗：看它和旁边的数字空开多远（见 evidence.edge_gaps）。是就去掉，并标"要人看"。
+
+    两个 1 连着（11.9、2.11）本来就空得开，量不准：数值在参考范围里就当它没事，不在范围里才当箭头处理。
+    """
+    first, last = piece.token.get('gaps', (0, 0))
+    v = f.get('value')
+    if not piece.whole or piece.kind != 'number' or not v or len(v) < 2:
+        return
+    inside = checks.level(v, ref.get('low'), ref.get('high')) == 'N'
+    if v[-1] == '1' and v[-2] != '.' and last > .3 and (v[-2] != '1' or last > .42 and not inside):
+        f['value'] = v[:-1]
+    elif v[0] == '1' and v[1] != '.' and first > .38 and (v[1] != '1' or not inside):
+        f['value'] = v[1:]
+    else:
+        return
+    f['why'].append('tail_arrow')
 
 
 def result_field(cell):
@@ -62,9 +73,6 @@ def result_field(cell):
     norm = lambda s: (lambda v: v and (v[0], parse.number(v[1])))(parse.value(s))
     f = base_field(p, 'result', norm)
     op, digits, sure = parse.value(p.text)
-    if arrow_read_as_one(p):
-        digits = digits[:-1]
-        f['why'].append('tail_arrow')
     f.update(op=op, value=digits)
     if not sure:
         f['why'].append('repaired')
@@ -215,10 +223,13 @@ def build(evidence, today=None, use_arithmetic=True, use_second_read=True):
         unit = unit_field(r.get('unit', []), code)
         if code is None and unit['value'] and unit_guess != unit['value']:
             item, code = item_field(r, unit['value'])
-        result = result_field(r.get('result', []))
+        result, ref = result_field(r.get('result', [])), ref_field(r.get('ref', []))
+        first = next((p for p in r.get('result', []) if p.kind in ('number', 'bound')), None)
+        if first:
+            arrow_read_as_one(first, result, ref)
         mark = ''.join(sorted({parse.ARROWS.get(p.text, '?') for p in r.get('flag', []) + [q for q in r.get('result', []) if q.kind == 'arrow']})) or '?' * ('tail_arrow' in result['why'])
         row = {'id': f'r{n}', 'block': r['block'], 'y': round(r['y'], 1), 'code': code, 'flag': mark if mark in ('H', 'L') else '?' if mark else '',
-               'fields': {'item': item, 'result': result, 'unit': unit, 'ref': ref_field(r.get('ref', []))}}
+               'fields': {'item': item, 'result': result, 'unit': unit, 'ref': ref}}
         if not header_found:
             row['fields']['result']['why'].append('extra_text')
         rows.append(row)

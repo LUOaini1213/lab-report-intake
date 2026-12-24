@@ -55,22 +55,24 @@ def uneven(gray_crop):
     return round(hs[-1] / hs[len(hs) // 2], 3) if len(hs) >= 3 else 1.0
 
 
-def last_gap(gray_crop):
-    """最后一笔和前面隔开多远（除以字高）。
+def edge_gaps(gray_crop):
+    """第一笔后面、最后一笔前面，各空开多远（除以字高）。
 
-    数字后面紧跟着的小箭头，照片一糊就会被认成 1："21.3↓"读成"21.31"，而且读三遍都一样。
-    真的 1 和前一位挨得近（0 到 0.25），箭头前面有个空（0.35 以上），量一下就分得出来。
+    紧挨着数字的小箭头，照片一糊就会被认成 1："21.3↓"读成"21.31"，"↑51.6"读成"151.6"，而且读三遍都一样。
+    真的 1 和旁边的数字挨得近（不到 0.28），箭头和数字之间有个空（0.35 以上），量一下就分得出来。
     """
     big = cv2.resize(gray_crop, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
     m = _dark(big)
     lines = np.where(m.any(axis=1))[0]
     if not len(lines):
-        return 0.0
+        return [0.0, 0.0]
     high = lines[-1] - lines[0] + 1
     inked = np.r_[False, m.sum(axis=0) >= max(1, .04 * high), False]
     edges = np.flatnonzero(np.diff(inked.astype(np.int8)))
     runs = [(a, b) for a, b in zip(edges[::2], edges[1::2]) if b - a >= 2]
-    return round(float((runs[-1][0] - runs[-2][1]) / high), 3) if len(runs) > 1 else 0.0
+    if len(runs) < 2:
+        return [0.0, 0.0]
+    return [round(float((runs[1][0] - runs[0][1]) / high), 3), round(float((runs[-1][0] - runs[-2][1]) / high), 3)]
 
 
 def small_power(gray_crop):
@@ -111,8 +113,8 @@ def gather(img):
             continue
         own = ocr.crop(gray, box, pad=.06)
         t['strike'], t['uneven'] = strike(own), uneven(own)
-        if re.search(r'\d[1lI|]$', clean(t['text'])):
-            t['last_gap'] = last_gap(own)
+        if re.search(r'^[1lI|]\d|\d[1lI|]$', clean(t['text'])):
+            t['gaps'] = edge_gaps(own)
         # 第二遍：看没去影子、没去颜色的原样，四周多留一点；第三遍：横向拉宽四分之一再读
         second = ocr.crop(plain, box, pad=.12)
         third = cv2.resize(own, None, fx=1.25, fy=1, interpolation=cv2.INTER_CUBIC)

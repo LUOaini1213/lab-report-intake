@@ -1,6 +1,7 @@
 """数据只存在本机的一个 SQLite 文件里。
 
-- 个人信息单独一张表，和检验结果分开；按人删除时，图片、结果、个人信息一起删，磁盘上也擦掉。
+- 个人信息单独一张表，和检验结果分开，每张单子各记各的，不会因为号码认错就串到别人名下；
+  按人删除时，图片、结果、个人信息一起删，磁盘上也擦掉。
 - 每个动作记一条操作记录，前后相连：每条都带上一条的指纹，用本机密钥算出自己的指纹。
   改、删、插任何一条，后面就全对不上。只删掉最后几条，靠"抄在别处的末尾指纹"能查出来。
 """
@@ -14,9 +15,9 @@ import sqlite3
 import threading
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS people (key TEXT PRIMARY KEY, name TEXT, sex TEXT, age TEXT, id_no TEXT, phone TEXT);
+CREATE TABLE IF NOT EXISTS patients (report TEXT PRIMARY KEY, person TEXT, name TEXT, sex TEXT, age TEXT, id TEXT, phone TEXT);
 CREATE TABLE IF NOT EXISTS reports (
-  id TEXT PRIMARY KEY, person TEXT REFERENCES people(key), status TEXT NOT NULL, created_at TEXT, created_by TEXT,
+  id TEXT PRIMARY KEY, status TEXT NOT NULL, created_at TEXT, created_by TEXT,
   entered_by TEXT, entered_at TEXT, reviewed_by TEXT, reviewed_at TEXT, image BLOB, image_sha TEXT, data TEXT, fhir TEXT, note TEXT, summary TEXT);
 CREATE TABLE IF NOT EXISTS audit (seq INTEGER PRIMARY KEY, at TEXT, actor TEXT, role TEXT, action TEXT, target TEXT, detail TEXT, prev TEXT, mark TEXT);
 """
@@ -40,7 +41,6 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.db.execute('PRAGMA secure_delete=ON')
         self.db.execute('PRAGMA journal_mode=DELETE')
-        self.db.execute('PRAGMA foreign_keys=ON')
         self.db.executescript(SCHEMA)
 
     # ---- 检验单 ----
@@ -54,14 +54,14 @@ class Store:
                             (rid, '识别中', now(), actor, image, sha, '{}'))
         return rid, True
 
-    def person(self, hospital, patient):
-        """同一家医院的同一个号码算同一个人；没有号码就用姓名加电话。键里不含明文。"""
-        raw = '|'.join([hospital or '', patient.get('id') or (patient.get('name') or '') + (patient.get('phone') or '')])
+    def set_patient(self, rid, hospital, patient):
+        """记下这张单子上的病人。同一家医院的同一个号码（没有号码就用姓名加电话）归成同一个人；
+        什么都没读到就单独算一个人，不能把两个没读出名字的病人并到一起。钥匙里不含明文。"""
+        who = patient.get('id') or ((patient.get('name') or '') + patient['phone'] if patient.get('phone') and patient.get('name') else None)
+        raw = f'{hospital}|{who}' if who else f'only|{rid}'
         key = hmac.new(self.secret, raw.encode(), hashlib.sha256).hexdigest()[:16]
         with self.lock:
-            self.db.execute('INSERT INTO people VALUES(?,?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET name=excluded.name, sex=excluded.sex, age=excluded.age, id_no=excluded.id_no, phone=excluded.phone',
-                            (key, patient.get('name'), patient.get('sex'), patient.get('age'), patient.get('id'), patient.get('phone')))
-        return key
+            self.db.execute('INSERT OR REPLACE INTO patients VALUES(?,?,?,?,?,?,?)', (rid, key, *(patient.get(k) for k in ('name', 'sex', 'age', 'id', 'phone'))))
 
     def save(self, rid, **cols):
         cols = {k: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v for k, v in cols.items()}
@@ -75,23 +75,24 @@ class Store:
 
     def listing(self):
         with self.lock:
-            rows = self.db.execute('SELECT r.id, r.status, r.created_at, r.created_by, r.entered_by, r.reviewed_by, r.reviewed_at, r.data, r.note, p.name FROM reports r LEFT JOIN people p ON p.key=r.person ORDER BY r.created_at DESC, r.rowid DESC').fetchall()
+            rows = self.db.execute('SELECT r.id, r.status, r.created_at, r.created_by, r.entered_by, r.reviewed_by, r.reviewed_at, r.data, r.note, p.name FROM reports r LEFT JOIN patients p ON p.report=r.id ORDER BY r.created_at DESC, r.rowid DESC').fetchall()
         return [dict(r) | {'data': json.loads(r['data'])} for r in rows]
 
-    def who(self, key):
+    def who(self, rid):
+        """这张单子上的病人，明文。"""
         with self.lock:
-            r = self.db.execute('SELECT * FROM people WHERE key=?', (key,)).fetchone()
-        return {'name': r['name'], 'sex': r['sex'], 'age': r['age'], 'id': r['id_no'], 'phone': r['phone']} if r else {}
+            r = self.db.execute('SELECT name, sex, age, id, phone FROM patients WHERE report=?', (rid,)).fetchone()
+        return dict(r) if r else {}
 
     def people(self):
         with self.lock:
-            return [dict(r) for r in self.db.execute('SELECT p.key, p.name, p.id_no, COUNT(r.id) n FROM people p LEFT JOIN reports r ON r.person=p.key GROUP BY p.key ORDER BY p.rowid')]
+            return [dict(r) for r in self.db.execute('SELECT person key, MAX(name) name, MAX(id) id_no, COUNT(*) n FROM patients GROUP BY person ORDER BY MIN(rowid)')]
 
     def forget(self, key):
         """按人删除：个人信息、图片、识别结果、存着的 FHIR 文件全删，然后把空出来的磁盘页擦掉。操作记录留下，里面没有个人信息。"""
         with self.lock:
-            n = self.db.execute('DELETE FROM reports WHERE person=?', (key,)).rowcount
-            gone = self.db.execute('DELETE FROM people WHERE key=?', (key,)).rowcount
+            n = self.db.execute('DELETE FROM reports WHERE id IN (SELECT report FROM patients WHERE person=?)', (key,)).rowcount
+            gone = self.db.execute('DELETE FROM patients WHERE person=?', (key,)).rowcount
             self.db.execute('VACUUM')
         return n if gone else None
 

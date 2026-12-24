@@ -19,6 +19,8 @@
 
   function edit(s, b) {
     const text = String(b.value ?? '').trim();
+    if (b.field === 'hospital') { text.length > 2 || no('请写出单子上的医院名'); s.hospital = text; return; }
+    if (b.row === 'patient') no('演示网页里不改病人信息，真应用可以');
     if (b.row === 'date') { /^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(text) || no('日期请写成 2026-11-04 07:34 这样'); Object.assign(s.dates[b.field], { value: text, why: [], seen: me.name, edited: true }); return; }
     const r = s.rows.find(x => x.id === b.row), f = r.fields[b.field];
     if (b.field === 'result') { const m = text.match(NUM) || no('结果要写成数字，比如 5.23 或 <0.5'); f.op = m[1]; f.value = m[2]; }

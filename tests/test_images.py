@@ -100,8 +100,9 @@ def test_arrow_after_a_number_stands_apart():
     cv2.putText(one, '21.31', (10, 44), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (20, 20, 20), 2, cv2.LINE_AA)
     cv2.putText(arrow, '21.3', (10, 44), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (20, 20, 20), 2, cv2.LINE_AA)
     cv2.line(arrow, (112, 18), (112, 44), (20, 20, 20), 3, cv2.LINE_AA)
-    assert evidence.last_gap(gray(one)) < .3 < .38 < evidence.last_gap(gray(arrow))
-    assert evidence.last_gap(np.full((30, 60), 250, np.uint8)) == 0
+    assert evidence.edge_gaps(gray(one))[1] < .3 < .38 < evidence.edge_gaps(gray(arrow))[1]
+    assert evidence.edge_gaps(gray(arrow[:, ::-1]))[0] > .38
+    assert evidence.edge_gaps(np.full((30, 60), 250, np.uint8)) == [0, 0]
 
 
 def test_small_power_is_cut_out():
