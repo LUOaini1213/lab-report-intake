@@ -27,6 +27,7 @@ def test_plain_words_in_the_readme():
     text = (ROOT / 'README.md').read_text(encoding='utf-8')
     chinese = re.sub('<!--.*?-->', '', text.split('## English summary')[0])
     assert not re.findall('[→⇒➜]', chinese)
-    for short in ('FHIR', 'HAPI'):
+    assert 'OCR' not in chinese
+    for short in ('FHIR', 'HAPI', 'SQLite', 'Ollama'):
         first = chinese.index(short)
         assert re.search('[一-鿿]{4}', chinese[max(0, first - 20):first + 40]), short     # 旁边要有中文说明
