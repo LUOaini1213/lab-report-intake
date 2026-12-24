@@ -1831,7 +1831,7 @@
 {"image": "dev_021", "row": 7, "field": "unit", "want": "10^9/L", "ok": true, "look": true, "got": "10^9/L", "why": ["unit_guess"]}
 {"image": "dev_021", "row": 7, "field": "ref", "want": ["1.1", "3.2"], "ok": true, "look": false, "got": ["1.1", "3.2"], "why": []}
 {"image": "dev_021", "row": 8, "field": "item", "want": "MONO#", "ok": true, "look": false, "got": "MONO#", "why": []}
-{"image": "dev_021", "row": 8, "field": "result", "want": "0.42", "ok": true, "look": false, "got": "0.42", "why": []}
+{"image": "dev_021", "row": 8, "field": "result", "want": "0.42", "ok": true, "look": true, "got": "0.42", "why": ["uneven"]}
 {"image": "dev_021", "row": 8, "field": "unit", "want": "10^9/L", "ok": true, "look": true, "got": "10^9/L", "why": ["unit_guess"]}
 {"image": "dev_021", "row": 8, "field": "ref", "want": ["0.1", "0.6"], "ok": true, "look": false, "got": ["0.1", "0.6"], "why": []}
 {"image": "dev_021", "row": 9, "field": "item", "want": "EO#", "ok": true, "look": false, "got": "EO#", "why": []}
@@ -1843,7 +1843,7 @@
 {"image": "dev_021", "row": 10, "field": "unit", "want": "10^9/L", "ok": true, "look": true, "got": "10^9/L", "why": ["unit_guess"]}
 {"image": "dev_021", "row": 10, "field": "ref", "want": ["0.00", "0.06"], "ok": true, "look": false, "got": ["0.00", "0.06"], "why": []}
 {"image": "dev_021", "row": 11, "field": "item", "want": "RBC", "ok": true, "look": false, "got": "RBC", "why": []}
-{"image": "dev_021", "row": 11, "field": "result", "want": "4.72", "ok": true, "look": false, "got": "4.72", "why": []}
+{"image": "dev_021", "row": 11, "field": "result", "want": "4.72", "ok": true, "look": true, "got": "4.72", "why": ["uneven"]}
 {"image": "dev_021", "row": 11, "field": "unit", "want": "10^12/L", "ok": true, "look": true, "got": "10^12/L", "why": ["unit_guess"]}
 {"image": "dev_021", "row": 11, "field": "ref", "want": ["3.8", "5.1"], "ok": true, "look": false, "got": ["3.8", "5.1"], "why": []}
 {"image": "dev_021", "row": 12, "field": "item", "want": "HGB", "ok": true, "look": false, "got": "HGB", "why": []}
@@ -1851,7 +1851,7 @@
 {"image": "dev_021", "row": 12, "field": "unit", "want": "g/L", "ok": true, "look": false, "got": "g/L", "why": []}
 {"image": "dev_021", "row": 12, "field": "ref", "want": ["115", "150"], "ok": true, "look": false, "got": ["115", "150"], "why": []}
 {"image": "dev_021", "row": 13, "field": "item", "want": "HCT", "ok": true, "look": false, "got": "HCT", "why": []}
-{"image": "dev_021", "row": 13, "field": "result", "want": "43.6", "ok": true, "look": false, "got": "43.6", "why": []}
+{"image": "dev_021", "row": 13, "field": "result", "want": "43.6", "ok": true, "look": true, "got": "43.6", "why": ["uneven"]}
 {"image": "dev_021", "row": 13, "field": "unit", "want": "%", "ok": true, "look": false, "got": "%", "why": []}
 {"image": "dev_021", "row": 13, "field": "ref", "want": ["35.0", "45.0"], "ok": true, "look": false, "got": ["35.0", "45.0"], "why": []}
 {"image": "dev_021", "row": 14, "field": "item", "want": "MCV", "ok": true, "look": false, "got": "MCV", "why": []}
@@ -1871,7 +1871,7 @@
 {"image": "dev_021", "row": 17, "field": "unit", "want": "%", "ok": true, "look": false, "got": "%", "why": []}
 {"image": "dev_021", "row": 17, "field": "ref", "want": ["11.5", "14.5"], "ok": true, "look": false, "got": ["11.5", "14.5"], "why": []}
 {"image": "dev_021", "row": 18, "field": "item", "want": "RDW-SD", "ok": true, "look": false, "got": "RDW-SD", "why": []}
-{"image": "dev_021", "row": 18, "field": "result", "want": "45.0", "ok": true, "look": false, "got": "45.0", "why": []}
+{"image": "dev_021", "row": 18, "field": "result", "want": "45.0", "ok": true, "look": true, "got": "45.0", "why": ["uneven"]}
 {"image": "dev_021", "row": 18, "field": "unit", "want": "fL", "ok": true, "look": false, "got": "fL", "why": []}
 {"image": "dev_021", "row": 18, "field": "ref", "want": ["37.0", "54.0"], "ok": true, "look": false, "got": ["37.0", "54.0"], "why": []}
 {"image": "dev_021", "row": 19, "field": "item", "want": "PLT", "ok": true, "look": false, "got": "PLT", "why": []}
@@ -1949,7 +1949,7 @@
 {"image": "dev_022", "row": 12, "field": "unit", "want": "μmol/L", "ok": true, "look": false, "got": "μmol/L", "why": []}
 {"image": "dev_022", "row": 12, "field": "ref", "want": ["208", "428"], "ok": true, "look": false, "got": ["208", "428"], "why": []}
 {"image": "dev_022", "row": 13, "field": "item", "want": "GLU", "ok": true, "look": false, "got": "GLU", "why": []}
-{"image": "dev_022", "row": 13, "field": "result", "want": "4.75", "ok": true, "look": false, "got": "4.75", "why": []}
+{"image": "dev_022", "row": 13, "field": "result", "want": "4.75", "ok": true, "look": true, "got": "4.75", "why": ["uneven"]}
 {"image": "dev_022", "row": 13, "field": "unit", "want": "mmol/L", "ok": true, "look": false, "got": "mmol/L", "why": []}
 {"image": "dev_022", "row": 13, "field": "ref", "want": ["3.9", "6.1"], "ok": true, "look": false, "got": ["3.9", "6.1"], "why": []}
 {"image": "dev_022", "row": 14, "field": "item", "want": "TC", "ok": true, "look": false, "got": "TC", "why": []}
@@ -2557,7 +2557,7 @@
 {"image": "dev_028", "row": 20, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "dev_028", "row": 20, "field": "ref", "want": ["120", "250"], "ok": true, "look": false, "got": ["120", "250"], "why": []}
 {"image": "dev_028", "row": 21, "field": "item", "want": "CO2", "ok": true, "look": false, "got": "CO2", "why": []}
-{"image": "dev_028", "row": 21, "field": "result", "want": "22.4", "ok": true, "look": false, "got": "22.4", "why": []}
+{"image": "dev_028", "row": 21, "field": "result", "want": "22.4", "ok": true, "look": true, "got": "22.4", "why": ["uneven"]}
 {"image": "dev_028", "row": 21, "field": "unit", "want": "mmol/L", "ok": true, "look": false, "got": "mmol/L", "why": []}
 {"image": "dev_028", "row": 21, "field": "ref", "want": ["22.0", "29.0"], "ok": true, "look": false, "got": ["22.0", "29.0"], "why": []}
 {"image": "dev_028", "row": null, "field": "date_sampled", "want": "2026-10-28 10:14", "ok": true, "look": false, "got": "2026-10-28 10:14", "why": []}
@@ -4219,7 +4219,7 @@
 {"image": "dev_047", "row": 11, "field": "unit", "want": "g/L", "ok": true, "look": false, "got": "g/L", "why": []}
 {"image": "dev_047", "row": 11, "field": "ref", "want": ["115", "150"], "ok": true, "look": false, "got": ["115", "150"], "why": []}
 {"image": "dev_047", "row": 12, "field": "item", "want": "HCT", "ok": true, "look": false, "got": "HCT", "why": []}
-{"image": "dev_047", "row": 12, "field": "result", "want": "36.0", "ok": true, "look": true, "got": "36.0", "why": ["ink", "sum"]}
+{"image": "dev_047", "row": 12, "field": "result", "want": "36.0", "ok": true, "look": true, "got": "36.0", "why": ["ink", "uneven", "sum"]}
 {"image": "dev_047", "row": 12, "field": "unit", "want": "%", "ok": true, "look": false, "got": "%", "why": []}
 {"image": "dev_047", "row": 12, "field": "ref", "want": ["35.0", "45.0"], "ok": true, "look": false, "got": ["35.0", "45.0"], "why": []}
 {"image": "dev_047", "row": 13, "field": "item", "want": "MCV", "ok": true, "look": false, "got": "MCV", "why": []}
@@ -4337,7 +4337,7 @@
 {"image": "dev_048", "row": 18, "field": "unit", "want": "mmol/L", "ok": true, "look": false, "got": "mmol/L", "why": []}
 {"image": "dev_048", "row": 18, "field": "ref", "want": ["0.85", "1.51"], "ok": true, "look": false, "got": ["0.85", "1.51"], "why": []}
 {"image": "dev_048", "row": 19, "field": "item", "want": "CK", "ok": true, "look": false, "got": "CK", "why": []}
-{"image": "dev_048", "row": 19, "field": "result", "want": "205", "ok": true, "look": true, "got": "205", "why": ["no_arrow"]}
+{"image": "dev_048", "row": 19, "field": "result", "want": "205", "ok": true, "look": true, "got": "205", "why": ["uneven", "no_arrow"]}
 {"image": "dev_048", "row": 19, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "dev_048", "row": 19, "field": "ref", "want": ["40", "200"], "ok": true, "look": true, "got": ["40", "200"], "why": ["low_score"]}
 {"image": "dev_048", "row": 20, "field": "item", "want": "LDH", "ok": true, "look": false, "got": "LDH", "why": []}
@@ -4417,7 +4417,7 @@
 {"image": "dev_050", "row": 1, "field": "unit", "want": "U/L", "ok": true, "look": false, "got": "U/L", "why": []}
 {"image": "dev_050", "row": 1, "field": "ref", "want": ["35", "100"], "ok": true, "look": false, "got": ["35", "100"], "why": []}
 {"image": "dev_050", "row": 2, "field": "item", "want": "TP", "ok": true, "look": false, "got": "TP", "why": []}
-{"image": "dev_050", "row": 2, "field": "result", "want": "50.2", "ok": true, "look": true, "got": "50.2", "why": ["ink", "no_arrow"]}
+{"image": "dev_050", "row": 2, "field": "result", "want": "50.2", "ok": true, "look": true, "got": "50.2", "why": ["ink", "uneven", "no_arrow"]}
 {"image": "dev_050", "row": 2, "field": "unit", "want": "g/L", "ok": true, "look": false, "got": "g/L", "why": []}
 {"image": "dev_050", "row": 2, "field": "ref", "want": ["65.0", "85.0"], "ok": true, "look": false, "got": ["65.0", "85.0"], "why": []}
 {"image": "dev_050", "row": 3, "field": "item", "want": "ALB", "ok": true, "look": false, "got": "ALB", "why": []}
@@ -4523,7 +4523,7 @@
 {"image": "dev_051", "row": 13, "field": "unit", "want": "%", "ok": true, "look": false, "got": "%", "why": []}
 {"image": "dev_051", "row": 13, "field": "ref", "want": ["35.0", "45.0"], "ok": true, "look": false, "got": ["35.0", "45.0"], "why": []}
 {"image": "dev_051", "row": 14, "field": "item", "want": "MCV", "ok": true, "look": false, "got": "MCV", "why": []}
-{"image": "dev_051", "row": 14, "field": "result", "want": "70.2", "ok": false, "look": true, "got": "270.2", "why": ["low_score", "strike", "impossible", "no_arrow", "sum"]}
+{"image": "dev_051", "row": 14, "field": "result", "want": "70.2", "ok": false, "look": true, "got": "270.2", "why": ["low_score", "strike", "uneven", "impossible", "no_arrow", "sum"]}
 {"image": "dev_051", "row": 14, "field": "unit", "want": "fL", "ok": true, "look": false, "got": "fL", "why": []}
 {"image": "dev_051", "row": 14, "field": "ref", "want": ["82.0", "100.0"], "ok": true, "look": false, "got": ["82.0", "100.0"], "why": []}
 {"image": "dev_051", "row": 15, "field": "item", "want": "MCH", "ok": true, "look": false, "got": "MCH", "why": []}
@@ -4727,7 +4727,7 @@
 {"image": "dev_053", "row": 17, "field": "unit", "want": "%", "ok": true, "look": false, "got": "%", "why": []}
 {"image": "dev_053", "row": 17, "field": "ref", "want": ["11.5", "14.5"], "ok": true, "look": false, "got": ["11.5", "14.5"], "why": []}
 {"image": "dev_053", "row": 18, "field": "item", "want": "RDW-SD", "ok": true, "look": false, "got": "RDW-SD", "why": []}
-{"image": "dev_053", "row": 18, "field": "result", "want": "43.2", "ok": true, "look": false, "got": "43.2", "why": []}
+{"image": "dev_053", "row": 18, "field": "result", "want": "43.2", "ok": true, "look": true, "got": "43.2", "why": ["uneven"]}
 {"image": "dev_053", "row": 18, "field": "unit", "want": "fL", "ok": true, "look": false, "got": "fL", "why": []}
 {"image": "dev_053", "row": 18, "field": "ref", "want": ["37.0", "54.0"], "ok": true, "look": false, "got": ["37.0", "54.0"], "why": []}
 {"image": "dev_053", "row": 19, "field": "item", "want": "PLT", "ok": true, "look": false, "got": "PLT", "why": []}

@@ -44,7 +44,7 @@ def pen_marks(f, piece):
         f['why'].append('ink')
     if t.get('strike', 0) > .35:
         f['why'].append('strike')
-    if t.get('uneven', 1) > 1.19 and piece.whole:
+    if t.get('uneven', 1) > 1.19 and piece.whole or t.get('thick', 1) > 1.34:
         f['why'].append('uneven')
 
 
@@ -229,8 +229,8 @@ def build(evidence, today=None, use_arithmetic=True, use_second_read=True):
     照片糊到大半认不清时，整张拒读，一个数也不给：半对半错的表比没有更危险。
     """
     today = today or datetime.date.today()
-    # 糊的照片上相邻的字会连成一条，量出来的"划线"不作数
-    ignore = ({'again'} if not use_second_read else set()) | ({'strike'} if evidence.get('sharpness', 1e9) < 100 else set())
+    # 糊的照片上笔画会连成一片，量出来的"划线""粗细"不作数
+    ignore = ({'again'} if not use_second_read else set()) | ({'strike', 'thick'} if evidence.get('sharpness', 1e9) < 100 else set())
     tokens = [{k: v for k, v in t.items() if k not in ignore} for t in evidence['tokens']] if ignore else evidence['tokens']
     raw, header_found, gaps = extract.table_rows(tokens)
     rows = []

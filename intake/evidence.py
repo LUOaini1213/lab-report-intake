@@ -55,6 +55,24 @@ def uneven(gray_crop):
     return round(hs[-1] / hs[len(hs) // 2], 3) if len(hs) >= 3 else 1.0
 
 
+def thick(gray_crop, skip=''):
+    """笔画最粗的一个字，是中间那个字的几倍。印的数字一样粗；用笔描改过的那一位，新旧两层笔画叠着，会粗一截。
+
+    这一条专门抓"用黑笔在原数字上描改"：颜色一样、没有划线，识别往往还能认成一个好好的数。
+    skip：数字前后有箭头时，那一头的第一块不算。
+    """
+    big = cv2.resize(gray_crop, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+    m = _dark(big)
+    far = cv2.distanceTransform(m, cv2.DIST_L2, 3)
+    n, label, stat, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+    tall = sorted((i for i in range(1, n) if stat[i][3] > .3 * m.shape[0] and stat[i][4] > 30), key=lambda i: stat[i][0])
+    tall = tall[1:] if skip == 'first' else tall[:-1] if skip == 'last' else tall
+    if len(tall) < 2:
+        return 1.0
+    w = [float(np.percentile(far[label == i], 95)) for i in tall]
+    return round(max(w) / float(np.median(w)), 3)
+
+
 def edge_gaps(gray_crop):
     """第一笔后面、最后一笔前面，各空开多远（除以字高）。
 
@@ -113,6 +131,9 @@ def gather(img):
             continue
         own = ocr.crop(gray, box, pad=.06)
         t['strike'], t['uneven'] = strike(own), uneven(own)
+        s = clean(t['text'])
+        if re.fullmatch(r'[↑↓←→]?\d+(\.\d+)?[↑↓←→HL]?', s):
+            t['thick'] = thick(own, 'first' if not s[0].isdigit() else 'last' if not s[-1].isdigit() else '')
         if re.search(r'^[1lI|]\d|\d[1lI|]$', clean(t['text'])):
             t['gaps'] = edge_gaps(own)
         # 第二遍：看没去影子、没去颜色的原样，四周多留一点；第三遍：横向拉宽四分之一再读

@@ -94,6 +94,17 @@ def test_overwritten_digit_is_taller():
     assert even < 1.15 and evidence.uneven(gray(img)) > 1.3
 
 
+def test_digit_written_over_is_thicker():
+    """黑笔在原来的数字上描改：颜色一样、没有划线，只有笔画粗了一截。"""
+    img = text_image('4.52', w=220)
+    before = evidence.thick(gray(img))
+    cv2.putText(img, '3', (70, 42), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (20, 20, 20), 5, cv2.LINE_AA)
+    assert before < 1.25 and evidence.thick(gray(img)) > 1.34
+    arrow = text_image('4.52', w=220)
+    cv2.line(arrow, (120, 18), (120, 42), (20, 20, 20), 8)      # 后面跟着一个粗箭头
+    assert evidence.thick(gray(arrow)) > 1.34 and evidence.thick(gray(arrow), 'last') < 1.25
+
+
 def test_arrow_after_a_number_stands_apart():
     """糊了的小箭头像个 1。真的 1 挨着前一位，箭头前面有空。"""
     one, arrow = np.full((60, 220, 3), 245, np.uint8), np.full((60, 220, 3), 245, np.uint8)

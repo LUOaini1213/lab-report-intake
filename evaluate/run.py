@@ -79,7 +79,7 @@ VARIANTS = {   # 拿掉一块，看少了它会怎样
     '完整做法': {},
     '不读第二遍': {'drop': ['again']},
     '不做算术核对': {'use_arithmetic': False},
-    '不看笔迹和印章': {'drop': ['color', 'strike', 'uneven']},
+    '不看笔迹和印章': {'drop': ['color', 'strike', 'uneven', 'thick']},
     '不放大小指数': {'drop': ['power']},
     '不用大模型': {'model': False},
 }
