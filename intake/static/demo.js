@@ -38,7 +38,7 @@
     'GET /api/words': () => DEMO.words,
     'GET /api/reports': () => sheets.map(s => ({ id: s.id, status: s.status, created_at: s.created_at, patient: s.patient.name, kind: s.kind, hospital: s.hospital })),
     'POST /api/reports': () => no('这是演示网页，不会真的识别。要上传自己的图，请按说明在本机启动录入台'),
-    'GET /api/audit': () => ({ good: true, text: `共 ${log.length} 条，前后都对得上`, last: { seq: log.length, mark: DEMO.mark }, rows: copy(log) }),
+    'GET /api/audit': () => ({ good: true, title: '演示', text: `共 ${log.length} 条。演示网页不做真的校验；真应用里每条记录都带指纹，一条连着一条，改过就对不上`, last: { seq: log.length, mark: DEMO.mark }, rows: copy(log) }),
     'GET /api/people': () => sheets.filter(s => s.patient.name).map(s => ({ key: s.id, name: s.patient.name, id: s.patient.id, sheets: 1 })),
     'GET /api/numbers': () => {
       const read = sheets.filter(s => s.rows.length);
@@ -62,7 +62,7 @@
     'POST send_back': (s, b) => { b.note?.trim().length > 1 || no('请写明哪里不对'); Object.assign(s, { status: '复核退回', note: b.note }); s.rows.forEach(r => Object.values(r.fields).forEach(f => { if (f.why.length) f.seen = null; })); note('退回', s.id, b.note); return {}; },
     'POST submit': s => {
       const rec = DEMO.recorded[s.id], differ = s.rows.filter(r => rec.values[r.code] !== undefined && rec.values[r.code] !== (r.fields.result.op || '') + r.fields.result.value).length;
-      const text = `已写入，读回来逐项核对一致（录好的结果，核对了 ${rec.compared} 个值）。` + (differ ? `你确认的数和录好的有 ${differ} 处不同，真应用会按你确认的写。` : '');
+      const text = `演示：录好的结果是写入成功。真程序写进一台模拟的服务器，再读回来核对了 ${rec.compared} 个值，全部一致。` + (differ ? `你确认的数和录好的有 ${differ} 处不同，真应用会按你确认的写。` : '');
       Object.assign(s, { status: '已写入', reviewed_by: me.name, note: text }); note('提交', s.id, '录好的结果'); return { how: 'written', text };
     },
     'GET summary': s => ({ ...DEMO.recorded[s.id].summary, state: state[s.id] || '草稿' }),

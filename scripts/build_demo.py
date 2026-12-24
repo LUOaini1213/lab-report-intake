@@ -102,7 +102,7 @@ def record(picks):
             done[name] = {'compared': sent['compared'], 'summary': {'zh': text['zh'], 'en': text['en']}, 'fhir': fhir, 'values': {r['code']: r['result'] for r in t['rows']}}
         words = entry.get('/api/words').json()
         app.state.store.db.close()
-    return {'sheets': sheets, 'images': images, 'recorded': done, 'words': words, 'can': {r: [a for a in roles.ACTIONS if roles.allowed(r, a)] for r in roles.ROLES}, 'mark': '0' * 16}
+    return {'sheets': sheets, 'images': images, 'recorded': done, 'words': words, 'can': {r: [a for a in roles.ACTIONS if roles.allowed(r, a)] for r in roles.ROLES}, 'mark': '（演示，没有真的指纹）'}
 
 
 def build(demo):

@@ -37,6 +37,11 @@ const must = (ok, text) => { if (!ok) throw new Error(text); };
     await p.click(`[data-open="${ids[0]}"]`);
     for (let i = 0; i < 60 && await p.evaluate(() => S.sheet.open.length); i++) { await p.click('#ok'); await p.waitForTimeout(60); }
     await quiet('录入核对');
+    await p.locator('td .cell').last().scrollIntoViewIfNeeded();   // 点表格最下面的格子，放大图和改数的框要滚到眼前
+    await p.locator('td .cell').last().click();
+    await p.waitForTimeout(100);
+    const seen = await p.evaluate(() => { const r = document.getElementById('focus').getBoundingClientRect(); return r.top >= document.querySelector('.top').offsetHeight - 1 && r.top < innerHeight / 2; });
+    must(seen, name + '：点了表格下面的格子，改数的框在屏幕外面');
     must(await p.evaluate(() => S.sheet.open.length) === 0, '要看的没看完');
     await p.check('#same');
     await p.click('#hand');

@@ -179,7 +179,7 @@ function drawBoxes() {
   s.gaps.forEach((g, i) => add(['gap', i], g));
   out.sort((a, b) => a[0] - b[0]);
   $('.photo svg').innerHTML = out.map(x => x[1]).join('');
-  $('.photo svg').onclick = e => { const a = e.target.dataset?.at; if (a) select(a.split('|')); };
+  $('.photo svg').onclick = e => { const a = e.target.dataset?.at; if (a) { select(a.split('|')); showFocus(); } };
 }
 function showOnPhoto() {
   const f = fieldOf(S.at), hold = $('.photo .hold'), box = $('.photo .in');
@@ -231,9 +231,9 @@ function drawSide() {
     ${edit ? '<p><button id="add">单子上有、表里没有？加一行</button></p>' : ''}
     <p class="muted">「比范围」只是把结果和单子上印的参考范围比高低，不是诊断。识别用了 ${esc(s.seconds)} 秒${s.asked_model ? `，有 ${s.asked_model} 行问过本机大模型` : ''}。</p>
     <div id="summary"></div>`;
-  $('#side').querySelectorAll('[data-at]').forEach(b => { b.onclick = () => select(b.dataset.at.split('|')); });
+  $('#side').querySelectorAll('[data-at]').forEach(b => { b.onclick = () => { select(b.dataset.at.split('|')); showFocus(); }; });
   $('#side').querySelectorAll('[data-reveal]').forEach(b => { b.onclick = tryDo(async () => { if (await reveal(FIELD_NAME[b.dataset.reveal], [b.dataset.reveal])) drawSide(); }); });
-  if ($('#add')) $('#add').onclick = tryDo(async () => { await touch({ do: 'add_row' }); select([S.sheet.rows.at(-1).id, 'item']); });
+  if ($('#add')) $('#add').onclick = tryDo(async () => { await touch({ do: 'add_row' }); select([S.sheet.rows.at(-1).id, 'item']); showFocus(); });
   drawFocus();
   if (['已写入', '已存成文件'].includes(s.status) && can('summary')) drawSummary();
 }
@@ -244,6 +244,11 @@ function select(at) {
   document.querySelectorAll('.cell.now').forEach(b => b.classList.remove('now'));
   document.querySelector(`.cell[data-at="${at.join('|')}"]`)?.classList.add('now');
   drawFocus(); if (S.image) drawBoxes(); showOnPhoto();
+}
+// 点的是表格下面的格子时，放大图和改数的框在上面看不见：滚过去
+function showFocus() {
+  const top = $('.top').offsetHeight + 8, foot = $('.foot')?.offsetHeight || 0, r = $('#focus').getBoundingClientRect();
+  if (r.top < top || r.bottom > innerHeight - foot) scrollBy({ top: r.top - top });
 }
 
 function drawFocus() {
@@ -341,8 +346,8 @@ async function drawAdmin() {
   $('#main').innerHTML = `<div class="stack"><section class="card"><h2>最近 ${n.days} 天</h2><div class="nums">
       <div><b>${n.sheets}</b>张读成了表格</div><div><b>${n.unreadable}</b>张没读出来，请人重拍</div><div><b>${pct(n.look_share)}</b>的字段要人看</div><div><b>${n.spot_wrong} / ${n.spot_checked}</b>随机抽查里，机器没提醒却读错的</div>
       <div><b>${n.edited_without_warning}</b>处没提醒、但被人改了</div><div><b>${n.median_minutes ?? '—'}</b>分钟，从上传到提交的中位数</div><div><b>${n.write_failed}</b>张写入没成功</div></div></section>
-    <section class="card"><h2>操作记录</h2><p class="said ${a.good ? 'good' : 'bad'}">${a.good ? '没有被改过' : '有问题'}：${esc(a.text)}</p>
-      <p class="muted">请每天把末尾这一行抄到别处：第 ${a.last.seq} 条，${esc(a.last.mark.slice(0, 16))}…。以后有人删掉末尾的记录，一比就知道。</p>
+    <section class="card"><h2>操作记录</h2><p class="said ${a.good ? 'good' : 'bad'}">${esc(a.title || (a.good ? '没有被改过' : '有问题'))}：${esc(a.text)}</p>
+      <p class="muted">请每天把末尾这一行抄到别处：第 ${a.last.seq} 条，${esc(a.last.mark.length > 16 ? a.last.mark.slice(0, 16) + '…' : a.last.mark)}。以后有人删掉末尾的记录，一比就知道。</p>
       <div class="wide"><table><thead><tr><th>第几条</th><th>时间</th><th>谁</th><th>做了什么</th><th>哪张单子</th><th>说明</th></tr></thead><tbody>
       ${a.rows.slice(0, 40).map(r => `<tr><td>${r.seq}</td><td>${esc(r.at.slice(5, 19).replace('T', ' '))}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td><td>${esc(r.target)}</td><td>${esc(r.detail)}</td></tr>`).join('')}</tbody></table></div></section>
     <section class="card"><h2>按人删除</h2><p class="muted">连同图片、识别结果和存着的 FHIR 文件一起删掉，不能恢复。已经写进医院系统的，要在那边另走流程。</p>

@@ -88,6 +88,7 @@ tr.group td { padding: 12px 6px 4px; font-weight: 700; border-bottom: 1px solid 
 .nums div { background: #f6f9fa; border-radius: 8px; padding: 10px 12px; }
 .nums b { display: block; font-size: 22px; }
 .wide { overflow-x: auto; }
+.wide td { white-space: nowrap; }
 .stack > * + * { margin-top: 14px; }
 dialog { border: 0; border-radius: 14px; padding: 20px; max-width: 460px; width: calc(100vw - 32px); box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
 dialog::backdrop { background: rgba(23, 38, 43, .45); }
