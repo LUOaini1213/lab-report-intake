@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
+from evaluate.run import fingerprint
 from intake import evidence, ocr, parse, report
 from synth.render import font
 
@@ -57,7 +58,7 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     rng = np.random.default_rng(20261225)
     n = {'changed': 300, 'untouched': 100}
-    out = {}
+    out = {'fingerprint': fingerprint()}     # 是哪一版识别程序考的
     for name, count in n.items():
         rows = [(*one(rng, name == 'changed'),) for _ in range(count)]
         seen = [look(r[0]) for r in rows]

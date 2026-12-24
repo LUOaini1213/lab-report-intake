@@ -72,6 +72,12 @@ def test_pictures_answers_and_readings_belong_together(split):
         assert sha == t['sha256'] == ev['sha256'], name
 
 
+def test_overwritten_digits_were_tried_on_this_version():
+    r = load('overwrite.json')
+    assert r['fingerprint'] == fingerprint(), '识别程序改过了，要重跑 python -m evaluate.overwrite'
+    assert r['changed']['numbers'] == sum(r['changed'][k] for k in ('noticed', 'quiet_but_right', 'quiet_and_wrong'))
+
+
 def test_exam_is_what_the_scoring_page_promised():
     seen_names, seen_layouts = {t['patient']['name'] for t in score.truth('dev').values()}, set('ABCDE')
     for exam in ('exam1', 'exam2'):

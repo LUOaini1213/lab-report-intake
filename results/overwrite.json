@@ -1,8 +1,9 @@
 {
+ "fingerprint": "259fecd80f6e85d5eb5a6209e50cd141bc5fdf18575cca08f05284e66e5f6baf",
  "changed": {
   "numbers": 300,
-  "noticed": 273,
-  "quiet_but_right": 12,
+  "noticed": 274,
+  "quiet_but_right": 11,
   "quiet_and_wrong": 15
  },
  "untouched": {

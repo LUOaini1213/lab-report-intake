@@ -93,6 +93,9 @@ def numbers():
     put('fhir.resources', f"{checked['resources']:,}", 'fhir_check.json', 'resources')
     put('fhir.problems', str(checked['problems']), 'fhir_check.json', 'problems')
     over, timing = load('overwrite.json')['changed'], load('timing.json')
+    left = load('overwrite.json')['untouched']
+    put('over.left', str(left['numbers']), 'overwrite.json', 'untouched.numbers')
+    put('over.false', str(left['noticed']), 'overwrite.json', 'untouched.noticed')
     put('over.numbers', str(over['numbers']), 'overwrite.json', 'changed.numbers')
     put('over.noticed', str(over['noticed']), 'overwrite.json', 'changed.noticed')
     put('over.quiet_wrong', str(over['quiet_and_wrong']), 'overwrite.json', 'changed.quiet_and_wrong')
