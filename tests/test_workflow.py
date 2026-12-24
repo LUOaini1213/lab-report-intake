@@ -296,6 +296,24 @@ def test_a_bad_picture_does_not_block_the_queue(tmp_path):
     assert c.post('/api/reports', files={'file': ('a.txt', b'hello', 'text/plain')}).status_code == 415
 
 
+def test_unreadable_photo_goes_straight_to_a_person(tmp_path):
+    from conftest import evidence, sheet_tokens
+
+    from intake import pipeline
+
+    def read(data, today, use_model):
+        rep = pipeline.from_evidence(evidence([{**t, 'score': .5} for t in sheet_tokens()]), TODAY)
+        rep['advice'] = pipeline.advice(rep)
+        return rep, None, None
+    app = create_app(tmp_path, None, reader=read, wait=True)
+    c = TestClient(app)
+    c.post('/api/login', json={'who': 'entry'})
+    rid = c.post('/api/reports', files={'file': ('a.jpg', picture(), 'image/jpeg')}).json()['id']
+    s = c.get(f'/api/reports/{rid}').json()
+    assert s['status'] == '读不了' and s['rows'] == [] and '重拍' in s['advice'][0]
+    assert c.get(f'/api/reports/{rid}/image').status_code == 409     # 还不知道姓名在哪，默认不给看图
+
+
 def test_missing_row_can_be_added(desk):
     rid = desk.upload()
     touch = lambda **b: desk.entry.post(f'/api/reports/{rid}/touch', json=b).json()

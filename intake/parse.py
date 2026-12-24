@@ -38,7 +38,14 @@ def clean(text):
     """全角变半角，去空格，统一几种写法。"""
     s = unicodedata.normalize('NFKC', text).replace('µ', 'μ').replace('〈', '<').replace('〉', '>')
     s = s.replace('＜', '<').replace('＞', '>').replace('⩽', '≤').replace('⩾', '≥').replace('。', '.').replace('，', ',')
-    return re.sub(r'\s+', '', s)
+    s = re.sub(r'\s+', '', s)
+    if re.search('至|到|于|超过|以[上下内]', s):   # 有的单子用汉字写范围：3.5至9.5、不高于5.2、5.2以下
+        s = re.sub(r'(?<=\d)[至到](?=\d)', '-', s)
+        for word, sign in (('不高于', '≤'), ('不超过', '≤'), ('不低于', '≥'), ('小于', '<'), ('低于', '<'), ('大于', '>'), ('高于', '>')):
+            s = re.sub(word + r'(?=\d)', sign, s)
+        s = re.sub(r'(\d+(?:\.\d+)?)以[下内]', r'≤\1', s)
+        s = re.sub(r'(\d+(?:\.\d+)?)以上', r'≥\1', s)
+    return s
 
 
 def unit(text):

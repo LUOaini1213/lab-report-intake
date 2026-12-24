@@ -102,6 +102,40 @@ def test_a_column_whose_header_is_lost_is_found_by_its_content(build):
     assert got(rep, 'WBC') == ('6.00', '10^9/L', ('3.5', '9.5')) and got(rep, 'PLT') == ('98', '10^9/L', ('125', '350'))
 
 
+def test_unknown_header_words(build):
+    """"检查事项"、"本次"这种没见过的表头：按列里的内容认。"""
+    swap = {'项目名称': '检查事项', '缩写': '英语'}
+    rep = build([{**t, 'text': swap.get(t['text'], t['text'])} for t in sheet_tokens()])
+    assert [r['code'] for r in rep['rows']][:3] == ['WBC', 'NEUT%', 'NEUT#'] and rep['header_found']
+    rep = build([{**t, 'text': '本次'} if t['text'] == '结果' else t for t in sheet_tokens()])
+    assert got(rep, 'WBC') == ('6.00', '10^9/L', ('3.5', '9.5')) and got(rep, 'PLT')[0] == '98'
+
+
+def test_an_unreadable_range_column_does_not_pull_the_results_away(build):
+    """参考范围用了不认识的写法（9之50），拆出来的碎数字不能把结果列带跑；范围标成没读到。"""
+    rep = build([{**t, 'text': t['text'].replace('-', '之')} if t['box'][0][0] == 1120 and '-' in t['text'] else t for t in sheet_tokens()])
+    assert got(rep, 'WBC')[:2] == ('6.00', '10^9/L') and got(rep, 'PLT')[0] == '98'
+    assert all(r['fields']['ref']['why'] for r in rep['rows'])
+
+
+def test_nothing_is_dropped_quietly(build):
+    """糊成一团、拼不成一行的，要在原位置提醒，不能悄悄丢掉。"""
+    tokens = [t for t in sheet_tokens() if not 430 < t['box'][0][1] < 470] + [token('4', 690, 450, score=.5), token('q', 1130, 450, score=.4)]
+    assert any(abs(g['y'] - 465) < 30 for g in build(tokens)['gaps'])
+    lost_last = [t for t in sheet_tokens() if not 730 < t['box'][0][1] < 770] + [token('9', 690, 750, score=.5)]
+    assert any(abs(g['y'] - 765) < 30 for g in build(lost_last)['gaps'])
+    headless = [t for t in sheet_tokens() if t['text'] not in HEAD and t['text'] not in ('白细胞计数', 'WBC', '血红蛋白', 'HGB')]
+    rep = build(headless)
+    assert not rep['header_found'] and len(rep['rows']) == 8 and any(abs(g['y'] - 515) < 30 for g in rep['gaps'])
+
+
+def test_unreadable_photo_is_refused(build):
+    """大半的字都认不准时，一个数也不给。"""
+    rep = build([{**t, 'score': .55} for t in sheet_tokens()])
+    assert rep['refused'] and rep['rows'] == [] and rep['dates']['sampled']['value'] is None
+    assert not build([{**t, 'score': .55} if i % 5 == 0 else t for i, t in enumerate(sheet_tokens())])['refused']
+
+
 def test_stray_words_do_not_move_the_columns(build):
     """印章上的字落在结果和单位之间，不能把整列的边界带偏。"""
     rep = build(sheet_tokens() + [token(c, 760 + 22 * i, 395 + 48 * i, score=.7) for i, c in enumerate('专用章')])

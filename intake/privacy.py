@@ -9,16 +9,19 @@ import cv2
 import numpy as np
 
 LABEL = {
-    'name': ['患者姓名', '病人姓名', '受检者姓名', '姓名'],
+    'name': ['患者姓名', '病人姓名', '受检者姓名', '姓名', '受检者', '受检人', '就诊人', '患者', '病人'],
     'sex': ['性别'], 'age': ['年龄'],
-    'id': ['门诊号', '住院号', '病历号', '就诊卡号', '就诊号', '证件号码', '证件号', '身份证号码', '身份证号', '身份证', '病案号', '登记号', '患者编号', '患者号', '健康卡号', '医保卡号', '诊疗卡号', '卡号'],
-    'phone': ['联系电话', '手机号码', '手机号', '联系方式', '手机', '电话'],
+    'id': ['门诊号', '住院号', '病历号', '就诊卡号', '就诊号', '证件号码', '证件号', '身份证号码', '身份证号', '身份证', '病案号', '登记号', '患者编号', '患者号', '健康卡号', '医保卡号', '诊疗卡号', '卡号',
+           '患者ID', '病人ID', '就诊ID', '病人编号', '就诊编号', '档案号', '编号', 'ID'],
+    'phone': ['联系电话', '电话号码', '家庭电话', '手机号码', '手机号', '联系方式', '手机', '电话'],
 }
 OTHER = ['科别', '科室', '申请科室', '送检科室', '标本种类', '标本类型', '标本', '样本类型', '床号', '送检医生', '申请医生', '申请医师', '送检医师', '医生', '诊断', '病区', '样本号', '条码号',
          '采样时间', '采集时间', '采样日期', '报告时间', '报告日期', '审核时间', '接收时间', '采样', '报告', '检验者', '审核者', '复核者', '检验', '审核', '备注', '申请项目', '项目']
 _ROLE = {w: r for r, ws in LABEL.items() for w in ws}
-LABELS = re.compile('(' + '|'.join(sorted([*_ROLE, *OTHER], key=len, reverse=True)) + r')\s*[:：]\s*')
-BARE = re.compile('^(' + '|'.join(sorted(_ROLE, key=len, reverse=True)) + r')\s*[:：]?\s*')
+_any = lambda words: '|'.join(r'\s*'.join(w) for w in sorted(words, key=len, reverse=True))   # "姓　名"中间常隔着空
+LABELS = re.compile('(' + _any([*_ROLE, *OTHER]) + r')\s*[:：]\s*')
+BARE = re.compile('^(' + _any(_ROLE) + r')\s*[:：]?\s*')
+_role = lambda m: _ROLE.get(re.sub(r'\s', '', m[1]))
 NAME = re.compile(r'[一-鿿]{2,4}(?:·[一-鿿]{1,6})?')
 NAME_SEX_AGE = re.compile(r'([一-鿿]{2,4})\s*(?:男|女)\s*\d{1,3}\s*(?:岁|Y|y)')
 LONG_NUMBER = re.compile(r'\d{17}[\dXx]|(?<!\d)1\d{10}(?!\d)')
@@ -51,8 +54,12 @@ def _alike(name, text):
     return None
 
 
-def find(tokens):
-    """返回 {'patient': {字段: {...}}, 'pii': [{type, text, box}]}。"""
+def find(tokens, table=None):
+    """返回 {'patient': {字段: {...}}, 'pii': [{type, text, box}]}。
+
+    table 是表格第一行和最后一行的高度。姓名没找准，或者有"电话："这样的字头却没读到内容时，
+    不敢只遮一小块：表格以外的字全部遮住。
+    """
     patient, pii = {}, []
     texts = [unicodedata.normalize('NFKC', t['text']) for t in tokens]
     cy = [sum(p[1] for p in t['box']) / 4 for t in tokens]
@@ -100,10 +107,10 @@ def find(tokens):
             if m and m.end() == len(text):
                 j = right_of(i)
                 if j is not None and not LABELS.search(texts[j]):
-                    add(_ROLE[m[1]], j, 0, len(texts[j]))
+                    add(_role(m), j, 0, len(texts[j]))
             continue
         for m, nxt in zip(hits, hits[1:] + [None]):
-            role = _ROLE.get(m[1])
+            role = _role(m)
             if not role:
                 continue
             end = nxt.start() if nxt else len(text)
@@ -133,6 +140,12 @@ def find(tokens):
                 known.add((i, p['type']))
     for p in pii:
         p.pop('token')
+    labels = {_role(m) for text in texts for m in list(LABELS.finditer(text)) + ([BARE.match(text)] if BARE.match(text) else [])} - {None}
+    unsure = not name or patient['name']['why'] or (labels & set(HIDDEN)) - set(patient)
+    if unsure:
+        for t, y, h in zip(tokens, cy, height):
+            if table is None or y < table[0] - 1.6 * h or y > table[1] + 1.6 * h:
+                pii.append({'type': 'name', 'text': '', 'box': t['box']})
     return {'patient': patient, 'pii': pii}
 
 
@@ -151,7 +164,7 @@ def scrub(text, pii=()):
     """送出去（大模型、日志）之前：已知的个人信息和长得像证件号、手机号的数字，全部换掉。"""
     s = unicodedata.normalize('NFKC', text)
     for p in sorted(pii, key=lambda p: -len(p['text'])):
-        if len(p['text']) >= 2:
+        if len(p['text']) >= 2:   # 空的是"整块遮住"的那种，没有具体文字
             s = s.replace(p['text'], HIDDEN[p['type']])
             if p['type'] == 'name':
                 spot = _alike(p['text'], s)
@@ -160,8 +173,8 @@ def scrub(text, pii=()):
     s = NAME_SEX_AGE.sub(lambda m: m[0].replace(m[1], HIDDEN['name']), s)
     s = LONG_NUMBER.sub(lambda m: HIDDEN['phone' if len(m[0]) == 11 else 'id'], s)
     m = LABELS.search(s)
-    if m and _ROLE.get(m[1]) in HIDDEN:  # 还带着"姓名："这类字头的，后面整段不要
-        s = s[:m.start()] + HIDDEN[_ROLE[m[1]]]
+    if m and _role(m) in HIDDEN:  # 还带着"姓名："这类字头的，后面整段不要
+        s = s[:m.start()] + HIDDEN[_role(m)]
     return s
 
 

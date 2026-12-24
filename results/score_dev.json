@@ -1,7 +1,7 @@
 {
  "split": "dev",
  "today": "2026-12-24",
- "fingerprint": "a22dc5ce105f7f025c68f538024eb2cc741b1b18f3706c05dcf3787d56af870a",
+ "fingerprint": "33efe2b82c2c0ec6e569d6d74cb1b152304c706f7872979112e7ac619a235e2f",
  "all": {
   "sheets": 60,
   "fields": 5360,
@@ -32,6 +32,7 @@
   "caught_errors": 41,
   "extra_fields": 0,
   "lost_rows": 0,
+  "refused_sheets": 0,
   "by_field": {
    "item": {
     "fields": 1310,
@@ -102,6 +103,7 @@
    "caught_errors": 41,
    "extra_fields": 0,
    "lost_rows": 0,
+   "refused_sheets": 0,
    "by_field": {
     "item": {
      "fields": 1310,
@@ -171,6 +173,7 @@
    "caught_errors": 0,
    "extra_fields": 0,
    "lost_rows": 0,
+   "refused_sheets": 0,
    "by_field": {
     "item": {
      "fields": 225,
@@ -240,6 +243,7 @@
    "caught_errors": 0,
    "extra_fields": 0,
    "lost_rows": 0,
+   "refused_sheets": 0,
    "by_field": {
     "item": {
      "fields": 215,
@@ -309,6 +313,7 @@
    "caught_errors": 22,
    "extra_fields": 0,
    "lost_rows": 0,
+   "refused_sheets": 0,
    "by_field": {
     "item": {
      "fields": 215,
@@ -378,6 +383,7 @@
    "caught_errors": 0,
    "extra_fields": 0,
    "lost_rows": 0,
+   "refused_sheets": 0,
    "by_field": {
     "item": {
      "fields": 217,
@@ -447,6 +453,7 @@
    "caught_errors": 7,
    "extra_fields": 0,
    "lost_rows": 0,
+   "refused_sheets": 0,
    "by_field": {
     "item": {
      "fields": 220,
@@ -516,6 +523,7 @@
    "caught_errors": 12,
    "extra_fields": 0,
    "lost_rows": 0,
+   "refused_sheets": 0,
    "by_field": {
     "item": {
      "fields": 218,

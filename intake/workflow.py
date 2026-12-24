@@ -57,6 +57,10 @@ class Workflow:
             self.store.save(rid, status='读不了', data={'error': type(e).__name__, 'advice': ['这张图读不了，请重拍，或者手工录。']})
             self.store.log('程序', '-', '识别失败', rid, type(e).__name__)
             return
+        if not rep['rows']:   # 拒读或没有表格：不给半截的表，转人工
+            self.store.save(rid, status='读不了', data={'error': 'refused' if rep['refused'] else 'no table', 'advice': rep['advice']})
+            self.store.log('程序', '-', '读不了，转人工', rid, '太糊' if rep['refused'] else '没有表格')
+            return
         who = {k: f['value'] for k, f in rep['patient'].items()}
         data = {
             'rows': rep['rows'], 'dates': rep['dates'], 'gaps': [{'poly': g['poly'], 'seen': None} for g in rep['gaps']],

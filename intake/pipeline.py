@@ -8,7 +8,7 @@ import numpy as np
 
 from . import evidence, extract, imaging, model, names, parse, privacy, report
 
-TOO_BLURRY = 45
+A_BIT_BLURRY = .05   # 认得勉强的字超过这个比例，就建议重拍
 HOSPITAL = re.compile(r'[一-鿿（）()]{2,24}?(?:医院|卫生院|卫生服务中心|诊所|检验中心|医学中心)')
 
 
@@ -80,16 +80,20 @@ def read_sheet(data, today=None, use_model=True):
     img = imaging.load(data)
     ev = evidence.gather(img)
     rep = from_evidence(ev, today, model.ask if use_model else None)
-    rep['advice'] = []
-    if ev['sharpness'] < TOO_BLURRY:
-        rep['advice'].append('照片偏糊，能重拍最好重拍一张。')
-    if not rep['rows']:
-        rep['advice'].append('没认出表格。可能不是检验单，或者拍得太糊，请手工录。')
-    elif not rep['header_found']:
-        rep['advice'].append('没认出表头，每一行都请对着原图看一遍。')
+    rep['advice'] = advice(rep)
     place(rep, ev['H'], img.shape[1], img.shape[0])
     rep['seconds'] = round(time.perf_counter() - t0, 1)
     return rep, ev, img
+
+
+def advice(rep):
+    """整张单子该怎么办。"""
+    if rep['refused']:
+        return ['这张照片太糊，大半的字认不准，所以一个数也没给。请重拍一张；实在没有清楚的，就手工录。']
+    if not rep['rows']:
+        return ['没认出表格。可能不是检验单，请重拍或者手工录。']
+    out = ['照片偏糊，能重拍最好重拍一张。'] if rep['unclear'] > A_BIT_BLURRY else []
+    return out + ([] if rep['header_found'] else ['没认出表头，每一行都请对着原图看一遍。'])
 
 
 def place(rep, H, w, h):

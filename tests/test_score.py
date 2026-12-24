@@ -62,6 +62,12 @@ def test_lost_row_with_and_without_a_warning():
     assert s['lost_rows'] == 1 and s['silent_errors'] == 4
 
 
+def test_refused_sheet_counts_as_all_wrong_and_all_flagged():
+    rep = report.build(evidence([{**t, 'score': .5} for t in sheet_tokens()]), TODAY)
+    s = score.summary(score.score_sheet('x', answer_key(), rep, np.eye(3)), ['x'], draws=50)
+    assert (s['fields'], s['read_right']['value'], s['need_look']['value'], s['silent_errors'], s['refused_sheets']) == (42, 0.0, 1.0, 0, 1)
+
+
 def test_invented_row_counts():
     key = answer_key()
     del key['rows'][9]

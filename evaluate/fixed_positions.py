@@ -104,9 +104,11 @@ def read(ev, template):
                     above = [p.token for p in line]
                     continue
                 cell['item'], above = above or [], None
-            has_value = any(re.match(r'[↑↓<>]?\s*\d', t['text']) for t in cell.get('result', []))
-            has_name = any(re.search('[一-鿿A-Za-z]', t['text']) for t in cell.get('item', []) + cell.get('abbr', []))
-            if not (has_value and has_name):
+            # 至少两格有字、其中有数，就当一行；空着的格子会被标出来
+            filled = sum(bool(cell.get(c)) for c in ('item', 'result', 'unit', 'ref'))
+            has_number = any(re.search(r'\d', t['text']) for c in ('result', 'ref') for t in cell.get(c, []))
+            words = parse.clean(''.join(t['text'] for t in cell.get('item', []) + cell.get('result', [])))
+            if filled < 2 or not has_number or extract.FOOT.search(words) or re.search('姓名|年龄|门诊|病历|证件|住院|卡号|电话|手机|时间|日期', words):
                 continue
             name = field(cell.get('item', []), as_item)
             if name['value'] is None and cell.get('abbr'):

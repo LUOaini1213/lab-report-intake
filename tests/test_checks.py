@@ -170,6 +170,12 @@ def test_dates(build):
     assert build(gone)['dates']['sampled']['why'] == ['date_missing']
 
 
+def test_report_time_wins_over_review_time(build):
+    tokens = [t for t in sheet_tokens() if '报告时间' not in t['text']] + [token('审核时间：2026-12-01 10:20', 100, 830), token('报告时间：2026-12-01 10:30', 700, 880)]
+    d = build(tokens)['dates']
+    assert d['reported']['value'] == '2026-12-01 10:30' and d['sampled']['value'] == '2026-12-01 08:05'
+
+
 def test_date_and_time_read_as_two_pieces(build):
     tokens = [t for t in sheet_tokens() if '报告时间' not in t['text']] + [token('报告时间：2026-12-01', 700, 860), token('10:30', 1050, 860)]
     assert build(tokens)['dates']['reported']['value'] == '2026-12-01 10:30'

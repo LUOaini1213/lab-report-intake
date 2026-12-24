@@ -5,7 +5,8 @@ import re
 from . import checks, extract, names, parse, privacy
 
 SCORE_MIN = {'result': .93, 'ref': .90, 'unit': .75, 'item': .80, 'date': .90}
-DATE_WORDS = {'sampled': ['采样', '采集', '抽血', '取样', '留样'], 'reported': ['报告', '审核', '签发', '发布', '出报告']}
+# 按先后算：同时印了报告时间和审核时间的，用报告时间
+DATE_WORDS = {'sampled': ['采样', '采集', '采血', '抽血', '取样', '留样'], 'reported': ['报告', '出具', '签发', '发布', '发放', '审核']}
 
 
 def blank():
@@ -176,9 +177,9 @@ def find_dates(tokens):
         spots = [text.find(w) for w in words if w in text]
         return text[min(spots):] if spots else None
 
-    for line in lines:
-        for i, p in enumerate(line):
-            for role, words in DATE_WORDS.items():
+    for role, words in ((role, [w]) for role, ws in DATE_WORDS.items() for w in ws):
+        for line in lines:
+            for i, p in enumerate(line):
                 text = after_label(p.text, words)
                 if role in out or text is None:
                     continue
@@ -213,8 +214,20 @@ def find_dates(tokens):
     return out
 
 
+UNREADABLE = .35   # 调试卷里最难认的一张是 0.10，拍糊到人也认不出的是 0.90
+
+
+def unclear_share(tokens):
+    """认得很勉强的字占多少。"""
+    scores = [t['score'] for t in tokens if len(t['text'].strip()) >= 2]
+    return round(sum(x < .8 for x in scores) / len(scores), 3) if scores else 1.0
+
+
 def build(evidence, today=None, use_arithmetic=True, use_second_read=True):
-    """证据变成录入单。纯文字逻辑，不碰图片，不调大模型。"""
+    """证据变成录入单。纯文字逻辑，不碰图片，不调大模型。
+
+    照片糊到大半认不清时，整张拒读，一个数也不给：半对半错的表比没有更危险。
+    """
     today = today or datetime.date.today()
     # 糊的照片上相邻的字会连成一条，量出来的"划线"不作数
     ignore = ({'again'} if not use_second_read else set()) | ({'strike'} if evidence.get('sharpness', 1e9) < 100 else set())
@@ -237,9 +250,13 @@ def build(evidence, today=None, use_arithmetic=True, use_second_read=True):
         if not header_found:
             row['fields']['result']['why'].append('extra_text')
         rows.append(row)
-    who = privacy.find(tokens)
+    span = [r['y'] for r in rows]
+    who = privacy.find(tokens, (min(span), max(span)) if span else None)
     out = {'rows': rows, 'dates': find_dates(tokens), 'patient': who['patient'], 'pii': who['pii'], 'gaps': gaps, 'header_found': header_found,
-           'prints_arrows': any(r['flag'] for r in rows)}
+           'prints_arrows': any(r['flag'] for r in rows), 'unclear': unclear_share(tokens), 'refused': False}
+    if out['unclear'] > UNREADABLE:
+        nothing = {role: {'text': '', 'value': None, 'box': None, 'score': 0.0, 'why': ['date_missing']} for role in DATE_WORDS}
+        return {**out, 'rows': [], 'gaps': [], 'dates': nothing, 'refused': True}
     checks.check_all(out, today, use_arithmetic)
     for r in rows:
         for f in r['fields'].values():

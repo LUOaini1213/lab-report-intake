@@ -41,26 +41,32 @@ def pair_up(t, report, H):
     spots = []
     for r in t['rows']:
         q = [imaging.move_points(r['boxes'][f], H) for f in ('ref', 'result') if f in r['boxes']]
-        name = imaging.move_points(r['boxes']['item'], H)
-        spots.append((float(np.mean([p[:, 1].mean() for p in q])), float(np.mean([p[:, 0].mean() for p in q])), float(np.ptp(q[0][:, 1])), float(name[:, 1].mean())))
+        spots.append((float(np.mean([p[:, 1].mean() for p in q])), float(np.mean([p[:, 0].mean() for p in q])), float(np.ptp(q[0][:, 1]))))
     pairs, used = [], set()
     options = []
-    for i, (y, x, h, _) in enumerate(spots):
+    # 左右双栏时，要落在同一栏里才算同一行
+    wide = {}
+    for r in report['rows']:
+        xs = [p[0] for f in r['fields'].values() if f.get('box') for p in f['box']]
+        if xs:
+            lo, hi = wide.get(r.get('block', 0), (float('inf'), float('-inf')))
+            wide[r.get('block', 0)] = (min(lo, *xs), max(hi, *xs))
+    for i, (y, x, h) in enumerate(spots):
         for j, r in enumerate(report['rows']):
             boxes = [f['box'] for k, f in r['fields'].items() if f.get('box') and k != 'item'] or [f['box'] for f in r['fields'].values() if f.get('box')]
             if not boxes:
                 continue
-            pts = np.array(boxes, float).reshape(-1, 2)
             ry = float(np.median([np.mean([p[1] for p in b]) for b in boxes]))
-            gap = max(pts[:, 0].min() - x, x - pts[:, 0].max(), 0)
-            if abs(ry - y) < .75 * h and gap < 12 * h:
+            lo, hi = wide[r.get('block', 0)]
+            gap = max(lo - x, x - hi, 0)
+            if abs(ry - y) < .75 * h and gap < 2 * h:
                 options.append((abs(ry - y) + .02 * gap, i, j))
     taken = {}
     for _, i, j in sorted(options):
         if i not in taken and j not in used:
             taken[i] = j
             used.add(j)
-    for i, (y, x, h, _) in enumerate(spots):
+    for i, (y, x, h) in enumerate(spots):
         pairs.append((i, report['rows'][taken[i]] if i in taken else None, y, x))
     extra = [r for j, r in enumerate(report['rows']) if j not in used]
     return pairs, extra
@@ -69,6 +75,10 @@ def pair_up(t, report, H):
 def score_sheet(name, t, report, H):
     """一张单子的逐字段结局。每条：{image, row, field, ok, look, got, want, why}。"""
     out = []
+    if report.get('refused'):   # 整张拒读：一个数也没给，全部字段算"没读出来，提醒了"
+        for i, want in enumerate(t['rows']):
+            out += [{'image': name, 'row': i, 'field': f, 'want': None, 'ok': False, 'look': True, 'got': None, 'why': ['拒读']} for f in FIELDS]
+        return out + [{'image': name, 'row': None, 'field': 'date_' + r, 'want': t['dates'][r], 'ok': False, 'look': True, 'got': None, 'why': ['拒读']} for r in ('sampled', 'reported')]
     pairs, extra = pair_up(t, report, H)
     ys = sorted(p[2] for p in pairs)
     pitch = float(np.median(np.diff(ys))) if len(ys) > 2 else 40.0
@@ -135,6 +145,7 @@ def summary(outcomes, sheets, rng_seed=7, draws=2000):
         'caught_errors': sum(not o['ok'] and o['look'] for o in real),
         'extra_fields': sum(bool(o.get('extra')) for o in outcomes),
         'lost_rows': sum(bool(o.get('lost_row')) for o in outcomes) // 4,
+        'refused_sheets': len({o['image'] for o in outcomes if o['why'] == ['拒读']}),
         'by_field': {f: {'fields': sum(o['field'] == f for o in real), 'right': sum(o['ok'] for o in real if o['field'] == f),
                          'look': sum(o['look'] for o in real if o['field'] == f), 'silent': sum(o['field'] == f for o in silent)}
                      for f in FIELDS + ['date_sampled', 'date_reported']},

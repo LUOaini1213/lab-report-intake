@@ -13,7 +13,7 @@ HEAD = [('ref', ['参考', '范围', '区间', '正常值', '标准值', 'Refere
         ('flag', ['提示', '标志', '标识', '标记', '状态', '高低', '异常', 'Flag']),
         ('abbr', ['缩写', '代号', '英文', '简称', '代码', '编码', 'Code', 'Abbr']),
         ('seq', ['序号', '编号', '行号', 'No.']),
-        ('name', ['项目', '名称', 'Item', 'Test'])]
+        ('name', ['项目', '名称', '内容', '指标', 'Item', 'Test'])]
 WEAK = [('ref', '参'), ('unit', '位'), ('result', '果'), ('name', '目')]   # 表头词认错一个字时，凭剩下的字认；只在同一行还有别的清楚表头时才算
 FOOT = re.compile(r'检验者|检验员|检验人|检验[:：]|检验医师|审核|复核|报告时间|报告日期|报告[:：]|采样|采集|接收|备注|注[:：]|声明|负责|打印|仅供|合成样张|医师|医生|签名|签字|说明')
 LATIN_BEFORE = re.compile(r'[A-Za-zΑ-ω]$')
@@ -154,7 +154,7 @@ def find_header(tokens):
         if len({p.role for p in line if not p.weak}) < 2:
             continue
         roles = {p.role for p in line}
-        if 'result' in roles and len(roles) >= 2 and ('ref' in roles or 'unit' in roles or 'name' in roles):
+        if len(roles) >= 3 or 'result' in roles and len(roles) >= 2:
             above = 'name' not in roles and 'abbr' not in roles
             if above and i and any(p.role == 'name' for p in lines[i - 1]) and line[0].cy - lines[i - 1][0].cy < 3 * line[0].h:
                 line = [p for p in lines[i - 1] if p.role == 'name'][:1] + line
@@ -191,7 +191,7 @@ def split_blocks(head, pieces):
         if any(q.role == p.role for q in groups[-1]):
             groups.append([])
         groups[-1].append(p)
-    groups = [g for g in groups if any(p.role == 'result' for p in g)] or groups[:1]
+    groups = [g for g in groups if any(p.role == 'result' for p in g)] or [g for g in groups if len(g) >= 3] or groups[:1]
     edges = [float('-inf')] + [gutter(a[-1].cx, b[0].cx, pieces) for a, b in zip(groups, groups[1:])] + [float('inf')]
     return [(g, edges[i], edges[i + 1]) for i, g in enumerate(groups)]
 
@@ -205,15 +205,20 @@ def column_edges(head, lines):
     for p in head:
         cols.setdefault(p.role, [p.x0, p.x1])
     everything = [p for line in lines for p in line]
-    for role, kinds in (('ref', ('range',)), ('unit', ('unit',))):   # 表头里这一列没认出来，但内容整列都在：按内容补上
-        own = [p for p in everything if p.kind in kinds]
+    # 表头里这一列没认出来，但内容整列都在：按内容补上
+    known = lambda p: p.kind == 'text' and names.look_up(p.text)[0]
+    for role, own in (('ref', [p for p in everything if p.kind == 'range']), ('unit', [p for p in everything if p.kind == 'unit']),
+                      ('name', [p for p in everything if known(p)] if 'abbr' not in cols else [])):
         if role not in cols and len(own) >= max(3, len(lines) // 2):
             cols[role] = [median(p.x0 for p in own), median(p.x1 for p in own)]
+    if 'result' not in cols:   # 剩下的数，离序号列最远、最整齐的那一列就是结果
+        far = [p for p in everything if p.kind == 'number' and not ('seq' in cols and p.x1 < cols['seq'][1] + p.h)]
+        if len(far) >= 3:
+            cols['result'] = [median(p.x0 for p in far), median(p.x1 for p in far)]
     got = {r: [] for r in cols}
     for p in everything:
-        near = sorted(cols, key=lambda r: max(cols[r][0] - p.x1, p.x0 - cols[r][1], 0) + abs(p.cx - sum(cols[r]) / 2) * .01)
-        role = next((r for r in near if p.kind in EXPECT[r]), None)
-        if role:
+        role = min(cols, key=lambda r: max(cols[r][0] - p.x1, p.x0 - cols[r][1], 0) + abs(p.cx - sum(cols[r]) / 2) * .01)
+        if p.kind in EXPECT[role]:   # 只有内容和表头说的一致，才拿来量边界；别列里拆出来的碎数字不能把结果列带跑
             got[role].append(p)
     # 靠左对齐的列，左边界最稳；用"多数内容的左边"和"多数内容的中间"当搜索范围
     left = {r: median(p.x0 for p in got[r]) if len(got[r]) >= 3 else cols[r][0] for r in cols}
@@ -253,13 +258,16 @@ def table_rows(tokens):
     """返回 (行列表, 表头是否找到, 漏行提醒列表)。每行是 {列名: [Piece...]}，外加 'y' 和 'block'。"""
     head, bottom, name_above = find_header(tokens)
     if head is None:
-        body = [p for t in tokens for p in split(t)]
-        rows = []
+        body = [p for t in tokens if not FOOT.search(parse.clean(t['text'])) for p in split(t)]
+        rows, left = [], []
         for line in to_lines(body):
-            c = cells_without_header(line)
+            c, y = cells_without_header(line), median(p.cy for p in line)
             if c['name'] and c['result'] and (c['ref'] or c['unit']):
-                rows.append({**c, 'y': median(p.cy for p in line), 'block': 0})
-        return rows, False, []
+                rows.append({**c, 'y': y, 'block': 0})
+            elif len(line) >= 3 or c['result'] and len(line) >= 2:
+                left.append({'block': 0, 'y': y, 'after': len(rows) - 1})
+        top = rows[0]['y'] if rows else float('inf')
+        return rows, False, [g for g in left if g['y'] > top or not rows]
     head_ids = {id(p.token) for p in head}
     below = [t for t in tokens if id(t) not in head_ids and min(p[1] for p in t['box']) > bottom - .4 * head[0].h]
     # 表格到哪里结束：最后一行"像数据"的下面。页脚的字（检验者、备注……）本身不算数据，也不能把表格提前截断
@@ -270,6 +278,9 @@ def table_rows(tokens):
     feet = [median(p[1] for p in t['box']) for t in below if footer(t)]
     foot = min([y for y in feet if y > end] or [float('inf')])
     body = [p for p in pieces if p.cy < foot - .2 * p.h]
+    if name_above:   # 表头里没看到项目名那一列：是名字单独占一行，还是只是表头的词没见过？看内容
+        named = [ln for ln in to_lines(body) if any(p.kind == 'text' and names.look_up(p.text)[0] for p in ln)]
+        name_above = sum(any(p.kind in ('number', 'range') for p in ln) for ln in named) * 2 < max(1, len(named))
     rows, gaps = [], []
     for b, (cols, x0, x1) in enumerate(split_blocks(head, body)):
         mine = [p for p in body if x0 <= p.cx < x1]
@@ -299,9 +310,14 @@ def table_rows(tokens):
                 block.append({**c, 'y': median(p.cy for p in line), 'block': b})
         if waiting:
             block.append(waiting)
-        block = [r for r in block if worth_keeping(r)]
-        gaps += missing_lines(block, bottom, b)
-        rows += block
+        kept = [r for r in block if worth_keeping(r)]
+        gaps += missing_lines(kept, bottom, b)
+        # 表格里拼不成一行、又带着数或好几块字的：也提醒，不悄悄丢掉
+        for r in block:
+            ps = [p for v in r.values() if isinstance(v, list) for p in v]
+            if r not in kept and (len(ps) >= 2 or any(p.kind in ('number', 'range', 'bound') for p in ps)):
+                gaps.append({'block': b, 'y': r['y'], 'after': -1})
+        rows += kept
     return rows, True, gaps
 
 

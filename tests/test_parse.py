@@ -31,7 +31,8 @@ def test_not_a_value(text):
 
 
 @pytest.mark.parametrize('text,want', [('3.5-9.5', ('3.5', '9.5', True)), ('3.5--9.5', ('3.5', '9.5', True)), ('(3.5～9.5)', ('3.5', '9.5', True)), ('3.5—9.5', ('3.5', '9.5', True)), ('0-5.2', ('0', '5.2', True)),
-                                       ('<5.2', (None, '5.2', True)), ('≤5.2', (None, '5.2', True)), ('>1.0', ('1.0', None, True)), ('(>1.0)', ('1.0', None, True)), ('9.5-3.5', ('9.5', '3.5', False))])
+                                       ('<5.2', (None, '5.2', True)), ('≤5.2', (None, '5.2', True)), ('>1.0', ('1.0', None, True)), ('(>1.0)', ('1.0', None, True)), ('9.5-3.5', ('9.5', '3.5', False)),
+                                       ('3.5至9.5', ('3.5', '9.5', True)), ('3.5 到 9.5', ('3.5', '9.5', True)), ('小于5.2', (None, '5.2', True)), ('不低于1.0', ('1.0', None, True)), ('5.2以下', (None, '5.2', True)), ('1.0 以上', ('1.0', None, True))])
 def test_range(text, want):
     assert parse.ref_range(text) == want
 

@@ -7,7 +7,7 @@ from intake import privacy
 
 def found(tokens):
     r = privacy.find(tokens)
-    return {(p['type'], p['text']) for p in r['pii']}, r
+    return {(p['type'], p['text']) for p in r['pii'] if p['text']}, r
 
 
 def test_find_all_kinds():
@@ -20,6 +20,13 @@ def test_several_labels_in_one_piece():
     pii, r = found([token('姓名:李测试 性别:男 年龄:30岁 病历号:0000777225 电话:10007286376', 0, 0)])
     assert pii == {('name', '李测试'), ('id', '0000777225'), ('phone', '10007286376')}
     assert r['patient']['sex']['value'] == '男'
+
+
+def test_labels_with_gaps_and_other_wordings():
+    pii, r = found([token('姓　名：张样例', 0, 0), token('性 别：女', 300, 0), token('患者ID：0000123456', 0, 60), token('电话号码：10012345678', 400, 60)])
+    assert pii == {('name', '张样例'), ('id', '0000123456'), ('phone', '10012345678')} and r['patient']['sex']['value'] == '女'
+    pii, _ = found([token('受检者：李测试', 0, 0), token('档案号：0000777225', 300, 0)])
+    assert pii == {('name', '李测试'), ('id', '0000777225')}
 
 
 def test_label_and_value_apart():
@@ -46,6 +53,20 @@ def test_numbers_that_look_like_ids_are_hidden_even_without_a_label():
 def test_results_are_not_mistaken_for_ids():
     pii, _ = found([token(t, 0, 50 * i) for i, t in enumerate(['142', '3.5-9.5', '10^9/L', '2026-11-04 07:34', '白细胞计数'])])
     assert not pii
+
+
+def test_everything_outside_the_table_is_covered_when_the_name_is_unclear():
+    """没找准姓名时，不能装作没事：表格以外的字全部遮住。"""
+    from intake import report
+    from conftest import TODAY, evidence
+    hidden = lambda tokens: sum(not p['text'] for p in report.build(evidence(tokens), TODAY)['pii'])
+    assert hidden(sheet_tokens()) == 0
+    no_name = [t for t in sheet_tokens() if '姓名' not in t['text']]
+    faint = [{**t, 'score': .6} if '姓名' in t['text'] else t for t in sheet_tokens()]
+    label_only = [{**t, 'text': '联系电话：'} if '联系电话' in t['text'] else t for t in sheet_tokens()]
+    for tokens in (no_name, faint, label_only):
+        boxes = [p['box'] for p in report.build(evidence(tokens), TODAY)['pii'] if not p['text']]
+        assert len(boxes) >= 8 and not any(290 < b[0][1] < 760 for b in boxes), '表格里的字不遮'
 
 
 def test_mask():

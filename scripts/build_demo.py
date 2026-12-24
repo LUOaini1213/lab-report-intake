@@ -31,7 +31,7 @@ def recorded_reader(split):
         ev = load_evidence(split, by_sha[hashlib.sha256(data).hexdigest()])
         img = imaging.load(data)
         rep = pipeline.from_evidence(ev, TODAY, answers)
-        rep['advice'] = ['照片偏糊，能重拍最好重拍一张。'] if ev['sharpness'] < pipeline.TOO_BLURRY else []
+        rep['advice'] = pipeline.advice(rep)
         pipeline.place(rep, ev['H'], img.shape[1], img.shape[0])
         rep['seconds'] = ev['seconds']
         return rep, ev, img
