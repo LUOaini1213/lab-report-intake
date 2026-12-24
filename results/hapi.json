@@ -1,0 +1,79 @@
+{
+ "server": "HAPI FHIR Server 9.0.0",
+ "fhir_version": "4.0.1",
+ "sheets_from": "exam2",
+ "library_problems": 0,
+ "first_time": {
+  "sheets": 60,
+  "results": {
+   "written": 60
+  },
+  "values_compared": 14100,
+  "differences": [],
+  "created": {
+   "Patient": 60,
+   "Observation": 1392,
+   "DiagnosticReport": 60
+  },
+  "seconds_per_sheet": 0.59
+ },
+ "validated_against_r4": {
+  "resources": 102,
+  "error": 0,
+  "fatal": 0,
+  "warning": 300,
+  "most_common": [
+   [
+    "warning：Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/Domai",
+    102
+   ],
+   [
+    "warning：Best Practice Recommendation: In general, all observations should have a subject",
+    94
+   ],
+   [
+    "warning：UCUM Codes that contain human readable annotations like {ratio} can be misleading (e.g. they are ignored when comparing units). Best Practic",
+    6
+   ],
+   [
+    "warning：CodeSystem is unknown and can't be validated: http://loinc.org for 'http://loinc.org#11502-2'",
+    4
+   ],
+   [
+    "warning：CodeSystem is unknown and can't be validated: http://loinc.org for 'http://loinc.org#6690-2'",
+    2
+   ],
+   [
+    "warning：CodeSystem is unknown and can't be validated: http://loinc.org for 'http://loinc.org#770-8'",
+    2
+   ]
+  ]
+ },
+ "second_time": {
+  "results": {
+   "already": 60
+  },
+  "created": {
+   "Patient": 0,
+   "Observation": 0,
+   "DiagnosticReport": 0
+  }
+ },
+ "offline": "offline",
+ "wrong_token": "no_permission",
+ "right_token": "already",
+ "answer_lost": {
+  "first": "timeout",
+  "second": "already",
+  "reports_created_by_first": 1,
+  "reports_created_by_second": 0
+ },
+ "same_sheet_other_value": "mismatch",
+ "what_people_see": {
+  "offline": "连不上医院系统。单子还存在本机，没有丢。等网络恢复后再点一次提交；着急的话先按原来的办法手工录。",
+  "no_permission": "没有写入权限，对方拒绝了。请找信息科开通；这张单子先按原来的办法手工录。",
+  "timeout": "对方迟迟没有答复，不知道写进去没有。再点一次提交就行：程序会先认出是不是同一张单子，不会写成两份。",
+  "already": "服务器上已经有这张单子，内容一致，没有重复写入。",
+  "mismatch": "写进去的和读回来的不一样，或者服务器上已有同一张单子但数值不同。请人工核对，不要当作已完成。"
+ }
+}
