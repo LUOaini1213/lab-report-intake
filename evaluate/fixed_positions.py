@@ -133,8 +133,8 @@ def main(split):
         ev = load_evidence(split, n)
         out += score.score_sheet(n, t, read(ev, templates.get(t['layout'], templates['A'])), ev['H'])
     result = {'all': score.summary(out, list(truth)), 'groups': split_scores(truth, out)}
-    if split.startswith('exam'):
-        result['same_24'] = same_sheets(truth, out)
+    if split == 'exam2':
+        result['same_sheets'] = same_sheets(split, truth, out)
     (ROOT / f'results/baseline_fixed_{split}.json').write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     (ROOT / f'results/outcomes_{split}_fixed.jsonl').write_text(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in out), encoding='utf-8', newline='\n')
     return result, out

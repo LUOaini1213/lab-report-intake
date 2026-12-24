@@ -10,6 +10,7 @@
   "right_when_given": 0.9943,
   "look_when_given": 0.0465,
   "silent_sheets": 0,
+  "silent_sheets_upper95": 0.0487,
   "silent_per_1000": {
    "value": 0.0,
    "ci95": [
@@ -84,6 +85,7 @@
    "right_when_given": 0.9961,
    "look_when_given": 0.0501,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.0798,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -157,6 +159,7 @@
    "right_when_given": 0.9918,
    "look_when_given": 0.0418,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.1173,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -230,6 +233,7 @@
    "right_when_given": 0.999,
    "look_when_given": 0.0302,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -303,6 +307,7 @@
    "right_when_given": 1.0,
    "look_when_given": 0.0156,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -376,6 +381,7 @@
    "right_when_given": 0.9721,
    "look_when_given": 0.1517,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -449,6 +455,7 @@
    "right_when_given": 1.0,
    "look_when_given": 0.0135,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -522,6 +529,7 @@
    "right_when_given": 0.9989,
    "look_when_given": 0.0574,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -595,6 +603,7 @@
    "right_when_given": 0.9887,
    "look_when_given": 0.0461,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -662,14 +671,15 @@
   }
  },
  "frozen_commit": "cbb75168d3634c6d144ea683e1bc7206a67a14a4",
- "same_24": {
-  "sheets": 24,
-  "fields": 2400,
+ "same_sheets": {
+  "sheets": 2,
+  "fields": 196,
   "silent_errors": 0,
-  "fields_given": 2400,
-  "right_when_given": 0.9967,
-  "look_when_given": 0.035,
+  "fields_given": 196,
+  "right_when_given": 1.0,
+  "look_when_given": 0.0102,
   "silent_sheets": 0,
+  "silent_sheets_upper95": 0.7764,
   "silent_per_1000": {
    "value": 0.0,
    "ci95": [
@@ -678,58 +688,58 @@
    ]
   },
   "read_right": {
-   "value": 0.9967,
+   "value": 1.0,
    "ci95": [
-    0.994,
-    0.9992
+    1.0,
+    1.0
    ]
   },
   "need_look": {
-   "value": 0.035,
+   "value": 0.0102,
    "ci95": [
-    0.0224,
-    0.0494
+    0.0098,
+    0.0106
    ]
   },
-  "looks_per_sheet": 3.5,
-  "caught_errors": 8,
+  "looks_per_sheet": 1.0,
+  "caught_errors": 0,
   "extra_fields": 0,
   "lost_rows": 0,
   "refused_sheets": 0,
   "by_field": {
    "item": {
-    "fields": 588,
-    "right": 586,
-    "look": 13,
+    "fields": 48,
+    "right": 48,
+    "look": 0,
     "silent": 0
    },
    "result": {
-    "fields": 588,
-    "right": 583,
-    "look": 47,
+    "fields": 48,
+    "right": 48,
+    "look": 2,
     "silent": 0
    },
    "unit": {
-    "fields": 588,
-    "right": 587,
-    "look": 14,
+    "fields": 48,
+    "right": 48,
+    "look": 0,
     "silent": 0
    },
    "ref": {
-    "fields": 588,
-    "right": 588,
-    "look": 10,
+    "fields": 48,
+    "right": 48,
+    "look": 0,
     "silent": 0
    },
    "date_sampled": {
-    "fields": 24,
-    "right": 24,
+    "fields": 2,
+    "right": 2,
     "look": 0,
     "silent": 0
    },
    "date_reported": {
-    "fields": 24,
-    "right": 24,
+    "fields": 2,
+    "right": 2,
     "look": 0,
     "silent": 0
    }

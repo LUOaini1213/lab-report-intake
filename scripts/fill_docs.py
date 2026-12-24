@@ -32,7 +32,7 @@ def numbers():
     span = lambda r, f: f'{f(r["ci95"][0])} 到 {f(r["ci95"][1])}'
     for who, data, file in (('our', test, 'score_exam2.json'), ('dev', dev, 'score_dev.json'), ('fix', fixed, 'baseline_fixed_exam2.json'), ('llm', only, 'baseline_model_exam2.json'),
                             ('first', first, 'first_exam/score.json'), ('firstfix', first_fixed, 'first_exam/baseline_fixed.json'), ('after', after, 'score_exam1.json')):
-        for part, s, path in [('all', data['all'], 'all')] + ([('same', data['same_24'], 'same_24')] if 'same_24' in data else []) + [(k, data['groups'][g], f'groups.{g}') for k, g in
+        for part, s, path in [('all', data['all'], 'all')] + ([('same', data['same_sheets'], 'same_sheets')] if 'same_sheets' in data else []) + [(k, data['groups'][g], f'groups.{g}') for k, g in
                                                              (('seen', '见过的版式'), ('new', '没见过的版式'), ('clear', '清楚'), ('skew', '歪斜'), ('blur', '模糊'), ('shade', '阴影'), ('stamp', '盖章遮挡'), ('pen', '手写改数')) if g in data['groups']]:
             p = f'{who}.{part}'
             put(p + '.sheets', str(s['sheets']), file, path + '.sheets')

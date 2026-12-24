@@ -76,6 +76,7 @@ BREAK = [
     ('intake/checks.py', "            if printed and usual and Decimal(printed) > 0 and not 1 / 3 <=", "            if False and not 1 / 3 <=", '范围的上下限一起丢了小数点，不提醒', 'checks'),
     ('intake/report.py', "> TOO_MANY_LOOKS * len(every):", "> 9 * len(every):", '大半要人看的单子也不拒读', 'extract'),
     ('intake/privacy.py', "        for m in ANY_NUMBER.finditer(text):", "        for m in []:", '没见过的字头后面，号码露在外面', 'privacy'),
+    ('intake/ocr.py', "            turn += 180", "            turn += 0", '倒着拍的照片转不回来', 'ocr'),
     ('evaluate/score.py', "        c[3] += (not o['ok'] and not o['look'])", "        c[3] += 0", '成绩单不报悄悄读错', 'score'),
     ('evaluate/score.py', "abs(ry - y) < .75 * h", "abs(ry - y) < 30 * h", '数值跑到别的行也算读对', 'score'),
 ]

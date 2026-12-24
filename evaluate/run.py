@@ -149,10 +149,10 @@ def split_scores(truth, outcomes):
     return {k: score.summary([o for o in outcomes if o['image'] in set(v)], v) for k, v in groups.items()}
 
 
-def same_sheets(truth, outcomes):
-    from evaluate.model_only import SHEETS, balanced
-    names = balanced(truth)[:SHEETS]
-    return score.summary([o for o in outcomes if o['image'] in set(names)], names)
+def same_sheets(split, truth, outcomes):
+    from evaluate.model_only import answered
+    names = answered(split, truth)
+    return score.summary([o for o in outcomes if o['image'] in set(names)], names) if names else None
 
 
 def main(split, live=False):
@@ -165,8 +165,8 @@ def main(split, live=False):
         result['frozen_commit'] = json.loads((ROOT / 'data/exam2/exam.json').read_text(encoding='utf-8'))['frozen_commit']
     if split == 'exam1':
         result['note'] = '卷子已经看过，程序照着它改过，这是"改后"的成绩，不是考试成绩'
-    if split.startswith('exam'):   # 和"只用大模型"比时，只取它答过的那 24 张
-        result['same_24'] = same_sheets(truth, outcomes)
+    if split == 'exam2':   # 和"只用大模型"比时，只取它答过的那些张
+        result['same_sheets'] = same_sheets(split, truth, outcomes)
     result['model'] = {'asked': len(answers.sent), 'answered': len(answers.seconds), 'seconds_median': float(np.median(answers.seconds)) if answers.seconds else None,
                        'fields_filled': sum('model' in o['why'] for o in outcomes), 'fields_filled_right': sum('model' in o['why'] and o['ok'] for o in outcomes)}
     who = [score.patient_fields(truth[n], reports[n]) for n in names]

@@ -60,6 +60,13 @@ def balanced(truth):
     return [n for _, _, n in sorted(order)]
 
 
+def answered(split, truth):
+    """答过的单子，按提问的先后，只取整轮的（一轮六张，六种拍照情况各一张），这样总是均匀的。"""
+    have = known(split)
+    names = [n for n in balanced(truth)[:SHEETS] if n in have]
+    return names[:len(names) // 6 * 6] or names
+
+
 def ask(split, minutes, only=None):
     t0, done = time.time(), known(split)
     truth = score.truth(split)
@@ -156,8 +163,8 @@ def score_sheet(name, t, report):
 
 
 def main(split):
-    answers = known(split)
-    truth = {n: t for n, t in score.truth(split).items() if n in answers}
+    answers, every = known(split), score.truth(split)
+    truth = {n: every[n] for n in answered(split, every)}
     out = []
     for n, t in truth.items():
         out += score_sheet(n, t, as_report(answers[n]['answer']))

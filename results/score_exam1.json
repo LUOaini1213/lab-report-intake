@@ -10,6 +10,7 @@
   "right_when_given": 0.992,
   "look_when_given": 0.0566,
   "silent_sheets": 0,
+  "silent_sheets_upper95": 0.0487,
   "silent_per_1000": {
    "value": 0.0,
    "ci95": [
@@ -84,6 +85,7 @@
    "right_when_given": 0.9947,
    "look_when_given": 0.0497,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.0798,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -157,6 +159,7 @@
    "right_when_given": 0.9884,
    "look_when_given": 0.0661,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.1173,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -230,6 +233,7 @@
    "right_when_given": 1.0,
    "look_when_given": 0.0263,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -303,6 +307,7 @@
    "right_when_given": 0.9979,
    "look_when_given": 0.0464,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -376,6 +381,7 @@
    "right_when_given": 0.9309,
    "look_when_given": 0.1755,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -449,6 +455,7 @@
    "right_when_given": 0.9968,
    "look_when_given": 0.0483,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -522,6 +529,7 @@
    "right_when_given": 0.9934,
    "look_when_given": 0.0713,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -595,6 +603,7 @@
    "right_when_given": 0.9844,
    "look_when_given": 0.0677,
    "silent_sheets": 0,
+   "silent_sheets_upper95": 0.2589,
    "silent_per_1000": {
     "value": 0.0,
     "ci95": [
@@ -662,79 +671,6 @@
   }
  },
  "note": "卷子已经看过，程序照着它改过，这是\"改后\"的成绩，不是考试成绩",
- "same_24": {
-  "sheets": 24,
-  "fields": 2392,
-  "silent_errors": 0,
-  "fields_given": 2090,
-  "right_when_given": 0.9871,
-  "look_when_given": 0.0603,
-  "silent_sheets": 0,
-  "silent_per_1000": {
-   "value": 0.0,
-   "ci95": [
-    0.0,
-    0.0
-   ]
-  },
-  "read_right": {
-   "value": 0.8625,
-   "ci95": [
-    0.7263,
-    0.9869
-   ]
-  },
-  "need_look": {
-   "value": 0.1789,
-   "ci95": [
-    0.0629,
-    0.3156
-   ]
-  },
-  "looks_per_sheet": 17.8,
-  "caught_errors": 329,
-  "extra_fields": 0,
-  "lost_rows": 0,
-  "refused_sheets": 3,
-  "by_field": {
-   "item": {
-    "fields": 586,
-    "right": 512,
-    "look": 75,
-    "silent": 0
-   },
-   "result": {
-    "fields": 586,
-    "right": 503,
-    "look": 134,
-    "silent": 0
-   },
-   "unit": {
-    "fields": 586,
-    "right": 512,
-    "look": 74,
-    "silent": 0
-   },
-   "ref": {
-    "fields": 586,
-    "right": 494,
-    "look": 139,
-    "silent": 0
-   },
-   "date_sampled": {
-    "fields": 24,
-    "right": 21,
-    "look": 3,
-    "silent": 0
-   },
-   "date_reported": {
-    "fields": 24,
-    "right": 21,
-    "look": 3,
-    "silent": 0
-   }
-  }
- },
  "model": {
   "asked": 30,
   "answered": 30,
