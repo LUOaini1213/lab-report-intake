@@ -8,7 +8,7 @@
 
 ![核对台：左边原图，右边表格，黄色是要人看的](docs/img/desk.png)
 
-**想直接点一点：** 下载 [docs/demo.html](docs/demo.html)，双击打开，不用装任何东西，也不联网（识别结果是录好的，页面上写明了）。[40 秒录像](docs/demo.mp4)是真程序跑的，写进的是本机的测试服务器，等识别的十来秒剪掉了。
+**想直接点一点：** 打开[演示网页](https://luoaini1213.github.io/lab-report-intake/)，或者下载 [docs/demo.html](docs/demo.html) 双击打开，不用装任何东西（单子和人都是虚构的，识别结果是录好的，页面上写明了）。[40 秒录像](docs/demo.mp4)是真程序跑的，写进的是本机的测试服务器，等识别的十来秒剪掉了。
 
 ## 怎么用
 
@@ -181,7 +181,7 @@ python -m venv .venv
 | `synth/` | 画合成单子的程序 |
 | `evaluate/` | 打分和两个对照 |
 | `data/dev`、`data/exam1`、`data/exam2`、`data/shake` | 调试卷、第一次考试、第二次考试各 60 张，加考 45 张，都带标准答案 |
-| `data/exam1_layouts`、`data/exam2_layouts` | 没见过的版式：另一个模型的原话，和人核对时改了什么 |
+| `data/exam1_layouts`、`data/exam2_layouts` | 没见过的版式：另一个模型的原话，和 AI 助手核对时改了什么 |
 | `results/` | 全部结果，包括每张图识别出的原始文字 |
 | [docs/design.md](docs/design.md) | 一页设计，动手前写的 |
 | [docs/rollout.md](docs/rollout.md) | 落地说明：流程、谁做什么、问什么、怎么培训、什么时候停 |

@@ -2,7 +2,7 @@
 
 它没见过本仓的识别规则和代码。列的先后由随机数定；表头用词、病人信息的字头、高低怎么标、范围怎么印、每个项目叫什么，由它写。
 纸张和字体从调试卷没用过的里面选。按种子一个个试，取第一份合格的（合不合格由程序判断，不看识别程序读不读得出来）。
-它的原话存在 data/{exam}_layouts/raw.json；人只核对"叫法对不对"，改动和理由记在 review.json。
+它的原话存在 data/{exam}_layouts/raw.json；AI 助手只核对"叫法对不对"，改动和理由记在 review.json。
 
     python -m synth.ask_layouts exam2 ask      问（要开着 Ollama；识别程序冻结之后才跑，只问一次）
     python -m synth.ask_layouts exam2 build    按核对过的结果拼成 layouts.json

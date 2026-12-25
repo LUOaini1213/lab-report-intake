@@ -79,6 +79,6 @@
   };
   window.DEMO_IMAGE = id => DEMO.images[id];
   window.DEMO_EXPORT = id => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([DEMO.recorded[id].fhir], { type: 'application/fhir+json' })); a.download = id + '.fhir.json'; a.click(); };
-  window.DEMO_NOTE = '演示页：识别结果是录好的，不会真的识别，也不联网';
+  window.DEMO_NOTE = '演示页：单子是程序画的，人和医院都是虚构的；识别结果是录好的，不会真的识别，也不联网';
   window.DEMO_START = 'entry';
 })();

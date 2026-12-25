@@ -6,7 +6,7 @@ on:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04    # 网页检查用的 Playwright 1.55 还不支持 26.04
     timeout-minutes: 45
     env:
       OMP_NUM_THREADS: "2"
